@@ -1,1 +1,640 @@
-CHIRP Setup
+#CHIRP Setup
+
+##General IT Requirements to This Project from Development and Testing to Production
+
+* Basic Server setup - ✓
+* Internet connection (for occasional web access to files, SSIS testing, etc.) - ✓
+* SQL Server Installed - ✓
+* SAS and license installed (for my testing, not researchers use.) - ✓
+* SQL Server Business Intelligence Development Studio (BIDS/SSIS) installed - ✓
+* SQL Server Agent installed for scheduling tasks, eventually - ..........
+* SQL Server Database setup - ✓
+* ODBC Connection setup - ✓
+* Data Quality Services in SSIS?
+  * for data cleaning
+  * for data deduplication
+  * not sure if exists for 2008
+* Demonstrated connection between SAS and SQL Server - ✓
+* Demonstrated import from SSIS
+  * csv (very straight forward) - ✓
+  * csv with commas, quotes and/or "Text Delimiter" in field? - epic failure
+    * Some MS product called UnDouble?
+    * Don't understand why Excel can, but SSIS can't?!?!
+    * May need to try "Bulk Insert"
+    * May have been fixed in SQL Server 2012
+    * https://connect.microsoft.com/SQLServer/feedback/details/312164
+  * csv import with quoted header names
+  * xml - ✓
+  * sqldump?
+* Try Bulk Insert (no csv headers in file. columns in file and table in same order.)
+  * After further review, I don't believe that this will be useful.
+  * http://blog.sqlauthority.com/2008/02/06/sql-server-import-csv-file-into-sql-server-using-bulk-insert-load-comma-delimited-file-into-sql-server/
+* Try to install and use the "Delimited File Reader" custom task for complex CSVs?
+* Try to install and use the "RegEx Flat File Source" custom task for complex CSVs?
+* Database Diagram support could be an interesting feature, but it isn't installed in dev
+* Permissions to open "Integration Services" on TSTLIBRA to import SSIS packages    
+* Permissions to add databases, like MS's AdventureWorks so can run tutorials
+* Permissions to run SQL Server Profiler
+* Permissions to run Activity Monitor inside SQL Server Management Studio
+* Permissions to run SQL Server Agent
+* Permissions to use bulk load statement so can test SSIS' "Bulk Insert" task for complex CSVs
+  * less than helpful when trying to parse complex csv
+* More control over my own environment, desktop, fonts, etc.
+* Accessibility to the database from researchers
+* Permissions to give/remove permissions for researcher to access a view and just that view!
+* Timely support and administration.
+* Will this be the production environment?
+  * if yes, this exact environment?
+  * if no, start using the production environment.
+* Why SQL Server 2008 R2 and not the latest version?
+  * newer version may fix potential csv import issues
+* Is this being backed up? The database? The project files?
+* Unit testing?
+
+##SQL Schemas / Namespaces
+
+There does not appear to be a way via the SQL Server GUI to change the schema for a given table. I believe that we would be best served by keeping each data source's tables within their own schema for clarity. It also eliminates the chances of naming collisions. Each table can be created within the appropriate schema, transferred to a different schema if necessary,
+
+```SQL
+CREATE SCHEMA Renown
+GO
+ALTER SCHEMA Renown TRANSFER dbo.renown_emrs
+```
+
+or the entire table could just be copied into the other schema.
+
+```SQL
+SELECT *
+INTO [Renown].[renown_emrs]
+FROM [dbo].[renown_emrs];
+```
+
+##Data Storage
+
+A database, currently expected to be SQL Server 2008 R2, will be created on a secure machine on a secure network as part of UNSOM. Only select portions of this database will only be accessible from other password-protected computers on this secure network by approved users. All data will be kept indefinitely for research purposes.
+
+The entire UNSOM network is behind a number of secure firewalls and is HIPAA, NIH and FDA compliant and all data is backed up offsite nightly.
+
+##Database Design
+
+Each source will have its own schema and all tables from that source will be stored "under" it. Additionally, a CHIRP identifiers table to be used as a rich join table containing unique record identifiers from each source, e.g. birth certificate number, renown medical record number, saint mary's record number, once they have been determined. This identifiers table will also include the CHIRP identifier (chirp_id) which will be used when exporting de-identified data.
+
+##Data Quality
+
+CHIRP will not have control over the quality of the data we get from our suppliers. The project will ensure that the technology transfer process is intact. Common validation procedures, such as hash algorithms, will be employed to confirm integrity/consistency of the data.
+
+##Data Importing
+
+All data sources will prepare data sets on a regular basis in some digital format and place them in a location accessible to us. These data sets will then be imported and the contents appended to the appropriate existing tables containing previously imported data. These raw data files will then be archived so that our entire data repository could be reproduced, excluding the randomly generated chirp_id, if necessary. All data sources, in addition to the requested study data, should provide other identifiers useful for linking such as SSN, address, phone, patient and parent names.
+
+There exists a software package called SQL Server Integration Services (SSIS) which, I understand, is very effective at performing the anticipated tasks associated with importing this external data. SSIS offers the infrastructure that can be used to securely transfer these files and append their contents to the appropriate tables and archive the imported file.
+
+An Execute Process Task that calls WinSCP can be used to securely copy these files as described in  http://winscp.net/eng/docs/guide_ssis.
+
+An XML Source or Flat File Source can be used in the Data Flow to import the contents of the XML or CSV file and an OLE DB Destination task can be used to direct this data into an existing database table. The same can even be done for an Excel file, should the need arise.
+
+Once imported, a File System Task can be used to move this file into an archive.
+
+Each of these steps has logging capabilities that can be used to raise alerts on errors should they occur.
+
+Using SQL Server Agent, these processes can be automated and scheduled to occur on any regular basis.
+
+
+
+
+
+##Data Linking and De-Identification
+
+When a birth certificate record is imported, a random CHIRP identifier (chirp_id) will be generated and a new record will be created in the identifiers table with this birth certificate number and chirp id. By using the birth certificate data as the backbone, children without one in our system will never be linked. In the future when de-identified data is shared, the CHIRP identifier (chirp_id) will be used to link records and all identifiable information will be filtered out.
+ 
+When new data (not birth certificate data) is imported for a child that does not already have its associated identifier in the identifiers table, an attempt will be made to link it to a birth certificate record without this associated identifier by comparing names, addresses, phone numbers, birth dates, etc. Once this link has been made, all future data regarding this patient from this source will already be linked.
+
+For example, a birth certificate record is imported into the birth certificates table.
+
+birth certificates table
+birth certificate number
+date of birth
+first name 
+last name
+mother maiden name
+...
+0123456789
+12/5/1971
+George
+Gone
+Chamberlain
+
+
+
+A random, unique 10-digit numeric chirp_id, roughly between 1e9 and 2.1e9, is generated. And new record will then be created in the identifiers table with the given birth certificate number and chirp_id.
+
+identifiers table
+chirp_id
+source_name
+source_id
+1987654321
+birth
+0123456789
+
+At some point we receive a few Renown records which are added to this oversimplified table, two of which are shown below.
+
+renown emr table
+renown mrn
+first name
+last name
+date of birth
+icd10
+...
+9876543210
+George
+Gone
+12/5/1971
+1234
+
+
+9876543210
+George
+Gone
+12/5/1971
+3456
+
+
+
+This Renown Medical Record Number (mrn) does not exist in any of the Renown identifiers so we attempt to link it with one of the existing records in the identifiers table without a Renown MRN. Our matching algorithms recognize the names and birth date match an existing record so we link the Renown EMR to a BCR by creating the appropriate record in the identifiers table.
+
+identifiers table
+chirp_id
+source_name
+source_id
+1987654321
+birth
+0123456789
+1987654321
+renown
+9876543210
+
+At some point in the future we receive a few St Mary's records which are added to this other oversimplified table.
+
+stmary emr table
+stmary mrn
+first name
+last name
+date of birth
+icd10
+...
+7654321098
+George
+Gone
+12/5/1971
+5678
+
+
+7654321098
+George
+Gone
+12/5/1971
+7890
+
+
+
+Again, this St Mary's Medical Record Number does not exist in the St Mary's MRN identifiers so we attempt to link it with one of the existing records in the identifiers table without a St Mary's MRN. Again, we recognize the names and birth date match an existing record so we link St Mary's EMR to BCR.
+
+identifiers table
+chirp_id
+source_name
+source_id
+1987654321
+birth
+0123456789
+1987654321
+renown
+9876543210
+1987654321
+stmary
+7654321098
+
+This concept continues for all data sources as data are imported. Each data source will have its own matching logic due to have different fields of differing qualities.
+
+After import, the data files are archived and saved for potential future use.
+
+##Data Linking Algorithms and Techniques
+
+This will be a challenging task. There are a few third-party packages out there, Link King and Febrl to name two, that claim to be able to do this well. However, in principle, comparison of records from different sources will be done by comparing the identifying fields within those records. Names, birth dates, addresses, phone numbers,  social security numbers, etc. It would be great if this could be automated, but it will likely require some moderation.
+
+##Data Use
+
+It is my initial plan to create a SQL VIEW composed of explicit, de-identifiable field selections from these data sources. Access to this VIEW can be controlled via SQL user permissions. Using a simple view will be very limiting as it would require a very clear structure and by definition a VIEW is really just a subset of a SELECT. This will only work for a limited time until the database loses consistency. Basically once multiple records are available from single sources for the same patient, a one-to-many relationship will overcomplicate the simplicity of a view.
+
+##Data Warehouse
+
+Ultimately, sharing de-identified data will require the creation of a more accurately described data warehouse, or quite simply a very large polymorphic table, organized in the same or similar fashion as described in the i2b2 Clinical Research Chart (CRC) Design Document. This design is centered around the "observation_fact" table which is surrounded by 4 dimension tables, patient_dimension, concept_dimension, visit_dimension, and provider_dimension. In addition, there are code_lookup, encounter_mapping and patient_mapping tables. We are under no obligation to strictly follow this, but as some research and experience have gone into its creation, we may want to stay close. Of course, it really depends on the user.
+
+The data warehouse will not include any identifiable information so we will not be including the patient_mapping table as its structure was the basis for the creation of our identifiers table. Comparing the i2b2 patient_mapping table to our identifiers table, patient_num = chirp_id, patient_ide = source_id, and patient_ide_source = source_name. The "e" in "ide", they say, stands for encrypted, although I have seen no evidence that any of these data are actually encrypted.
+
+I don't understand the need to have the suffixes "_fact" and "_dimension" and I will probably not include them in my version. I'm also not a fan of case inconsistencies in field names or any time of inconsistencies really. All lowercase letters, words separated by underscores, and no abbreviations. The field suffix of "_cd", which appears to represent "code" is unnecessary. "valType_cd" should just be "value_type". "valFlag_cd" should just be "value_flag". "quantity_num" should just be "quantity". Of course it's a number. "stateCityZip_Path"? Seriously? Why is this not just 3 separate fields? What's the point of concatenating them? Field names should be predictable and follow clean conventions. "age_in_years_num"? Again, why? Is there also a "age_in_years_words"? Perhaps an "age_in_months"? I suppose as a baby, age in weeks or months is perhaps valid. However, even just having "age" is bad as it changes all on its own! All the patient has to do to change their age is not die! Seems that these "_cd" values are actually foreign keys to another table. Why? That defeats a bit of the purpose of that data warehouse by requiring another join for a query and thus slow down data extraction. These dimension tables are computer generated from extracted data and should really include the actual values, albeit repetitive.
+
+I don't understand the purpose of the modifier_dimension, modifier_cd or the encounter_mapping at all. Yet? As it is very unlikely that we would use the whole i2b2 package, we are free to follow or not follow this design. As I continue to investigate how these fields and tables are used in the demo, I can better understand what to use and what not to use. This table only contains 75 rows, most of which are descriptive of tumors.  It does also contain a number of things which I believe could be incorporated into the concepts table, like MED:DOSE, MED:FREQ, SEV:Mild, SEV:Fatal, etc.
+
+In addition, our data sources will likely include ICD-9, ICD-10 and CPT codes. i2b2 only includes the ICD-10 codes so we will need to find the others to include here. I have found many compilations of ICD-9 (both diagnostic and procedural) and ICD-10 codes, but none of CPT codes. However, I have found many references to HCPCS codes and according to many of them including wikipedia, "CPT is currently identified by the Centers for Medicare and Medicaid Services (CMS) as Level 1 of the Healthcare Common Procedure Coding System". It should be noted that only the ICD-10 CM (Clinical Modification) diagnostic codes are listed in a table. The procedural PCS (Procedure Coding System) codes are more or less compiled as needed. Each position or group of positions references different things. Of course there are other coding systems like LOINC (Logical Observation Identifiers Names and Codes) and NDC (National Drug Code), but it remains to be seen which coding systems are used here.
+
+If or when an actual data mart or warehouse is constructed, it can be populated by looping over each identifier record number and inserting every relevant piece of unidentifiable information.
+
+
+( Numeric ranges like "5-10"? Convert it to a string? Create upper and lower values fields in observation? Or multiple observations with < upper and > lower values? I prefer the latter. )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Proposed CHIRP Observation Fact Table (bold are required)
+Encounter ID
+INTEGER
+Foreign Key to Encounters Table
+CHIRP ID
+INTEGER, VARCHAR(10)
+Our generated chirp_id
+Provider ID
+
+
+Descriptive, actual, or foreign key?
+Location ID
+
+
+Descriptive, actual, or foreign key?
+Concept
+VARCHAR(50) ??
+ICD, CPT, HCPCS, NDC, LOINC, DEM Codes
+with prefixes ( ICD10CM:H44.521 )
+Started at
+DATETIME
+
+
+Ended at
+DATETIME
+
+
+Value Type
+VARCHAR(1) ??
+N = Numeric
+S = Short text (<=250 chars)
+L = Long text (>250 chars)
+D = Date
+T = DateTime
+Numeric Value (n_value)
+DECIMAL(18,5)
+Concept's value if value type = N
+Short Text Value (s_value)
+VARCHAR(255)
+
+
+Concept's value if value type = S
+( Normal, Negative, Positive, ... )
+
+When value type = N (numeric prefix)
+E = Equals
+NE = Not equal
+L = Less than
+LE = Less than or Equal to
+G = Greater than
+GE = Greater than or Equal to
+( Why not =, !=, <, <=, >, <=.? )
+Long Text Value (l_value)
+VARCHAR(MAX)
+Concept's value if value type = L
+Date Value (d_value)
+DATE
+Concept's value if value type = D
+DateTime Value (t_value)
+DATETIME
+Concept's value if value type = T
+Units
+VARCHAR(20) ??
+mm Hg, lb, inch, %, etc. (numeric suffix)
+Downloaded at
+DATETIME
+
+
+Downloaded from
+VARCHAR(50) ??
+
+
+Imported at
+DATETIME
+
+
+
+
+
+
+Example Observations
+encounter_id
+123
+123
+123
+123
+123
+
+
+chirp_id
+456
+456
+456
+456
+456
+
+
+provider_id
+789
+789
+789
+789
+789
+
+
+concept
+DEM:Sex
+DEM:Race
+LOINC:8302-2
+LOINC:3141-9
+NDC:1234567
+
+
+started_at
+
+
+
+
+
+
+
+
+
+
+
+
+ended_at
+
+
+
+
+
+
+
+
+
+
+
+
+value_type
+S
+S
+N
+N
+
+
+
+
+n_value
+
+
+
+
+59.4
+125.7
+
+
+
+
+s_value
+Male
+Asian
+E
+E
+
+
+
+
+l_value
+
+
+
+
+
+
+
+
+
+
+
+
+d_value
+
+
+
+
+
+
+
+
+
+
+
+
+t_value
+
+
+
+
+
+
+
+
+
+
+
+
+units
+
+
+
+
+inch
+lb
+
+
+
+
+downloaded at
+
+
+
+
+
+
+
+
+
+
+
+
+downloaded from
+
+
+
+
+
+
+
+
+
+
+
+
+imported at
+
+
+
+
+
+
+
+
+
+
+
+
+```SQL
+CREATE TABLE observations (
+    id int IDENTITY(1,1) PRIMARY KEY,
+    encounter_id    INT NOT NULL,
+    chirp_id        INT NOT NULL,
+    provider_id     INT NOT NULL,
+    location_id     INT NOT NULL,
+    concept         VARCHAR(50) NOT NULL,
+    started_at      DATETIME NOT NULL,
+    ended_at        DATETIME NULL,
+    value_type      VARCHAR(1) NOT NULL,
+    n_value         DECIMAL(18,5) NULL,
+    s_value         VARCHAR(255) NULL,
+    l_value         VARCHAR(MAX) NULL,
+    d_value         DATE NULL,
+    t_value         DATETIME NULL,
+    units           VARCHAR(20) NULL,
+    downloaded_at   DATETIME NULL,
+    downloaded_from VARCHAR(50) NULL,
+    imported_at     DATETIME NULL,
+    CONSTRAINT fk_encounter_id
+        FOREIGN KEY (encounter_id) REFERENCES encounters(id),
+    CONSTRAINT fk_provider_od
+        FOREIGN KEY (provider_id) REFERENCES providers(id),
+    CONSTRAINT fk_location_id
+        FOREIGN KEY (location_id) REFERENCES locations(id),
+    CONSTRAINT fk_concept_code
+        FOREIGN KEY (concept) REFERENCES concepts(code)
+);
+```
+
+A collection of constraints will be created to keep the contents clean.
+
+```SQL
+-- These could have been included in the CREATE
+ALTER TABLE observations ADD CONSTRAINT ck_value_type CHECK (
+    value_type IN ('N','D','T','S','L')
+);
+ALTER TABLE observations ADD CONSTRAINT ck_n_value CHECK (
+    ( value_type <> 'N' AND n_value IS NULL ) OR
+    ( value_type = 'N' AND n_value IS NOT NULL )
+);
+ALTER TABLE observations ADD CONSTRAINT ck_d_value CHECK (
+    ( value_type <> 'D' AND d_value IS NULL ) OR
+    ( value_type = 'D' AND d_value IS NOT NULL )
+);
+ALTER TABLE observations ADD CONSTRAINT ck_t_value CHECK (
+    ( value_type <> 'T' AND t_value IS NULL ) OR
+    ( value_type = 'T' AND t_value IS NOT NULL )
+);
+-- The s_value can contain data when not Short Text type.
+ALTER TABLE observations ADD CONSTRAINT ck_s_value CHECK (
+    ( value_type <> 'S' ) OR
+    ( value_type = 'S' AND s_value IS NOT NULL )
+);
+-- Can the l_value contain data when not Long Text type?
+ALTER TABLE observations ADD CONSTRAINT ck_l_value CHECK (
+    ( value_type <> 'L' AND l_value IS NULL ) OR
+    ( value_type = 'L' AND l_value IS NOT NULL )
+);
+```
+
+```SQL
+CREATE TABLE identifiers (
+    id int IDENTITY(1,1) PRIMARY KEY,
+    chirp_id    INT NOT NULL,
+    source_name VARCHAR(255) NOT NULL,
+    source_id   VARCHAR(255) NOT NULL,
+    created_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT unique_source_name_and_id 
+        UNIQUE (source_name,source_id)
+);
+```
+
+```SQL
+CREATE TABLE concepts (
+    id int IDENTITY(1,1),           -- this column is perhaps unnecessary
+    code VARCHAR(50) PRIMARY KEY,
+    path VARCHAR(255),
+    description VARCHAR(MAX),
+    CONSTRAINT unique_code 
+        UNIQUE (code)
+);
+-- Examples:
+-- code: ICD10CM:M71.432, description: Calcium deposit in bursa, left wrist
+-- code: HCPC:0356T, description: INSERTION OF DRUG-ELUTING IMPLANT ....
+-- code: LOINC:8302-2, description: Body Height (LOINC:8302-2)
+-- code: LOINC:3141-9, description: Body Weight (LOINC:3141-9)
+-- code: DEM:Race, description: Race
+-- code: DEM:Language, description: Language
+```
+
+Directory from the Washoe County Medical Society.
+
+```SQL
+CREATE TABLE providers (
+    id int IDENTITY(1,1) PRIMARY KEY,
+
+
+);
+```
+
+
+```SQL
+CREATE TABLE encounters (
+    id int IDENTITY(1,1) PRIMARY KEY,
+
+
+);
+```
+
+
+```SQL
+CREATE TABLE locations (
+    id int IDENTITY(1,1) PRIMARY KEY,
+
+
+);
+```
+
+
+##Anticipated Problems
+
+A patient's Primary Care Physician is not a standardized concept. When we get to the point of referring data back to the patient's PCP, it will be difficult to determine who that actually is.
+
+
