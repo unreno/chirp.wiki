@@ -222,218 +222,49 @@ Value Type | VARCHAR(1) ?? | N = Numeric
  | | L = Long text (>250 chars)
  | | D = Date
  | | T = DateTime
-
-Numeric Value (n_value)
-DECIMAL(18,5)
-Concept's value if value type = N
-Short Text Value (s_value)
-VARCHAR(255)
-
-
-Concept's value if value type = S
-( Normal, Negative, Positive, ... )
-
-When value type = N (numeric prefix)
-E = Equals
-NE = Not equal
-L = Less than
-LE = Less than or Equal to
-G = Greater than
-GE = Greater than or Equal to
-( Why not =, !=, <, <=, >, <=.? )
-Long Text Value (l_value)
-VARCHAR(MAX)
-Concept's value if value type = L
-Date Value (d_value)
-DATE
-Concept's value if value type = D
-DateTime Value (t_value)
-DATETIME
-Concept's value if value type = T
-Units
-VARCHAR(20) ??
-mm Hg, lb, inch, %, etc. (numeric suffix)
-Downloaded at
-DATETIME
-
-
-Downloaded from
-VARCHAR(50) ??
-
-
-Imported at
-DATETIME
-
-
-
-
-
-
-Example Observations
-encounter_id
-123
-123
-123
-123
-123
-
-
-chirp_id
-456
-456
-456
-456
-456
-
-
-provider_id
-789
-789
-789
-789
-789
-
-
-concept
-DEM:Sex
-DEM:Race
-LOINC:8302-2
-LOINC:3141-9
-NDC:1234567
-
-
-started_at
-
-
-
-
-
-
-
-
-
-
-
-
-ended_at
-
-
-
-
-
-
-
-
-
-
-
-
-value_type
-S
-S
-N
-N
-
-
-
-
-n_value
-
-
-
-
-59.4
-125.7
-
-
-
-
-s_value
-Male
-Asian
-E
-E
-
-
-
-
-l_value
-
-
-
-
-
-
-
-
-
-
-
-
-d_value
-
-
-
-
-
-
-
-
-
-
-
-
-t_value
-
-
-
-
-
-
-
-
-
-
-
-
-units
-
-
-
-
-inch
-lb
-
-
-
-
-downloaded at
-
-
-
-
-
-
-
-
-
-
-
-
-downloaded from
-
-
-
-
-
-
-
-
-
-
-
-
-imported at
+Numeric Value (n_value) | DECIMAL(18,5) | Concept's value if value type = N
+Short Text Value (s_value) | VARCHAR(255) | Concept's value if value type = S
+ | | ( Normal, Negative, Positive, ... )
+ | | 
+ | | When value type = N (numeric prefix)
+ | | E = Equals
+ | | NE = Not equal
+ | | L = Less than
+ | | LE = Less than or Equal to
+ | | G = Greater than
+ | | GE = Greater than or Equal to
+ | | ( Why not =, !=, <, <=, >, <=.? )
+Long Text Value (l_value) | VARCHAR(MAX) | Concept's value if value type = L
+Date Value (d_value) | DATE | Concept's value if value type = D
+DateTime Value (t_value) | DATETIME | Concept's value if value type = T
+Units | VARCHAR(20) ?? | mm Hg, lb, inch, %, etc. (numeric suffix)
+Downloaded at | DATETIME |
+Downloaded from | VARCHAR(50) ?? |
+Imported at | DATETIME |
+
+
+
+
+
+####Example Observations
+field | 1 | 2 | 3 | 4 | 5
+----- | --- | --- | --- | --- | ---
+encounter_id | 123 | 123 | 123 | 123 | 123 
+chirp_id | 456 | 456 | 456 | 456 | 456 
+provider_id | 789 | 789 | 789 | 789 | 789 | 
+concept | DEM:Sex | DEM:Race | LOINC:8302-2 | LOINC:3141-9 | NDC:1234567 | 
+started_at | 
+ended_at | 
+value_type | S | S | N | N 
+n_value | | | 59.4 | 125.7 
+s_value | Male | Asian | E | E 
+l_value | 
+d_value | 
+t_value | 
+units | | | inch | lb 
+downloaded at | 
+downloaded from | 
+imported at |
 
 
 
