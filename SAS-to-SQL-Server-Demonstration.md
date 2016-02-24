@@ -1,4 +1,4 @@
-##Database Preparation
+###Database Preparation
 
 A CHIRP TESTING data set is currently stored in a SQL Server database behind the School of Medicine's security walls. It is my current understanding that researchers running SAS on their local machines, and have the SAS ODBC module installed, will NOT be able to access it without having a special account setup in the School of Medicine.
 
@@ -12,7 +12,7 @@ https://data.medicare.gov/data/hospital-compare
 
 This database contains a number of tables including "HQI_HOSP" which contains some basic contact information and another "HQI_HOSP_HCAHPS" which contains some survey data. I chose to import the entire MDB Access database file, but could have just imported the 2 associated CSV files.
 
-##Check SAS' Ability to Use ODBC Connection
+###Check SAS' Ability to Use ODBC Connection
 
 Open SAS and run the following to check whether you will be able to use this new ODBC connection.
 
@@ -29,7 +29,7 @@ The output should include the line ...
 
 If it does not, you will not be able to continue.
 
-##Prepare an ODBC Database Connection
+###Prepare an ODBC Database Connection
 
 Access to the database from SAS is best done using an ODBC connection so let's create one.
 
@@ -38,7 +38,7 @@ Click "Start" and then "Control Panel" to open the "Control Panel" window. Type 
 On the "User DSN" tab, click "Add ...", select "SQL Server" from the list, click "Finish" to return to the "Control Panel". Give this new source a name, description and type "TSTLIBRA" in the server box. It will not be listed. The name that you choose will be used in your SAS code so I recommend short and simple. I used "myodbc" so I will be using that throughout the rest of this demo. Click "Next" a couple times accepting the defaults. Check the checkbox to "Change the default database to:" "NewbornResearch". Click "Next" until "Finish" is an option and then click "Finish". Click "Test Data Source ..." to do just that. It should then suggest that the tests were successful. Not sure what to do if they weren't. Click "OK" and then "OK" again if they were. You should be back at the beginning and see you shiny new ODBC connection on the list. It is editable if you want to review it. We're done here, so you can click either "OK" or "Cancel" to close the window and then close the "Control Panel" window.
 
 
-##Database Connection
+###Database Connection
 
 One simple line will give you access to the data in the CHIRP database.
 
@@ -49,7 +49,7 @@ LIBNAME mydb ODBC DATASRC=myodbc SCHEMA=hospitalcompare;
 That's it. "mydb" is your reference to all of the available tables and views from within the "hospitalcompare" schema. Of course, you could call it something else, but I will be using "mydb" throughout the rest of this memo. SQL Server also allows its databases to contain multiple "schemas" which can be thought of as simply a grouping of tables. Much of the raw data will be grouped into separate schemas for internal clarity. These schemas would need to be used in all of the SQL commands as well adding a layer of complexity. As the data that is intended to be outward facing will be in the default schema "dbo", we will not need to provide a schema there. There are other options that can be added here, but I have yet to find one that is necessary.
 
 
-##Reading a Table Into SAS
+###Reading a Table Into SAS
 
 The following query will provide the contact information for each of the 4803 hospitals contained in the table. Your number may differ depending on whether this demo or database have been updated concurrently. The query was quite quick for me. Under 0.25 seconds. Displaying of this data added about 10 seconds, however.
 
@@ -127,7 +127,7 @@ PROC PRINT DATA=surveys_data;
 RUN;
 ```
 
-##Combining Data From Multiple Tables
+###Combining Data From Multiple Tables
 
 As is common in a relational database, this table does not provide the contact information. That would be redundant, and not "DRY" (Don't Repeat Yourself) or "normalized". Should we wish our dataset to include this data, we need to perform a what is referred to as a "JOIN". Both of these tables contain a duplicate piece of uniquely identifiable information called a key and by using this key we can join these 2 tables together. Again, there are at least 3 different ways of doing this in SAS. 
 
@@ -228,7 +228,7 @@ RUN;
 ```
 
 
-##The VIEW
+###The VIEW
 
 It is my personal opinion that these joins can more easily be done from within the database by creating what is called a VIEW. From a SAS user's point of view, it is queried the same as any other table. With a few clicks in SQL Server, I can create a VIEW called SurveysWithContactInfo that is defined very similar to the previously used joins. VIEWs can be created across multiple schema, but NOT, so far as I can tell, span multiple databases.
 
