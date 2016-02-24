@@ -205,40 +205,24 @@ If or when an actual data mart or warehouse is constructed, it can be populated 
 
 
 
-Proposed CHIRP Observation Fact Table (bold are required)
-Encounter ID
-INTEGER
-Foreign Key to Encounters Table
-CHIRP ID
-INTEGER, VARCHAR(10)
-Our generated chirp_id
-Provider ID
+####Proposed CHIRP Observation Fact Table
 
+Name | Type | Description
+---- | ---- | -----------
+Encounter ID | INTEGER | Foreign Key to Encounters Table
+CHIRP ID | INTEGER, VARCHAR(10) | Our generated chirp_id
+Provider ID | | Descriptive, actual, or foreign key?
+Location ID | | Descriptive, actual, or foreign key?
+Concept | VARCHAR(50) ?? | ICD, CPT, HCPCS, NDC, LOINC, DEM Codes
+ | | with prefixes ( ICD10CM:H44.521 )
+Started at | DATETIME |
+Ended at | DATETIME |
+Value Type | VARCHAR(1) ?? | N = Numeric
+ | | S = Short text (<=250 chars)
+ | | L = Long text (>250 chars)
+ | | D = Date
+ | | T = DateTime
 
-Descriptive, actual, or foreign key?
-Location ID
-
-
-Descriptive, actual, or foreign key?
-Concept
-VARCHAR(50) ??
-ICD, CPT, HCPCS, NDC, LOINC, DEM Codes
-with prefixes ( ICD10CM:H44.521 )
-Started at
-DATETIME
-
-
-Ended at
-DATETIME
-
-
-Value Type
-VARCHAR(1) ??
-N = Numeric
-S = Short text (<=250 chars)
-L = Long text (>250 chars)
-D = Date
-T = DateTime
 Numeric Value (n_value)
 DECIMAL(18,5)
 Concept's value if value type = N
