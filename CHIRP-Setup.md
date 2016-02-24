@@ -398,7 +398,7 @@ CREATE TABLE locations (
 ```
 
 
-###Anticipated Problems(#Anticipated-Problems)
+###Anticipated Problems
 
 A patient's Primary Care Physician is not a standardized concept. When we get to the point of referring data back to the patient's PCP, it will be difficult to determine who that actually is.
 
