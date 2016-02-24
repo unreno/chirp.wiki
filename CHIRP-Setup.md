@@ -116,7 +116,7 @@ first name  |
 last name |
 mother maiden name |
 ...
-- | - | - | - | - | -
+-- | - | - | - | - | -
 0123456789 |
 12/5/1971 |
 George |
