@@ -6,3 +6,7 @@ This health intelligence platform will store all of its data securely at the Uni
 2. A data warehouse that compiles and organizes aggregated, de-identified health data to inform public health reporting, research and interventions in Washoe County.
 3. A digital product that sends secure, encrypted alerts to a child's healthcare provider, updating them on their patient's health progress.
 
+
+
+Link testing
+[[CHIRP-Setup](#Anticipated-Problems)]
