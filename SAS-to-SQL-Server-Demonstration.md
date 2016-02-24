@@ -1,5 +1,3 @@
-#SAS / SQL Server Demonstration
-
 ##Database Preparation
 
 A CHIRP TESTING data set is currently stored in a SQL Server database behind the School of Medicine's security walls. It is my current understanding that researchers running SAS on their local machines, and have the SAS ODBC module installed, will NOT be able to access it without having a special account setup in the School of Medicine.
@@ -9,7 +7,7 @@ For the moment, I have an account there which allows me to use the Citrix Receiv
 The "Hospital Compare" database was downloaded from ...
 
 ```
-https://data.medicare.gov/data/hospital-compare
+[[https://data.medicare.gov/data/hospital-compare]]
 ```
 
 ... and imported into our database and will be used for the rest of this demo. Its contents are irrelevant, albeit somewhat related, and its purpose is simply to assist in demonstrating functionality. To isolate its contents, the tables of interest were placed in the "hospitalcompare" schema.
@@ -20,7 +18,7 @@ This database contains a number of tables including "HQI_HOSP" which contains so
 
 Open SAS and run the following to check whether you will be able to use this new ODBC connection.
 
-```
+```SAS
 PROC SETINIT NOALIAS;
 RUN;
 ```
@@ -46,7 +44,7 @@ On the "User DSN" tab, click "Add ...", select "SQL Server" from the list, click
 
 One simple line will give you access to the data in the CHIRP database.
 
-```
+```SAS
 LIBNAME mydb ODBC DATASRC=myodbc SCHEMA=hospitalcompare;
 ```
 
@@ -57,7 +55,7 @@ That's it. "mydb" is your reference to all of the available tables and views fro
 
 The following query will provide the contact information for each of the 4803 hospitals contained in the table. Your number may differ depending on whether this demo or database have been updated concurrently. The query was quite quick for me. Under 0.25 seconds. Displaying of this data added about 10 seconds, however.
 
-```
+```SAS
 LIBNAME mydb ODBC DATASRC=myodbc SCHEMA=hospitalcompare;
 DATA hospitals_data;
     SET mydb.HQI_HOSP;
@@ -68,7 +66,7 @@ RUN;
 
 The following query will list only the 36 hospitals in Nevada. Again, your number may differ.
 
-```
+```SAS
 LIBNAME mydb ODBC DATASRC=myodbc SCHEMA=hospitalcompare;
 DATA hospitals_data;
     SET mydb.HQI_HOSP (WHERE=(State="NV"));
@@ -79,7 +77,7 @@ RUN;
 
 This same data can be obtained in a PROC SQL statement as well.
 
-```
+```SAS
 LIBNAME mydb ODBC DATASRC=myodbc SCHEMA=hospitalcompare;
 PROC SQL;
     CREATE TABLE hospitals_sql AS
@@ -91,7 +89,7 @@ RUN;
 
 And of course we can compare them just to confirm that this is true.
 
-```
+```SAS
 LIBNAME mydb ODBC DATASRC=myodbc SCHEMA=hospitalcompare;
 DATA hospitals_data;
     SET mydb.HQI_HOSP (WHERE=(State="NV"));
@@ -107,7 +105,7 @@ RUN;
 
 And there is yet another way to access this data. It is referred to as an "explicit", as opposed to "implicit", call as it allows the user to speak directly to the connection rather than allow SAS to do this. Some complex queries that include multiple joins may benefit from this, but as our outward facing data will be somewhat limited, I believe that preparing a VIEW from within SQL Server would be a more wise option. Nevertheless, for those so inclined, the following "explicit" query works just the same as those above. Feel free to compare query time or data set content should that be of interest to you.
 
-```
+```SAS
 PROC SQL;
     CONNECT TO ODBC(DATASRC=myodbc);
     CREATE TABLE hospitals_explicit AS
@@ -122,7 +120,7 @@ RUN;
 
 In addition to this basic contact information table, there also exists a table containing over 250,000 rows of survey data. We can see the 1870 rows associated with hospitals in Nevada.
 
-```
+```SAS
 LIBNAME mydb ODBC DATASRC=myodbc SCHEMA=hospitalcompare;
 DATA surveys_data;
     SET mydb.HQI_HOSP_HCAHPS (WHERE=(State="NV"));
@@ -137,7 +135,7 @@ As is common in a relational database, this table does not provide the contact i
 
 Firstly, a simple MERGE in SAS will do the trick. This will be the slowest option. Over 11 seconds for me. It should also be noted, that the database columns are "Provider ID" and "Zip Code" and contain spaces. SAS kindly replaces those with underscores. 
 
-```
+```SAS
 LIBNAME mydb ODBC DATASRC=myodbc SCHEMA=hospitalcompare;
 DATA surveys_with_contact_data;
     MERGE mydb.HQI_HOSP_HCAHPS (in=a) mydb.HQI_HOSP (in=b);
@@ -150,7 +148,7 @@ RUN;
 
 This same query can be done in a more "SQL" way with the following.
 
-```
+```SAS
 LIBNAME mydb ODBC DATASRC=myodbc SCHEMA=hospitalcompare;
 PROC SQL;
     CREATE TABLE surveys_with_contact_sql AS
@@ -166,7 +164,7 @@ RUN;
 
 And, again, we can compare the results.
 
-```
+```SAS
 LIBNAME mydb ODBC DATASRC=myodbc SCHEMA=hospitalcompare;
 DATA surveys_with_contact_data;
     MERGE mydb.HQI_HOSP_HCAHPS (in=a) mydb.HQI_HOSP (in=b);
@@ -188,7 +186,7 @@ RUN;
 
 Thirdly, we can use an explicit query to do the same. As this is an explicit call, SAS' feature of allowing underscores for spaces does not apply. Here we need to wrap the field names in square brackets. This query will be fast. Again, less than 0.2 seconds for me.
 
-```
+```SAS
 PROC SQL;
     CONNECT TO ODBC(DATASRC=myodbc);
     CREATE TABLE surveys_with_contact_explicit AS
@@ -207,7 +205,7 @@ RUN;
 
 In this example, the explicit call was nearly 100 times faster than using SAS' MERGE function. Of course, we're still only talking about a difference of about 10 seconds.
 
-```
+```SAS
 PROC SQL;
     CONNECT TO ODBC(DATASRC=myodbc);
     CREATE TABLE surveys_with_contact_explicit AS
@@ -238,7 +236,7 @@ It is my personal opinion that these joins can more easily be done from within t
 
 SQL Server creates a VIEW by predefining the query that would otherwise be written in SAS. In this case, it is messy, predominantly due to the fact that 3 of the columns are not included from one of the tables. Otherwise asterisks would be used rather than listing every field in both tables. I do not believe that this has any impact on performance and is just aesthetically displeasing.
 
-```
+```SQL
 SELECT hospitalcompare.HQI_HOSP.[Provider ID],
       hospitalcompare.HQI_HOSP.[Hospital Name],
       hospitalcompare.HQI_HOSP.Address,
@@ -270,7 +268,7 @@ ON hospitalcompare.HQI_HOSP.[Provider ID] = hospitalcompare.HQI_HOSP_HCAHPS.[Pro
 
 We can select data from this VIEW using a DATA or PROC SQL call just as before. 
 
-```
+```SAS
 LIBNAME mydb ODBC DATASRC=myodbc SCHEMA=hospitalcompare;
 DATA surveys_with_contact_view_data;
     SET mydb.SurveysWithContactInfo (WHERE=(Zip_Code="89502"));
@@ -280,7 +278,7 @@ RUN;
 ```
 
 
-```
+```SAS
 LIBNAME mydb ODBC DATASRC=myodbc SCHEMA=hospitalcompare;
 PROC SQL;
     CREATE TABLE surveys_with_contact_view_sql AS
@@ -292,7 +290,7 @@ RUN;
 
 And we can compare the results of the VIEW query to those from a SAS / SQL JOIN query.
 
-```
+```SAS
 LIBNAME mydb ODBC DATASRC=myodbc SCHEMA=hospitalcompare;
 DATA surveys_with_contact_view_data;
     SET mydb.SurveysWithContactInfo (WHERE=(Zip_Code="89502"));
@@ -314,7 +312,7 @@ It should also be noted that in the above examples, the columns "Provider ID", "
 Creating and Copying Tables from SAS
 While it will not likely be used in this project, we can also easily create and/or copy database tables from within SAS.
 
-```
+```SAS
 LIBNAME mydb ODBC DATASRC=myodbc SCHEMA=hospitalcompare;
 DATA mydb.test_table;
     DO i = 1 to 10;
@@ -324,7 +322,7 @@ RUN;
 ```
 
 
-```
+```SAS
 PROC SQL;
   DROP TABLE mydb.test_person;
 QUIT;
@@ -340,7 +338,7 @@ RUN;
 
 
 
-```
+```SAS
 LIBNAME mydb ODBC DATASRC=myodbc SCHEMA=hospitalcompare;
 DATA mydb.test_table;
     DO i = 1 to 10;

@@ -1,5 +1,3 @@
-#CHIRP Setup
-
 ##General IT Requirements to This Project from Development and Testing to Production
 
 * Basic Server setup - ✓
