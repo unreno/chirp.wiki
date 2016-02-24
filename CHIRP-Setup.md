@@ -112,7 +112,7 @@ For example, a birth certificate record is imported into the birth certificates 
 birth certificates table
 
 birth certificate number | date of birth | first name | last name | mother maiden name | ...
------------------------- | ------------- | ---------- | --------- | ------------------ | ---
+------------------------ | ------------- | ---------- | -------- | ----------------- | --
 0123456789 | 12/5/1971 | George | Gone | Chamberlain
 
 
