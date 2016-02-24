@@ -35,7 +35,23 @@ Access to the database from SAS is best done using an ODBC connection so let's c
 
 Click "Start" and then "Control Panel" to open the "Control Panel" window. Type "ODBC" in the search box. Only one option should appear, "Administrative Tools > Set up data sources (ODBC)". Click it to open the "ODBC Data Source Administrator" window.
 
-On the "User DSN" tab, click "Add ...", select "SQL Server" from the list, click "Finish" to return to the "Control Panel". Give this new source a name, description and type "TSTLIBRA" in the server box. It will not be listed. The name that you choose will be used in your SAS code so I recommend short and simple. I used "myodbc" so I will be using that throughout the rest of this demo. Click "Next" a couple times accepting the defaults. Check the checkbox to "Change the default database to:" "NewbornResearch". Click "Next" until "Finish" is an option and then click "Finish". Click "Test Data Source ..." to do just that. It should then suggest that the tests were successful. Not sure what to do if they weren't. Click "OK" and then "OK" again if they were. You should be back at the beginning and see you shiny new ODBC connection on the list. It is editable if you want to review it. We're done here, so you can click either "OK" or "Cancel" to close the window and then close the "Control Panel" window.
+On the "User DSN" tab, click "Add ...", select "SQL Server" from the list, click "Finish" to return to the "Control Panel". 
+
+Give this new source a name, description and type "TSTLIBRA" in the server box. It will not be listed. The name that you choose will be used in your SAS code so I recommend short and simple. I used "myodbc" so I will be using that throughout the rest of this demo. 
+
+Click "Next" a couple times accepting the defaults. 
+
+Check the checkbox next to "Change the default database to:" "NewbornResearch". 
+
+Click "Next" until "Finish" is an option and then click "Finish". 
+
+Click "Test Data Source ..." to do just that. It should then suggest that the tests were successful. Not sure what to do if they weren't. 
+
+Click "OK" and then "OK" again if they were. 
+
+You should be back at the beginning and see your shiny new ODBC connection on the list. It is editable if you want to review it. 
+
+We're done here, so you can click either "OK" or "Cancel" to close the window and then close the "Control Panel" window.
 
 
 ###Database Connection
