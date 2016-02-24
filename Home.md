@@ -8,5 +8,4 @@ This health intelligence platform will store all of its data securely at the Uni
 
 
 
-Link testing
-[[CHIRP-Setup](#Anticipated-Problems)]
+[[Link testing](CHIRP-Setup#Anticipated-Problems)]
