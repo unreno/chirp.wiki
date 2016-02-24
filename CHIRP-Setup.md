@@ -209,21 +209,21 @@ If or when an actual data mart or warehouse is constructed, it can be populated 
 
 Name | Type | Description
 ---- | ---- | -----------
-Encounter ID | INTEGER | Foreign Key to Encounters Table
-CHIRP ID | INTEGER, VARCHAR(10) | Our generated chirp_id
-Provider ID | | Descriptive, actual, or foreign key?
-Location ID | | Descriptive, actual, or foreign key?
-Concept | VARCHAR(50) ?? | ICD, CPT, HCPCS, NDC, LOINC, DEM Codes
+encounter_id | INTEGER | Foreign Key to Encounters Table
+chirp_id | INTEGER, VARCHAR(10) | Our generated chirp_id
+provider_id | | Descriptive, actual, or foreign key?
+location_id | | Descriptive, actual, or foreign key?
+concept | VARCHAR(50) ?? | ICD, CPT, HCPCS, NDC, LOINC, DEM Codes
  | | with prefixes ( ICD10CM:H44.521 )
-Started at | DATETIME |
-Ended at | DATETIME |
-Value Type | VARCHAR(1) ?? | N = Numeric
+started_at | DATETIME |
+ended_at | DATETIME |
+value_type | VARCHAR(1) ?? | N = Numeric
  | | S = Short text (<=250 chars)
  | | L = Long text (>250 chars)
  | | D = Date
  | | T = DateTime
-Numeric Value (n_value) | DECIMAL(18,5) | Concept's value if value type = N
-Short Text Value (s_value) | VARCHAR(255) | Concept's value if value type = S
+n_value | DECIMAL(18,5) | Concept's value if value type = N
+s_value | VARCHAR(255) | Concept's value if value type = S
  | | ( Normal, Negative, Positive, ... )
  | | 
  | | When value type = N (numeric prefix)
@@ -234,13 +234,13 @@ Short Text Value (s_value) | VARCHAR(255) | Concept's value if value type = S
  | | G = Greater than
  | | GE = Greater than or Equal to
  | | ( Why not =, !=, <, <=, >, <=.? )
-Long Text Value (l_value) | VARCHAR(MAX) | Concept's value if value type = L
-Date Value (d_value) | DATE | Concept's value if value type = D
-DateTime Value (t_value) | DATETIME | Concept's value if value type = T
-Units | VARCHAR(20) ?? | mm Hg, lb, inch, %, etc. (numeric suffix)
-Downloaded at | DATETIME |
-Downloaded from | VARCHAR(50) ?? |
-Imported at | DATETIME |
+l_value | VARCHAR(MAX) | Concept's value if value type = L
+d_value | DATE | Concept's value if value type = D
+t_value | DATETIME | Concept's value if value type = T
+units | VARCHAR(20) ?? | mm Hg, lb, inch, %, etc. (numeric suffix)
+downloaded_at | DATETIME |
+downloaded_from | VARCHAR(50) ?? |
+imported_at | DATETIME |
 
 
 
@@ -262,9 +262,9 @@ l_value |
 d_value | 
 t_value | 
 units | | | inch | lb 
-downloaded at | 
-downloaded from | 
-imported at |
+downloaded_at | 
+downloaded_from | 
+imported_at |
 
 
 
