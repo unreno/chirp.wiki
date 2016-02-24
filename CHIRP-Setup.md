@@ -109,7 +109,7 @@ When new data (not birth certificate data) is imported for a child that does not
 
 For example, a birth certificate record is imported into the birth certificates table.
 
-birth certificates table
+####birth certificates table
 
 birth certificate number | date of birth | first name | last name | mother maiden name | ...
 ------------------------ | ------------- | ---------- | --------- | ------------------ | ---
@@ -119,7 +119,7 @@ birth certificate number | date of birth | first name | last name | mother maide
 
 A random, unique 10-digit numeric chirp_id, roughly between 1e9 and 2.1e9, is generated. And new record will then be created in the identifiers table with the given birth certificate number and chirp_id.
 
-identifiers table
+####identifiers table
 
 chirp_id | source_name | source_id
 -------- | ----------- | ---------
@@ -127,7 +127,7 @@ chirp_id | source_name | source_id
 
 At some point we receive a few Renown records which are added to this oversimplified table, two of which are shown below.
 
-renown emr table
+####renown emr table
 
 renown mrn | first name | last name | date of birth | icd10 | ...
 ---------- | ---------- | --------- | ------------- | ----- | ---
@@ -136,7 +136,7 @@ renown mrn | first name | last name | date of birth | icd10 | ...
 
 This Renown Medical Record Number (mrn) does not exist in any of the Renown identifiers so we attempt to link it with one of the existing records in the identifiers table without a Renown MRN. Our matching algorithms recognize the names and birth date match an existing record so we link the Renown EMR to a BCR by creating the appropriate record in the identifiers table.
 
-identifiers table
+####identifiers table
 
 chirp_id | source_name | source_id
 -------- | ----------- | ---------
@@ -145,7 +145,7 @@ chirp_id | source_name | source_id
 
 At some point in the future we receive a few St Mary's records which are added to this other oversimplified table.
 
-stmary emr table
+####stmary emr table
 
 stmary mrn | first name | last name | date of birth | icd10 | ...
 ---------- | ---------- | --------- | ------------- | ----- | ---
@@ -155,7 +155,7 @@ stmary mrn | first name | last name | date of birth | icd10 | ...
 
 Again, this St Mary's Medical Record Number does not exist in the St Mary's MRN identifiers so we attempt to link it with one of the existing records in the identifiers table without a St Mary's MRN. Again, we recognize the names and birth date match an existing record so we link St Mary's EMR to BCR.
 
-identifiers table
+####identifiers table
 
 chirp_id | source_name | source_id
 -------- | ----------- | ---------
