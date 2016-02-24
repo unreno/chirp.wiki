@@ -6,9 +6,7 @@ For the moment, I have an account there which allows me to use the Citrix Receiv
 
 The "Hospital Compare" database was downloaded from ...
 
-```
-(https://data.medicare.gov/data/hospital-compare)
-```
+https://data.medicare.gov/data/hospital-compare
 
 ... and imported into our database and will be used for the rest of this demo. Its contents are irrelevant, albeit somewhat related, and its purpose is simply to assist in demonstrating functionality. To isolate its contents, the tables of interest were placed in the "hospitalcompare" schema.
 
