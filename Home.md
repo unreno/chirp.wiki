@@ -33,4 +33,7 @@ This health intelligence platform will store all of its data securely at the Uni
   * [[Miscellaneous#other-random-thoughts]]
   * [[Miscellaneous#sql-indexes]]
   * [[Miscellaneous#sql-server-notes]]
+  * [Miscellaneous#sql-server-notes]
   * [[TESTING](Miscellaneous#sql-server-notes)]
+  * [TESTING](Miscellaneous#sql-server-notes)
+
