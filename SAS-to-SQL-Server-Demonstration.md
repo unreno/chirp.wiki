@@ -2,7 +2,7 @@
 
 A CHIRP TESTING data set is currently stored in a SQL Server database behind the School of Medicine's security walls. It is my current understanding that researchers running SAS on their local machines, and have the SAS ODBC module installed, will NOT be able to access it without having a special account setup in the School of Medicine.
 
-For the moment, I have an account there which allows me to use the Citrix Receiver to connect to https://citrix.medicine.nevada.edu and access "Surgery 2040 - SAS PD". From here, I have access to SQL Server Management Studio to manage and modify a database called "NewbornResearch" that is running on the TSTLIBRA server. I also have access to a fully featured version of SAS.
+For the moment, I have an account there which allows me to use the Citrix Receiver to connect to https://citrix.medicine.nevada.edu and access "Surgery 2040 - SAS PD". From here, I have access to SQL Server Management Studio to manage and modify a database called "NewbornResearch" that is running on the TSTLIBRA server. I also have access to a fully featured version of SAS. (This server and database were made available for testing purposes and no longer exist.)
 
 The "Hospital Compare" database was downloaded from ...
 
