@@ -1,5 +1,68 @@
 ###General IT Requirements to This Project from Development and Testing to Production
 
+As of February 26, 2016, a full server has been dedicated to this project.
+It is my understanding that I will have much more control over it so
+some of the features that were not permitted in the test server
+will be available here.
+
+
+####Production Server Setup
+
+* Basic Server setup RESEARCHSQL - ✓
+* SQL Server Installed - ✓
+* SQL Server Business Intelligence Development Studio (BIDS/SSIS) installed - ✓
+* -
+* -
+* -
+* More control over my own environment, desktop, fonts, etc.
+* Internet connection (for occasional web access to files, SSIS testing, etc.) - 
+* SAS and license installed (for my testing, not researchers use.) - 
+* SQL Server Agent installed for scheduling tasks - 
+* SQL Server Database setup - 
+* ODBC Connection setup - 
+* Data Quality Services in SSIS?
+  * for data cleaning
+  * for data deduplication
+  * not sure if exists for 2008
+* Demonstrated connection between SAS and SQL Server - 
+* Demonstrated import from SSIS
+  * csv (very straight forward) - 
+  * csv with commas, quotes and/or "Text Delimiter" in field? - epic failure
+    * Some MS product called UnDouble?
+    * Don't understand why Excel can, but SSIS can't?!?!
+    * May need to try "Bulk Insert"
+    * May have been fixed in SQL Server 2012
+    * https://connect.microsoft.com/SQLServer/feedback/details/312164
+  * csv import with quoted header names
+  * xml - 
+  * sqldump?
+* Try Bulk Insert (no csv headers in file. columns in file and table in same order.)
+  * After further review, I don't believe that this will be useful.
+  * http://blog.sqlauthority.com/2008/02/06/sql-server-import-csv-file-into-sql-server-using-bulk-insert-load-comma-delimited-file-into-sql-server/
+* Try to install and use the "Delimited File Reader" custom task for complex CSVs?
+* Try to install and use the "RegEx Flat File Source" custom task for complex CSVs?
+* Database Diagram support could be an interesting feature, but it isn't installed in dev
+* Permissions to open "Integration Services" on TSTLIBRA to import SSIS packages    
+* Permissions to add databases, like MS's AdventureWorks so can run tutorials
+* Permissions to run SQL Server Profiler
+* Permissions to run Activity Monitor inside SQL Server Management Studio
+* Permissions to run SQL Server Agent
+* Permissions to use bulk load statement so can test SSIS' "Bulk Insert" task for complex CSVs
+  * less than helpful when trying to parse complex csv
+* User administration?
+* Accessibility to the database from researchers
+* Permissions to give/remove permissions for researcher to access a view and just that view!
+* Timely support and administration.
+* Is this being backed up? The database? The project files?
+  * Entire UNSOM network is backed up offsite.
+* Unit testing?
+
+
+
+
+
+####Test Server Setup
+
 * Basic Server setup - ✓
 * Internet connection (for occasional web access to files, SSIS testing, etc.) - ✓
 * SQL Server Installed - ✓
