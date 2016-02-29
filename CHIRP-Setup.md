@@ -1,4 +1,4 @@
-###General IT Requirements to This Project from Development and Testing to Production
+### General IT Requirements to This Project from Development and Testing to Production
 
 As of February 26, 2016, a full server has been dedicated to this project.
 It is my understanding that I will have much more control over it so
@@ -6,7 +6,7 @@ some of the features that were not permitted in the test server
 will be available here.
 
 
-####Production Server Setup
+#### Production Server Setup
 
 * Basic Server setup RESEARCHSQL - ✓
 * SQL Server Installed - ✓
@@ -61,7 +61,7 @@ will be available here.
 
 
 
-####Test Server Setup
+#### Test Server Setup
 
 * Basic Server setup - ✓
 * Internet connection (for occasional web access to files, SSIS testing, etc.) - ✓
@@ -112,7 +112,7 @@ will be available here.
 * Is this being backed up? The database? The project files?
 * Unit testing?
 
-###SQL Schemas / Namespaces
+### SQL Schemas / Namespaces
 
 There does not appear to be a way via the SQL Server GUI to change the schema for a given table. I believe that we would be best served by keeping each data source's tables within their own schema for clarity. It also eliminates the chances of naming collisions. Each table can be created within the appropriate schema, transferred to a different schema if necessary,
 
@@ -130,21 +130,21 @@ INTO [Renown].[renown_emrs]
 FROM [dbo].[renown_emrs];
 ```
 
-###Data Storage
+### Data Storage
 
 A database, currently expected to be SQL Server 2008 R2, will be created on a secure machine on a secure network as part of UNSOM. Only select portions of this database will only be accessible from other password-protected computers on this secure network by approved users. All data will be kept indefinitely for research purposes.
 
 The entire UNSOM network is behind a number of secure firewalls and is HIPAA, NIH and FDA compliant and all data is backed up offsite nightly.
 
-###Database Design
+### Database Design
 
 Each source will have its own schema and all tables from that source will be stored "under" it. Additionally, a CHIRP identifiers table to be used as a rich join table containing unique record identifiers from each source, e.g. birth certificate number, renown medical record number, saint mary's record number, once they have been determined. This identifiers table will also include the CHIRP identifier (chirp_id) which will be used when exporting de-identified data.
 
-###Data Quality
+### Data Quality
 
 CHIRP will not have control over the quality of the data we get from our suppliers. The project will ensure that the technology transfer process is intact. Common validation procedures, such as hash algorithms, will be employed to confirm integrity/consistency of the data.
 
-###Data Importing
+### Data Importing
 
 All data sources will prepare data sets on a regular basis in some digital format and place them in a location accessible to us. These data sets will then be imported and the contents appended to the appropriate existing tables containing previously imported data. These raw data files will then be archived so that our entire data repository could be reproduced, excluding the randomly generated chirp_id, if necessary. All data sources, in addition to the requested study data, should provide other identifiers useful for linking such as SSN, address, phone, patient and parent names.
 
@@ -164,7 +164,7 @@ Using SQL Server Agent, these processes can be automated and scheduled to occur 
 
 
 
-###Data Linking and De-Identification
+### Data Linking and De-Identification
 
 When a birth certificate record is imported, a random CHIRP identifier (chirp_id) will be generated and a new record will be created in the identifiers table with this birth certificate number and chirp id. By using the birth certificate data as the backbone, children without one in our system will never be linked. In the future when de-identified data is shared, the CHIRP identifier (chirp_id) will be used to link records and all identifiable information will be filtered out.
  
@@ -172,7 +172,7 @@ When new data (not birth certificate data) is imported for a child that does not
 
 For example, a birth certificate record is imported into the birth certificates table.
 
-####birth certificates table
+#### birth certificates table
 
 birth certificate number | date of birth | first name | last name | mother maiden name | ...
 ------------------------ | ------------- | ---------- | --------- | ------------------ | ---
@@ -182,7 +182,7 @@ birth certificate number | date of birth | first name | last name | mother maide
 
 A random, unique 10-digit numeric chirp_id, roughly between 1e9 and 2.1e9, is generated. And new record will then be created in the identifiers table with the given birth certificate number and chirp_id.
 
-####identifiers table
+#### identifiers table
 
 chirp_id | source_name | source_id
 -------- | ----------- | ---------
@@ -190,7 +190,7 @@ chirp_id | source_name | source_id
 
 At some point we receive a few Renown records which are added to this oversimplified table, two of which are shown below.
 
-####renown emr table
+#### renown emr table
 
 renown mrn | first name | last name | date of birth | icd10 | ...
 ---------- | ---------- | --------- | ------------- | ----- | ---
@@ -199,7 +199,7 @@ renown mrn | first name | last name | date of birth | icd10 | ...
 
 This Renown Medical Record Number (mrn) does not exist in any of the Renown identifiers so we attempt to link it with one of the existing records in the identifiers table without a Renown MRN. Our matching algorithms recognize the names and birth date match an existing record so we link the Renown EMR to a BCR by creating the appropriate record in the identifiers table.
 
-####identifiers table
+#### identifiers table
 
 chirp_id | source_name | source_id
 -------- | ----------- | ---------
@@ -208,7 +208,7 @@ chirp_id | source_name | source_id
 
 At some point in the future we receive a few St Mary's records which are added to this other oversimplified table.
 
-####stmary emr table
+#### stmary emr table
 
 stmary mrn | first name | last name | date of birth | icd10 | ...
 ---------- | ---------- | --------- | ------------- | ----- | ---
@@ -218,7 +218,7 @@ stmary mrn | first name | last name | date of birth | icd10 | ...
 
 Again, this St Mary's Medical Record Number does not exist in the St Mary's MRN identifiers so we attempt to link it with one of the existing records in the identifiers table without a St Mary's MRN. Again, we recognize the names and birth date match an existing record so we link St Mary's EMR to BCR.
 
-####identifiers table
+#### identifiers table
 
 chirp_id | source_name | source_id
 -------- | ----------- | ---------
@@ -230,15 +230,15 @@ This concept continues for all data sources as data are imported. Each data sour
 
 After import, the data files are archived and saved for potential future use.
 
-###Data Linking Algorithms and Techniques
+### Data Linking Algorithms and Techniques
 
 This will be a challenging task. There are a few third-party packages out there, Link King and Febrl to name two, that claim to be able to do this well. However, in principle, comparison of records from different sources will be done by comparing the identifying fields within those records. Names, birth dates, addresses, phone numbers,  social security numbers, etc. It would be great if this could be automated, but it will likely require some moderation.
 
-###Data Use
+### Data Use
 
 It is my initial plan to create a SQL VIEW composed of explicit, de-identifiable field selections from these data sources. Access to this VIEW can be controlled via SQL user permissions. Using a simple view will be very limiting as it would require a very clear structure and by definition a VIEW is really just a subset of a SELECT. This will only work for a limited time until the database loses consistency. Basically once multiple records are available from single sources for the same patient, a one-to-many relationship will overcomplicate the simplicity of a view.
 
-###Data Warehouse
+### Data Warehouse
 
 Ultimately, sharing de-identified data will require the creation of a more accurately described data warehouse, or quite simply a very large polymorphic table, organized in the same or similar fashion as described in the i2b2 Clinical Research Chart (CRC) Design Document. This design is centered around the "observation_fact" table which is surrounded by 4 dimension tables, patient_dimension, concept_dimension, visit_dimension, and provider_dimension. In addition, there are code_lookup, encounter_mapping and patient_mapping tables. We are under no obligation to strictly follow this, but as some research and experience have gone into its creation, we may want to stay close. Of course, it really depends on the user.
 
@@ -268,7 +268,7 @@ If or when an actual data mart or warehouse is constructed, it can be populated 
 
 
 
-####Proposed CHIRP Observation Fact Table
+#### Proposed CHIRP Observation Fact Table
 
 Name | Type | Description
 ---- | ---- | -----------
@@ -309,7 +309,7 @@ imported_at | DATETIME |
 
 
 
-####Example Observations
+#### Example Observations
 field | 1 | 2 | 3 | 4 | 5
 ----- | --- | --- | --- | --- | ---
 encounter_id | 123 | 123 | 123 | 123 | 123 
@@ -461,7 +461,7 @@ CREATE TABLE locations (
 ```
 
 
-###Anticipated Problems
+### Anticipated Problems
 
 A patient's Primary Care Physician is not a standardized concept. When we get to the point of referring data back to the patient's PCP, it will be difficult to determine who that actually is.
 

@@ -1,4 +1,4 @@
-###Future Testing
+### Future Testing
 
 The immediate future will be spent getting a better understanding of the available techniques for acquiring, importing and manipulating data. The most notable resource for this purpose is SQL Server Integration Services ( SSIS ). The import of complex CSV files where the fields contain commas, double-quoted double-quotes or the designated "Text Delimiter" seems very complicated, which is odd as Excel seems to have no problem. Of course, we may not ever actually have this problem.
 
@@ -22,7 +22,7 @@ SSIS also seems to have some limitations when the Server running SSIS is not the
 * test REDCap data entry - http://project-redcap.org/
 
 
-###Other Random Thoughts
+### Other Random Thoughts
 
 Imported data sets should include a full flat record with all data like contact info that can then be used to maintain a historical version of it.
 
@@ -66,7 +66,7 @@ SELECT * FROM dbo.birth_certificates;
 ```
 
 
-###SQL Indexes
+### SQL Indexes
 
 SQL Server doesn’t allow setting "uncapped length" columns as unique. It only allows finite length fields.
 
@@ -95,7 +95,7 @@ CREATE UNIQUE INDEX unique_births_birthid ON births(birthid)
     WHERE birthid IS NOT NULL;
 ```
 
-###SQL Server Notes
+### SQL Server Notes
 
 RAND() generates a pseudo-random float between 0 and 1, exclusively. Never 0. Never 1. I observed that the output float has 15 significant figures.
 

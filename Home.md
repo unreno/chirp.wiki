@@ -7,7 +7,7 @@ This health intelligence platform will store all of its data securely at the Uni
 3. A digital product that sends secure, encrypted alerts to a child's healthcare provider, updating them on their patient's health progress.
 
 
-###Table of Contents
+### Table of Contents
 * [[SAS-to-SQL-Server-Demonstration]]
     * [Database Preparation](SAS-to-SQL-Server-Demonstration#database-preparation)
     * [Check SAS' Ability to Use ODBC Connection](SAS-to-SQL-Server-Demonstration#check-sas-ability-to-use-odbc-connection)
