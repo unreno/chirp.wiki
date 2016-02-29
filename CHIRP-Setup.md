@@ -138,7 +138,7 @@ The entire UNSOM network is behind a number of secure firewalls and is HIPAA, NI
 
 ### Database Design
 
-Each source will have its own schema and all tables from that source will be stored "under" it. Additionally, a CHIRP identifiers table to be used as a rich join table containing unique record identifiers from each source, e.g. birth certificate number, renown medical record number, saint mary's record number, once they have been determined. This identifiers table will also include the CHIRP identifier (chirp_id) which will be used when exporting de-identified data.
+Each source will have its own schema and all tables from that source will be stored "under" it. Additionally, a CHIRP identifiers table to be used as a rich join table containing unique record identifiers from each source, e.g. birth certificate number, renown medical record number, saint mary's record number, once they have been determined. This identifiers table will also include the CHIRP identifier (chirp\_id) which will be used when exporting de-identified data.
 
 ### Data Quality
 
@@ -146,11 +146,11 @@ CHIRP will not have control over the quality of the data we get from our supplie
 
 ### Data Importing
 
-All data sources will prepare data sets on a regular basis in some digital format and place them in a location accessible to us. These data sets will then be imported and the contents appended to the appropriate existing tables containing previously imported data. These raw data files will then be archived so that our entire data repository could be reproduced, excluding the randomly generated chirp_id, if necessary. All data sources, in addition to the requested study data, should provide other identifiers useful for linking such as SSN, address, phone, patient and parent names.
+All data sources will prepare data sets on a regular basis in some digital format and place them in a location accessible to us. These data sets will then be imported and the contents appended to the appropriate existing tables containing previously imported data. These raw data files will then be archived so that our entire data repository could be reproduced, excluding the randomly generated chirp\_id, if necessary. All data sources, in addition to the requested study data, should provide other identifiers useful for linking such as SSN, address, phone, patient and parent names.
 
 There exists a software package called SQL Server Integration Services (SSIS) which, I understand, is very effective at performing the anticipated tasks associated with importing this external data. SSIS offers the infrastructure that can be used to securely transfer these files and append their contents to the appropriate tables and archive the imported file.
 
-An Execute Process Task that calls WinSCP can be used to securely copy these files as described in  http://winscp.net/eng/docs/guide_ssis.
+An Execute Process Task that calls WinSCP can be used to securely copy these files as described in  http://winscp.net/eng/docs/guide\_ssis.
 
 An XML Source or Flat File Source can be used in the Data Flow to import the contents of the XML or CSV file and an OLE DB Destination task can be used to direct this data into an existing database table. The same can even be done for an Excel file, should the need arise.
 
@@ -166,7 +166,7 @@ Using SQL Server Agent, these processes can be automated and scheduled to occur 
 
 ### Data Linking and De-Identification
 
-When a birth certificate record is imported, a random CHIRP identifier (chirp_id) will be generated and a new record will be created in the identifiers table with this birth certificate number and chirp id. By using the birth certificate data as the backbone, children without one in our system will never be linked. In the future when de-identified data is shared, the CHIRP identifier (chirp_id) will be used to link records and all identifiable information will be filtered out.
+When a birth certificate record is imported, a random CHIRP identifier (chirp\_id) will be generated and a new record will be created in the identifiers table with this birth certificate number and chirp id. By using the birth certificate data as the backbone, children without one in our system will never be linked. In the future when de-identified data is shared, the CHIRP identifier (chirp\_id) will be used to link records and all identifiable information will be filtered out.
  
 When new data (not birth certificate data) is imported for a child that does not already have its associated identifier in the identifiers table, an attempt will be made to link it to a birth certificate record without this associated identifier by comparing names, addresses, phone numbers, birth dates, etc. Once this link has been made, all future data regarding this patient from this source will already be linked.
 
@@ -180,11 +180,11 @@ birth certificate number | date of birth | first name | last name | mother maide
 
 
 
-A random, unique 10-digit numeric chirp_id, roughly between 1e9 and 2.1e9, is generated. And new record will then be created in the identifiers table with the given birth certificate number and chirp_id.
+A random, unique 10-digit numeric chirp\_id, roughly between 1e9 and 2.1e9, is generated. And new record will then be created in the identifiers table with the given birth certificate number and chirp\_id.
 
 #### identifiers table
 
-chirp_id | source_name | source_id
+chirp\_id | source\_name | source\_id
 -------- | ----------- | ---------
 1987654321 | birth | 0123456789
 
@@ -201,7 +201,7 @@ This Renown Medical Record Number (mrn) does not exist in any of the Renown iden
 
 #### identifiers table
 
-chirp_id | source_name | source_id
+chirp\_id | source\_name | source\_id
 -------- | ----------- | ---------
 1987654321 | birth | 0123456789
 1987654321 | renown | 9876543210
@@ -220,7 +220,7 @@ Again, this St Mary's Medical Record Number does not exist in the St Mary's MRN 
 
 #### identifiers table
 
-chirp_id | source_name | source_id
+chirp\_id | source\_name | source\_id
 -------- | ----------- | ---------
 1987654321 | birth | 0123456789
 1987654321 | renown | 9876543210
@@ -240,13 +240,13 @@ It is my initial plan to create a SQL VIEW composed of explicit, de-identifiable
 
 ### Data Warehouse
 
-Ultimately, sharing de-identified data will require the creation of a more accurately described data warehouse, or quite simply a very large polymorphic table, organized in the same or similar fashion as described in the i2b2 Clinical Research Chart (CRC) Design Document. This design is centered around the "observation_fact" table which is surrounded by 4 dimension tables, patient_dimension, concept_dimension, visit_dimension, and provider_dimension. In addition, there are code_lookup, encounter_mapping and patient_mapping tables. We are under no obligation to strictly follow this, but as some research and experience have gone into its creation, we may want to stay close. Of course, it really depends on the user.
+Ultimately, sharing de-identified data will require the creation of a more accurately described data warehouse, or quite simply a very large polymorphic table, organized in the same or similar fashion as described in the i2b2 Clinical Research Chart (CRC) Design Document. This design is centered around the "observation\_fact" table which is surrounded by 4 dimension tables, patient\_dimension, concept\_dimension, visit\_dimension, and provider\_dimension. In addition, there are code\_lookup, encounter\_mapping and patient\_mapping tables. We are under no obligation to strictly follow this, but as some research and experience have gone into its creation, we may want to stay close. Of course, it really depends on the user.
 
-The data warehouse will not include any identifiable information so we will not be including the patient_mapping table as its structure was the basis for the creation of our identifiers table. Comparing the i2b2 patient_mapping table to our identifiers table, patient_num = chirp_id, patient_ide = source_id, and patient_ide_source = source_name. The "e" in "ide", they say, stands for encrypted, although I have seen no evidence that any of these data are actually encrypted.
+The data warehouse will not include any identifiable information so we will not be including the patient\_mapping table as its structure was the basis for the creation of our identifiers table. Comparing the i2b2 patient\_mapping table to our identifiers table, patient\_num = chirp\_id, patient\_ide = source\_id, and patient\_ide\_source = source\_name. The "e" in "ide", they say, stands for encrypted, although I have seen no evidence that any of these data are actually encrypted.
 
-I don't understand the need to have the suffixes "_fact" and "_dimension" and I will probably not include them in my version. I'm also not a fan of case inconsistencies in field names or any time of inconsistencies really. All lowercase letters, words separated by underscores, and no abbreviations. The field suffix of "_cd", which appears to represent "code" is unnecessary. "valType_cd" should just be "value_type". "valFlag_cd" should just be "value_flag". "quantity_num" should just be "quantity". Of course it's a number. "stateCityZip_Path"? Seriously? Why is this not just 3 separate fields? What's the point of concatenating them? Field names should be predictable and follow clean conventions. "age_in_years_num"? Again, why? Is there also a "age_in_years_words"? Perhaps an "age_in_months"? I suppose as a baby, age in weeks or months is perhaps valid. However, even just having "age" is bad as it changes all on its own! All the patient has to do to change their age is not die! Seems that these "_cd" values are actually foreign keys to another table. Why? That defeats a bit of the purpose of that data warehouse by requiring another join for a query and thus slow down data extraction. These dimension tables are computer generated from extracted data and should really include the actual values, albeit repetitive.
+I don't understand the need to have the suffixes "\_fact" and "\_dimension" and I will probably not include them in my version. I'm also not a fan of case inconsistencies in field names or any time of inconsistencies really. All lowercase letters, words separated by underscores, and no abbreviations. The field suffix of "\_cd", which appears to represent "code" is unnecessary. "valType\_cd" should just be "value\_type". "valFlag\_cd" should just be "value\_flag". "quantity\_num" should just be "quantity". Of course it's a number. "stateCityZip\_Path"? Seriously? Why is this not just 3 separate fields? What's the point of concatenating them? Field names should be predictable and follow clean conventions. "age\_in\_years\_num"? Again, why? Is there also a "age\_in\_years\_words"? Perhaps an "age\_in\_months"? I suppose as a baby, age in weeks or months is perhaps valid. However, even just having "age" is bad as it changes all on its own! All the patient has to do to change their age is not die! Seems that these "\_cd" values are actually foreign keys to another table. Why? That defeats a bit of the purpose of that data warehouse by requiring another join for a query and thus slow down data extraction. These dimension tables are computer generated from extracted data and should really include the actual values, albeit repetitive.
 
-I don't understand the purpose of the modifier_dimension, modifier_cd or the encounter_mapping at all. Yet? As it is very unlikely that we would use the whole i2b2 package, we are free to follow or not follow this design. As I continue to investigate how these fields and tables are used in the demo, I can better understand what to use and what not to use. This table only contains 75 rows, most of which are descriptive of tumors.  It does also contain a number of things which I believe could be incorporated into the concepts table, like MED:DOSE, MED:FREQ, SEV:Mild, SEV:Fatal, etc.
+I don't understand the purpose of the modifier\_dimension, modifier\_cd or the encounter\_mapping at all. Yet? As it is very unlikely that we would use the whole i2b2 package, we are free to follow or not follow this design. As I continue to investigate how these fields and tables are used in the demo, I can better understand what to use and what not to use. This table only contains 75 rows, most of which are descriptive of tumors.  It does also contain a number of things which I believe could be incorporated into the concepts table, like MED:DOSE, MED:FREQ, SEV:Mild, SEV:Fatal, etc.
 
 In addition, our data sources will likely include ICD-9, ICD-10 and CPT codes. i2b2 only includes the ICD-10 codes so we will need to find the others to include here. I have found many compilations of ICD-9 (both diagnostic and procedural) and ICD-10 codes, but none of CPT codes. However, I have found many references to HCPCS codes and according to many of them including wikipedia, "CPT is currently identified by the Centers for Medicare and Medicaid Services (CMS) as Level 1 of the Healthcare Common Procedure Coding System". It should be noted that only the ICD-10 CM (Clinical Modification) diagnostic codes are listed in a table. The procedural PCS (Procedure Coding System) codes are more or less compiled as needed. Each position or group of positions references different things. Of course there are other coding systems like LOINC (Logical Observation Identifiers Names and Codes) and NDC (National Drug Code), but it remains to be seen which coding systems are used here.
 
@@ -272,21 +272,21 @@ If or when an actual data mart or warehouse is constructed, it can be populated 
 
 Name | Type | Description
 ---- | ---- | -----------
-encounter_id | INTEGER | Foreign Key to Encounters Table
-chirp_id | INTEGER, VARCHAR(10) | Our generated chirp_id
-provider_id | | Descriptive, actual, or foreign key?
-location_id | | Descriptive, actual, or foreign key?
+encounter\_id | INTEGER | Foreign Key to Encounters Table
+chirp\_id | INTEGER, VARCHAR(10) | Our generated chirp\_id
+provider\_id | | Descriptive, actual, or foreign key?
+location\_id | | Descriptive, actual, or foreign key?
 concept | VARCHAR(50) ?? | ICD, CPT, HCPCS, NDC, LOINC, DEM Codes
  | | with prefixes ( ICD10CM:H44.521 )
-started_at | DATETIME |
-ended_at | DATETIME |
-value_type | VARCHAR(1) ?? | N = Numeric
+started\_at | DATETIME |
+ended\_at | DATETIME |
+value\_type | VARCHAR(1) ?? | N = Numeric
  | | S = Short text (<=250 chars)
  | | L = Long text (>250 chars)
  | | D = Date
  | | T = DateTime
-n_value | DECIMAL(18,5) | Concept's value if value type = N
-s_value | VARCHAR(255) | Concept's value if value type = S
+n\_value | DECIMAL(18,5) | Concept's value if value type = N
+s\_value | VARCHAR(255) | Concept's value if value type = S
  | | ( Normal, Negative, Positive, ... )
  | | 
  | | When value type = N (numeric prefix)
@@ -297,13 +297,13 @@ s_value | VARCHAR(255) | Concept's value if value type = S
  | | G = Greater than
  | | GE = Greater than or Equal to
  | | ( Why not =, !=, <, <=, >, <=.? )
-l_value | VARCHAR(MAX) | Concept's value if value type = L
-d_value | DATE | Concept's value if value type = D
-t_value | DATETIME | Concept's value if value type = T
+l\_value | VARCHAR(MAX) | Concept's value if value type = L
+d\_value | DATE | Concept's value if value type = D
+t\_value | DATETIME | Concept's value if value type = T
 units | VARCHAR(20) ?? | mm Hg, lb, inch, %, etc. (numeric suffix)
-downloaded_at | DATETIME |
-downloaded_from | VARCHAR(50) ?? |
-imported_at | DATETIME |
+downloaded\_at | DATETIME |
+downloaded\_from | VARCHAR(50) ?? |
+imported\_at | DATETIME |
 
 
 
@@ -312,22 +312,22 @@ imported_at | DATETIME |
 #### Example Observations
 field | 1 | 2 | 3 | 4 | 5
 ----- | --- | --- | --- | --- | ---
-encounter_id | 123 | 123 | 123 | 123 | 123 
-chirp_id | 456 | 456 | 456 | 456 | 456 
-provider_id | 789 | 789 | 789 | 789 | 789 | 
+encounter\_id | 123 | 123 | 123 | 123 | 123 
+chirp\_id | 456 | 456 | 456 | 456 | 456 
+provider\_id | 789 | 789 | 789 | 789 | 789 | 
 concept | DEM:Sex | DEM:Race | LOINC:8302-2 | LOINC:3141-9 | NDC:1234567 | 
-started_at | 
-ended_at | 
-value_type | S | S | N | N 
-n_value | | | 59.4 | 125.7 
-s_value | Male | Asian | E | E 
-l_value | 
-d_value | 
-t_value | 
+started\_at | 
+ended\_at | 
+value\_type | S | S | N | N 
+n\_value | | | 59.4 | 125.7 
+s\_value | Male | Asian | E | E 
+l\_value | 
+d\_value | 
+t\_value | 
 units | | | inch | lb 
-downloaded_at | 
-downloaded_from | 
-imported_at |
+downloaded\_at | 
+downloaded\_from | 
+imported\_at |
 
 
 
