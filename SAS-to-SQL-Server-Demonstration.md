@@ -10,7 +10,7 @@ https://data.medicare.gov/data/hospital-compare
 
 ... and imported into our database and will be used for the rest of this demo. Its contents are irrelevant, albeit somewhat related, and its purpose is simply to assist in demonstrating functionality. To isolate its contents, the tables of interest were placed in the "hospitalcompare" schema.
 
-This database contains a number of tables including "HQI_HOSP" which contains some basic contact information and another "HQI_HOSP_HCAHPS" which contains some survey data. I chose to import the entire MDB Access database file, but could have just imported the 2 associated CSV files.
+This database contains a number of tables including "HQI\_HOSP" which contains some basic contact information and another "HQI\_HOSP\_HCAHPS" which contains some survey data. I chose to import the entire MDB Access database file, but could have just imported the 2 associated CSV files.
 
 ### Check SAS' Ability to Use ODBC Connection
 

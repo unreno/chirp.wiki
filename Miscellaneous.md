@@ -8,7 +8,7 @@ SSIS also seems to have some limitations when the Server running SSIS is not the
 * test import from hl7 (v2)  (xml import is simple)
   * to MS SQL Server
     * with HermeTech UltraPort HL7
-    * http://www.hermetechnz.com/EasyHL7/prod_sql.asp
+    * http://www.hermetechnz.com/EasyHL7/prod\_sql.asp
 * test import from EPIC
 * test import of birth certificate data
 * test import of birth data (same as birth certificate data?)
@@ -46,7 +46,7 @@ What do we need from each source? Valid and consistent.
 
 
 
-Create some random data to demonstrate the identifiers record and chirp_id generation.
+Create some random data to demonstrate the identifiers record and chirp\_id generation.
 
 ```SQL
 DELETE FROM dbo.identifiers;
