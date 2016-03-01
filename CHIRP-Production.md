@@ -238,8 +238,8 @@ started\_at | DATETIME |
 ended\_at | DATETIME |
 value\_type | VARCHAR(1) ?? | N = Numeric
  | | S = Short text (<=250 chars)
- | | L = Long text (>250 chars)
- | | D = Date (Example???? )
+ | | L = Long text (>250 chars)(unlikely)
+ | | D = Date (unlikely)
  | | T = DateTime (Example???? )
 n\_value | DECIMAL(18,5) | Concept's value if value type = N
 s\_value | VARCHAR(255) | Concept's value if value type = S
