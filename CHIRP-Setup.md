@@ -8,18 +8,17 @@ will be available here.
 
 #### Production Server Setup
 
-* Basic Server setup RESEARCHSQL - ✓
+* Basic Server setup RESEARCHSQL with Admin privileges - ✓
 * SQL Server Installed - ✓
 * SQL Server Business Intelligence Development Studio (BIDS/SSIS) installed - ✓
-* -
-* -
-* -
-* More control over my own environment, desktop, fonts, etc.
-* Internet connection (for occasional web access to files, SSIS testing, etc.) - 
+* Create new DB -
+* ODBC Connection setup - 
 * SAS and license installed (for my testing, not researchers use.) - 
+* -
+* -
+* Internet connection (for occasional web access to files, SSIS testing, etc.) - 
 * SQL Server Agent installed for scheduling tasks - 
 * SQL Server Database setup - 
-* ODBC Connection setup - 
 * Data Quality Services in SSIS?
   * for data cleaning
   * for data deduplication
@@ -56,6 +55,11 @@ will be available here.
 * Is this being backed up? The database? The project files?
   * Entire UNSOM network is backed up offsite.
 * Unit testing?
+*
+*	Birthing Hospital EMR data will arrive first.  Use it to trigger chirp id creation.
+  * Based on? Some CPT code?
+* Create a "Consented" Database with RedCap or Access as another external data source.
+*
 
 
 
@@ -165,6 +169,11 @@ Using SQL Server Agent, these processes can be automated and scheduled to occur 
 
 
 ### Data Linking and De-Identification
+
+
+UPDATE. We will now be using the EMR data to trigger the creation of the identifier as this data will likely be received prior to the birth certificate data. We will need to determine what codes or content can be used here that are unique to a birth. I need to update the following text to represent this.
+
+
 
 When a birth certificate record is imported, a random CHIRP identifier (chirp\_id) will be generated and a new record will be created in the identifiers table with this birth certificate number and chirp id. By using the birth certificate data as the backbone, children without one in our system will never be linked. In the future when de-identified data is shared, the CHIRP identifier (chirp\_id) will be used to link records and all identifiable information will be filtered out.
  
@@ -283,8 +292,8 @@ ended\_at | DATETIME |
 value\_type | VARCHAR(1) ?? | N = Numeric
  | | S = Short text (<=250 chars)
  | | L = Long text (>250 chars)
- | | D = Date
- | | T = DateTime
+ | | D = Date (Example???? )
+ | | T = DateTime (Example???? )
 n\_value | DECIMAL(18,5) | Concept's value if value type = N
 s\_value | VARCHAR(255) | Concept's value if value type = S
  | | ( Normal, Negative, Positive, ... )
@@ -307,6 +316,15 @@ imported\_at | DATETIME |
 
 
 
+
+i2b2 just uses a string field for dates and only birth and death is stored as a date / datetime.
+
+"DEM|DATE:birth | 1997-03-24 00:00"
+"DEM|DATE:death | 2010-05-10 02:44"
+
+Is it worth it to have the DATE and DATETIME fields?
+What's the harm in having it?
+Why have both? Just DATETIME should suffice.
 
 
 #### Example Observations
