@@ -278,6 +278,17 @@ Is it worth it to have the DATE and DATETIME fields?
 What's the harm in having it?
 Why have both? Just DATETIME should suffice.
 
+I don't believe that we will have enough date related field to
+justify having both date and datetime, so drop d\_value.
+I also don't think that we want to have long text values
+so we should drop l\_value.
+I also think that the fields should be more descriptive so
+n\_value should be changed to numeric\_value,
+s\_value should be changed to string\_value, and
+t\_value should be changed to datetime\_value.
+
+
+
 
 #### Example Observations
 field | 1 | 2 | 3 | 4 | 5
@@ -301,7 +312,8 @@ imported\_at |
 
 
 
-Rotated.  Easier to read?
+Rotated.  Easier to read? It is a bit more readable, but is too wide to fit in the github confined region.
+
 
 chirp\_id | encounter\_id | provider\_id | concept | started\_at | ended\_at | value\_type | n\_value | s\_value | t\_value | units | downloaded\_at | downloaded\_from | imported\_at
 --------- | ------------- | ------------ | ------- | ----------- | --------- | ----------- | -------- | -------- | -------- | ----- | -------------- | ---------------- | ------------
