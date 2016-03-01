@@ -186,6 +186,11 @@ This concept continues for all data sources as data are imported. Each data sour
 
 After import, the data files are archived and saved for potential future use.
 
+
+
+
+
+
 ### Data Linking Algorithms and Techniques
 
 This will be a challenging task. There are a few third-party packages out there, Link King and Febrl to name two, that claim to be able to do this well. However, in principle, comparison of records from different sources will be done by comparing the identifying fields within those records. Names, birth dates, addresses, phone numbers,  social security numbers, etc. It would be great if this could be automated, but it will likely require some moderation.
@@ -228,8 +233,8 @@ If or when an actual data mart or warehouse is constructed, it can be populated 
 
 Name | Type | Description
 ---- | ---- | -----------
-encounter\_id | INTEGER | Foreign Key to Encounters Table
 chirp\_id | INTEGER, VARCHAR(10) | Our generated chirp\_id
+encounter\_id | INTEGER | Foreign Key to Encounters Table
 provider\_id | | Descriptive, actual, or foreign key?
 location\_id | | Descriptive, actual, or foreign key?
 concept | VARCHAR(50) ?? | ICD, CPT, HCPCS, NDC, LOINC, DEM Codes
@@ -277,8 +282,8 @@ Why have both? Just DATETIME should suffice.
 #### Example Observations
 field | 1 | 2 | 3 | 4 | 5
 ----- | --- | --- | --- | --- | ---
-encounter\_id | 123 | 123 | 123 | 123 | 123 
 chirp\_id | 456 | 456 | 456 | 456 | 456 
+encounter\_id | 123 | 123 | 123 | 123 | 123 
 provider\_id | 789 | 789 | 789 | 789 | 789 | 
 concept | DEM:Sex | DEM:Race | LOINC:8302-2 | LOINC:3141-9 | NDC:1234567 | 
 started\_at | 
@@ -296,7 +301,15 @@ imported\_at |
 
 
 
+Rotated.  Easier to read?
 
+chirp\_id | encounter\_id | provider\_id | concept | started\_at | ended\_at | value\_type | n\_value | s\_value | t\_value | units | downloaded\_at | downloaded\_from | imported\_at
+--------- | ------------- | ------------ | ------- | ----------- | --------- | ----------- | -------- | -------- | -------- | ----- | -------------- | ---------------- | ------------
+456 | 123 | 789 | DEM:Sex | | | S | | Male |
+456 | 123 | 789 | DEM:Race | | | S | | Asian |
+456 | 123 | 789 | LOINC:8302-2 | | | N | 59.4 | E | | inch |
+456 | 123 | 789 | LOINC:3141-9 | | | N | 125.7 | E | | lbs |
+456 | 123 | 789 | NDC:1234567 | | | | | | | |
 
 
 
