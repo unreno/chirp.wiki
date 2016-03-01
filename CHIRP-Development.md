@@ -1,4 +1,4 @@
-### General IT Requirements to This Project from Development and Testing to Production
+### General IT Requirements to This Project for Development and Testing
 
 As of February 26, 2016, a full server has been dedicated to this project.
 It is my understanding that I will have much more control over it so
@@ -6,66 +6,7 @@ some of the features that were not permitted in the test server
 will be available here.
 
 
-#### Production Server Setup
-
-* Basic Server setup RESEARCHSQL with Admin privileges - ✓
-* SQL Server Installed - ✓
-* SQL Server Business Intelligence Development Studio (BIDS/SSIS) installed - ✓
-* Create new DB -
-* ODBC Connection setup - 
-* SAS and license installed (for my testing, not researchers use.) - 
-* -
-* -
-* Internet connection (for occasional web access to files, SSIS testing, etc.) - 
-* SQL Server Agent installed for scheduling tasks - 
-* SQL Server Database setup - 
-* Data Quality Services in SSIS?
-  * for data cleaning
-  * for data deduplication
-  * not sure if exists for 2008
-* Demonstrated connection between SAS and SQL Server - 
-* Demonstrated import from SSIS
-  * csv (very straight forward) - 
-  * csv with commas, quotes and/or "Text Delimiter" in field? - epic failure
-    * Some MS product called UnDouble?
-    * Don't understand why Excel can, but SSIS can't?!?!
-    * May need to try "Bulk Insert"
-    * May have been fixed in SQL Server 2012
-    * https://connect.microsoft.com/SQLServer/feedback/details/312164
-  * csv import with quoted header names
-  * xml - 
-  * sqldump?
-* Try Bulk Insert (no csv headers in file. columns in file and table in same order.)
-  * After further review, I don't believe that this will be useful.
-  * http://blog.sqlauthority.com/2008/02/06/sql-server-import-csv-file-into-sql-server-using-bulk-insert-load-comma-delimited-file-into-sql-server/
-* Try to install and use the "Delimited File Reader" custom task for complex CSVs?
-* Try to install and use the "RegEx Flat File Source" custom task for complex CSVs?
-* Database Diagram support could be an interesting feature, but it isn't installed in dev
-* Permissions to open "Integration Services" on TSTLIBRA to import SSIS packages    
-* Permissions to add databases, like MS's AdventureWorks so can run tutorials
-* Permissions to run SQL Server Profiler
-* Permissions to run Activity Monitor inside SQL Server Management Studio
-* Permissions to run SQL Server Agent
-* Permissions to use bulk load statement so can test SSIS' "Bulk Insert" task for complex CSVs
-  * less than helpful when trying to parse complex csv
-* User administration?
-* Accessibility to the database from researchers
-* Permissions to give/remove permissions for researcher to access a view and just that view!
-* Timely support and administration.
-* Is this being backed up? The database? The project files?
-  * Entire UNSOM network is backed up offsite.
-* Unit testing?
-*
-*	Birthing Hospital EMR data will arrive first.  Use it to trigger chirp id creation.
-  * Based on? Some CPT code?
-* Create a "Consented" Database with RedCap or Access as another external data source.
-*
-
-
-
-
-
-#### Test Server Setup
+#### Development Server Setup
 
 * Basic Server setup - ✓
 * Internet connection (for occasional web access to files, SSIS testing, etc.) - ✓
@@ -169,11 +110,6 @@ Using SQL Server Agent, these processes can be automated and scheduled to occur 
 
 
 ### Data Linking and De-Identification
-
-
-UPDATE. We will now be using the EMR data to trigger the creation of the identifier as this data will likely be received prior to the birth certificate data. We will need to determine what codes or content can be used here that are unique to a birth. I need to update the following text to represent this.
-
-
 
 When a birth certificate record is imported, a random CHIRP identifier (chirp\_id) will be generated and a new record will be created in the identifiers table with this birth certificate number and chirp id. By using the birth certificate data as the backbone, children without one in our system will never be linked. In the future when de-identified data is shared, the CHIRP identifier (chirp\_id) will be used to link records and all identifiable information will be filtered out.
  
