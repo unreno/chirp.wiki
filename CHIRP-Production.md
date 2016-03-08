@@ -11,19 +11,23 @@ will be available here.
 * Basic Server setup RESEARCHSQL with Admin privileges - ✓
 * SQL Server Installed - ✓
 * SQL Server Business Intelligence Development Studio (BIDS/SSIS) installed - ✓
-* Create new DB -
-* ODBC Connection setup - 
-* SAS and license installed (for my testing, not researchers use.) - 
+* Create new DB - ✓
+* Map Shared Drive for easy file transfer - ✓
+* ODBC Connection setup - WAITING ON SAS
+* SAS and license installed (for my testing, not researchers use.) - WAITING
 * -
-* -
+* Unit testing - going to use tSQLt
+* Add Fake data - 
+* Link Fake data - 
+* Extract Fake data into observation table - 
 * Internet connection (for occasional web access to files, SSIS testing, etc.) - 
+* Demonstrated connection between SAS and SQL Server - WAITING ON SAS
 * SQL Server Agent installed for scheduling tasks - 
 * SQL Server Database setup - 
 * Data Quality Services in SSIS?
   * for data cleaning
   * for data deduplication
   * not sure if exists for 2008
-* Demonstrated connection between SAS and SQL Server - 
 * Demonstrated import from SSIS
   * csv (very straight forward) - 
   * csv with commas, quotes and/or "Text Delimiter" in field? - epic failure
@@ -34,10 +38,6 @@ will be available here.
     * https://connect.microsoft.com/SQLServer/feedback/details/312164
   * csv import with quoted header names
   * xml - 
-  * sqldump?
-* Try Bulk Insert (no csv headers in file. columns in file and table in same order.)
-  * After further review, I don't believe that this will be useful.
-  * http://blog.sqlauthority.com/2008/02/06/sql-server-import-csv-file-into-sql-server-using-bulk-insert-load-comma-delimited-file-into-sql-server/
 * Try to install and use the "Delimited File Reader" custom task for complex CSVs?
 * Try to install and use the "RegEx Flat File Source" custom task for complex CSVs?
 * Database Diagram support could be an interesting feature, but it isn't installed in dev
@@ -51,10 +51,8 @@ will be available here.
 * User administration?
 * Accessibility to the database from researchers
 * Permissions to give/remove permissions for researcher to access a view and just that view!
-* Timely support and administration.
 * Is this being backed up? The database? The project files?
   * Entire UNSOM network is backed up offsite.
-* Unit testing?
 *
 *	Birthing Hospital EMR data will arrive first.  Use it to trigger chirp id creation.
   * Based on? Some CPT code?
