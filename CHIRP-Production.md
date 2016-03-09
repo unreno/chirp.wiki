@@ -11,25 +11,35 @@ will be available here.
 * Basic Server setup RESEARCHSQL with Admin privileges - ✓
 * SQL Server Installed - ✓
 * SQL Server Business Intelligence Development Studio (BIDS/SSIS) installed - ✓
+* SQL Server Database setup - Ongoing ✓
 * Create new DB - ✓
 * Map Shared Drive for easy file transfer - ✓
-* ODBC Connection setup - WAITING ON SAS
 * SAS and license installed (for my testing, not researchers use.) - WAITING
+* ODBC Connection setup - WAITING ON SAS
+* Demonstrated connection between SAS and SQL Server - WAITING ON SAS
+* Demonstrated local import of simple csv from SSIS - Worked in dev ✓
+  * Control Flow
+    * Data Flow
+      * Flat File Source
+      * OLE DB Destination
+* Demonstrated local import of simple xml from SSIS - Worked in dev ✓
+  * Control Flow
+    * Data Flow
+      * XML Source
+      * OLE DB Destination
+* Demonstrated NONlocal import of simple csv from SSIS - WAITING ON PORT OPENING
 * -
 * Unit testing - going to use tSQLt
 * Add Fake data - 
 * Link Fake data - 
 * Extract Fake data into observation table - 
 * Internet connection (for occasional web access to files, SSIS testing, etc.) - 
-* Demonstrated connection between SAS and SQL Server - WAITING ON SAS
 * SQL Server Agent installed for scheduling tasks - 
-* SQL Server Database setup - 
 * Data Quality Services in SSIS?
   * for data cleaning
   * for data deduplication
   * not sure if exists for 2008
-* Demonstrated import from SSIS
-  * csv (very straight forward) - 
+* Demonstrated local import of complex csv from SSIS
   * csv with commas, quotes and/or "Text Delimiter" in field? - epic failure
     * Some MS product called UnDouble?
     * Don't understand why Excel can, but SSIS can't?!?!
@@ -37,7 +47,6 @@ will be available here.
     * May have been fixed in SQL Server 2012
     * https://connect.microsoft.com/SQLServer/feedback/details/312164
   * csv import with quoted header names
-  * xml - 
 * Try to install and use the "Delimited File Reader" custom task for complex CSVs?
 * Try to install and use the "RegEx Flat File Source" custom task for complex CSVs?
 * Database Diagram support could be an interesting feature, but it isn't installed in dev
@@ -52,7 +61,7 @@ will be available here.
 * Accessibility to the database from researchers
 * Permissions to give/remove permissions for researcher to access a view and just that view!
 * Is this being backed up? The database? The project files?
-  * Entire UNSOM network is backed up offsite.
+  * Entire UNSOM network is backed up offsite. ✓
 *
 *	Birthing Hospital EMR data will arrive first.  Use it to trigger chirp id creation.
   * Based on? Some CPT code?
