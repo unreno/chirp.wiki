@@ -339,7 +339,7 @@ chirp\_id | encounter\_id | provider\_id | concept | started\_at | ended\_at | v
 
 ```SQL
 CREATE TABLE observations (
-    id int IDENTITY(1,1) PRIMARY KEY,
+    id INT IDENTITY(1,1) PRIMARY KEY,
     encounter_id    INT NOT NULL,
     chirp_id        INT NOT NULL,
     provider_id     INT NOT NULL,
@@ -401,7 +401,7 @@ ALTER TABLE observations ADD CONSTRAINT ck_l_value CHECK (
 
 ```SQL
 CREATE TABLE identifiers (
-    id int IDENTITY(1,1) PRIMARY KEY,
+    id INT IDENTITY(1,1) PRIMARY KEY,
     chirp_id    INT NOT NULL,
     source_name VARCHAR(255) NOT NULL,
     source_id   VARCHAR(255) NOT NULL,
@@ -413,7 +413,7 @@ CREATE TABLE identifiers (
 
 ```SQL
 CREATE TABLE concepts (
-    id int IDENTITY(1,1),           -- this column is perhaps unnecessary
+    id INT IDENTITY(1,1),           -- this column is perhaps unnecessary
     code VARCHAR(50) PRIMARY KEY,
     path VARCHAR(255),
     description VARCHAR(MAX),
@@ -433,7 +433,7 @@ Directory from the Washoe County Medical Society.
 
 ```SQL
 CREATE TABLE providers (
-    id int IDENTITY(1,1) PRIMARY KEY,
+    id INT IDENTITY(1,1) PRIMARY KEY,
 
 
 );
@@ -442,7 +442,7 @@ CREATE TABLE providers (
 
 ```SQL
 CREATE TABLE encounters (
-    id int IDENTITY(1,1) PRIMARY KEY,
+    id INT IDENTITY(1,1) PRIMARY KEY,
 
 
 );
@@ -451,7 +451,7 @@ CREATE TABLE encounters (
 
 ```SQL
 CREATE TABLE locations (
-    id int IDENTITY(1,1) PRIMARY KEY,
+    id INT IDENTITY(1,1) PRIMARY KEY,
 
 
 );
