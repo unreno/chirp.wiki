@@ -37,6 +37,9 @@ will be available here.
   * Using 3 UNPIVOT calls. 1 for each value type.
 
 
+
+
+
 * Unit testing - going to use tSQLt
 * Link Fake data - 
 * Internet connection (for occasional web access to files, SSIS testing, etc.) - 
@@ -68,7 +71,7 @@ will be available here.
 * Permissions to give/remove permissions for researcher to access a view and just that view!
 * Is this being backed up? The database? The project files?
   * Entire UNSOM network is backed up offsite. ✓
-*	Birthing Hospital EMR data will arrive first.  Use it to trigger chirp id creation.
+* Birthing Hospital EMR data will arrive first.  Use it to trigger chirp id creation.
   * Based on? Some CPT code?
 * Create a "Consented" Database with RedCap or Access as another external data source.
 
