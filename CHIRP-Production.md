@@ -28,11 +28,17 @@ will be available here.
       * XML Source
       * OLE DB Destination
 * Demonstrated NONlocal import of simple csv from SSIS - WAITING ON PORT OPENING
-* -
+* Add Fake data - Adding 4 fields in birth table ✓
+  * weight in lbs
+  * weight in ozs
+  * date of birth
+  * sex
+* Extract Fake data into observation table - ✓
+  * Using 3 UNPIVOT calls. 1 for each value type.
+
+
 * Unit testing - going to use tSQLt
-* Add Fake data - 
 * Link Fake data - 
-* Extract Fake data into observation table - 
 * Internet connection (for occasional web access to files, SSIS testing, etc.) - 
 * SQL Server Agent installed for scheduling tasks - 
 * Data Quality Services in SSIS?
@@ -62,11 +68,9 @@ will be available here.
 * Permissions to give/remove permissions for researcher to access a view and just that view!
 * Is this being backed up? The database? The project files?
   * Entire UNSOM network is backed up offsite. ✓
-*
 *	Birthing Hospital EMR data will arrive first.  Use it to trigger chirp id creation.
   * Based on? Some CPT code?
 * Create a "Consented" Database with RedCap or Access as another external data source.
-*
 
 
 
@@ -92,7 +96,7 @@ FROM [dbo].[renown_emrs];
 
 A database, currently expected to be SQL Server 2008 R2, will be created on a secure machine on a secure network as part of UNSOM. Only select portions of this database will only be accessible from other password-protected computers on this secure network by approved users. All data will be kept indefinitely for research purposes.
 
-The entire UNSOM network is behind a number of secure firewalls and is HIPAA, NIH and FDA compliant and all data is backed up offsite nightly.
+The entire UNSOM network is behind a number of secure firewalls and is HITECH, HIPAA, NIH and FDA compliant and all data is backed up offsite nightly.
 
 ### Database Design
 
@@ -125,7 +129,7 @@ Using SQL Server Agent, these processes can be automated and scheduled to occur 
 ### Data Linking and De-Identification
 
 
-UPDATE. We will now be using the EMR data to trigger the creation of the identifier as this data will likely be received prior to the birth certificate data. We will need to determine what codes or content can be used here that are unique to a birth. I need to update the following text to represent this.
+UPDATE. We will now be using the EMR data to trigger the creation of the identifier as this data will likely be received prior to the birth certificate data. We will need to determine what codes or content can be used here that are unique to a birth. I need to update the following text to represent this. Also, the identifiers table has a couple additional columns for clarification. And long text and date value types will probably not be used.
 
 
 
