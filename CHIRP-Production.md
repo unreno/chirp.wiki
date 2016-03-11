@@ -36,9 +36,7 @@ will be available here.
 * Extract Fake data into observation table - ✓
   * Using 3 UNPIVOT calls. 1 for each value type.
 
-
-
-
+Still to do ...
 
 * Unit testing - going to use tSQLt
 * Link Fake data - 
