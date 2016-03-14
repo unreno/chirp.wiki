@@ -18,16 +18,38 @@ will be available here.
 * ODBC Connection setup - WAITING ON SAS
 * Demonstrated connection between SAS and SQL Server - WAITING ON SAS
 * Demonstrated local import of simple csv from SSIS - Worked in dev ✓
+  * New Project -> Business Intelligence Projects -> Integration Services Project
   * Control Flow
     * Data Flow
       * Flat File Source
       * OLE DB Destination
 * Demonstrated local import of simple xml from SSIS - Worked in dev ✓
+  * New Project -> Business Intelligence Projects -> Integration Services Project
   * Control Flow
     * Data Flow
       * XML Source
       * OLE DB Destination
 * Demonstrated NONlocal import of simple csv from SSIS - WAITING ON PORT OPENING
+* Import HCPCS csv codes from csv file (as demo as would be simpler at command line)
+  * New Project -> Business Intelligence Projects -> Integration Services Project
+  * Control Flow
+    * Data Flow
+      * Flat File Connection
+        * Add a " as the text qualifier as the codes are wrapped in "" (NO, do this in DC)
+        * output description as text stream (No, DC won't work with text. Use STR 8000)
+      * Flat File Source (csv file)
+        * select and rename 2 columns
+      * Data Conversion
+        * Convert version to numeric (not needed if import correctly)
+        * Strip " from code with REPLACE(code,"\"","")
+        * Strip " from description with REPLACE(description,"\"","")
+      * Redirected truncated to file.  There were 6 very long descriptions.
+      * Aggregate (group by code and description as are duplicates and max on version copy) - stupid
+      * Derived Column Transformation
+        * Replace code with "HCPCS:" + code
+      * OLE DB Destination (db concepts table)
+      * This is a royal pain. I'd be done right now if left to use simple scripting.
+* Take your file and sort, filter, convert, aggregate, and derive on a unix box into a simple sql script and be done with it. ✓
 * Add Fake data - Adding 4 fields in birth table ✓
   * weight in lbs
   * weight in ozs
