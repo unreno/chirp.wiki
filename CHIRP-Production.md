@@ -8,8 +8,8 @@ will be available here.
 
 #### Production Server Setup
 
-* Basic Server setup RESEARCHSQL with Admin privileges - ✓
-* SQL Server Installed - ✓
+* [x] Basic Server setup RESEARCHSQL with Admin privileges - ✓
+* [ ] SQL Server Installed - ✓
 * SQL Server Business Intelligence Development Studio (BIDS/SSIS) installed - ✓
 * SQL Server Database setup - Ongoing ✓
 * Create new DB - ✓
