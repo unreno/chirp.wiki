@@ -5,11 +5,14 @@ It is my understanding that I will have much more control over it so
 some of the features that were not permitted in the test server
 will be available here.
 
+- [ ] Apple
+- [x] Banana
+- [ ] Orange
 
 #### Production Server Setup
 
-* [x] Basic Server setup RESEARCHSQL with Admin privileges - ✓
-* [ ] SQL Server Installed - ✓
+* Basic Server setup RESEARCHSQL with Admin privileges - ✓
+* SQL Server Installed - ✓
 * SQL Server Business Intelligence Development Studio (BIDS/SSIS) installed - ✓
 * SQL Server Database setup - Ongoing ✓
 * Create new DB - ✓
