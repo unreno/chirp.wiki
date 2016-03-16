@@ -5,35 +5,32 @@ It is my understanding that I will have much more control over it so
 some of the features that were not permitted in the test server
 will be available here.
 
-- [ ] Apple
-- [x] Banana
-- [ ] Orange
 
 #### Production Server Setup
 
-* Basic Server setup RESEARCHSQL with Admin privileges - ✓
-* SQL Server Installed - ✓
-* SQL Server Business Intelligence Development Studio (BIDS/SSIS) installed - ✓
-* SQL Server Database setup - Ongoing ✓
-* Create new DB - ✓
-* Map Shared Drive for easy file transfer - ✓
-* SAS and license installed (for my testing, not researchers use.) - WAITING
-* ODBC Connection setup - WAITING ON SAS
-* Demonstrated connection between SAS and SQL Server - WAITING ON SAS
-* Demonstrated local import of simple csv from SSIS - Worked in dev ✓
+* [x] Basic Server setup RESEARCHSQL with Admin privileges - ✓
+* [x] SQL Server Installed - ✓
+* [x] SQL Server Business Intelligence Development Studio (BIDS/SSIS) installed - ✓
+* [x] SQL Server Database setup - Ongoing ✓
+* [x] Create new DB - ✓
+* [x] Map Shared Drive for easy file transfer - ✓
+* [ ] SAS and license installed (for my testing, not researchers use.) - WAITING
+* [ ] ODBC Connection setup - WAITING ON SAS
+* [ ] Demonstrated connection between SAS and SQL Server - WAITING ON SAS
+* [x] Demonstrated local import of simple csv from SSIS - Worked in dev ✓
   * New Project -> Business Intelligence Projects -> Integration Services Project
   * Control Flow
     * Data Flow
       * Flat File Source
       * OLE DB Destination
-* Demonstrated local import of simple xml from SSIS - Worked in dev ✓
+* [x] Demonstrated local import of simple xml from SSIS - Worked in dev ✓
   * New Project -> Business Intelligence Projects -> Integration Services Project
   * Control Flow
     * Data Flow
       * XML Source
       * OLE DB Destination
-* Demonstrated NONlocal import of simple csv from SSIS - WAITING ON PORT OPENING
-* Import HCPCS csv codes from csv file (as demo as would be simpler at command line)
+* [ ] Demonstrated NONlocal import of simple csv from SSIS - WAITING ON PORT OPENING
+* [ ] Import HCPCS csv codes from csv file (as demo as would be simpler at command line)
   * New Project -> Business Intelligence Projects -> Integration Services Project
   * Control Flow
     * Data Flow
@@ -52,26 +49,26 @@ will be available here.
         * Replace code with "HCPCS:" + code
       * OLE DB Destination (db concepts table)
       * This is a royal pain. I'd be done right now if left to use simple scripting.
-* Take your file and sort, filter, convert, aggregate, and derive on a unix box into a simple sql script and be done with it. ✓
-* Add Fake data - Adding 4 fields in birth table ✓
+* [x] Take your file and sort, filter, convert, aggregate, and derive on a unix box into a simple sql script and be done with it. ✓
+* [x] Add Fake data - Adding 4 fields in birth table ✓
   * weight in lbs
   * weight in ozs
   * date of birth
   * sex
-* Extract Fake data into observation table - ✓
+* [x] Extract Fake data into observation table - ✓
   * Using 3 UNPIVOT calls. 1 for each value type.
 
 Still to do ...
 
-* Unit testing - going to use tSQLt
-* Link Fake data - 
-* Internet connection (for occasional web access to files, SSIS testing, etc.) - 
-* SQL Server Agent installed for scheduling tasks - 
-* Data Quality Services in SSIS?
+* [ ] Unit testing - going to use tSQLt
+* [ ] Link Fake data - 
+* [ ] Internet connection (for occasional web access to files, SSIS testing, etc.) - 
+* [ ] SQL Server Agent installed for scheduling tasks - 
+* [ ] Data Quality Services in SSIS?
   * for data cleaning
   * for data deduplication
   * not sure if exists for 2008
-* Demonstrated local import of complex csv from SSIS
+* [ ] Demonstrated local import of complex csv from SSIS
   * csv with commas, quotes and/or "Text Delimiter" in field? - epic failure
     * Some MS product called UnDouble?
     * Don't understand why Excel can, but SSIS can't?!?!
@@ -79,24 +76,24 @@ Still to do ...
     * May have been fixed in SQL Server 2012
     * https://connect.microsoft.com/SQLServer/feedback/details/312164
   * csv import with quoted header names
-* Try to install and use the "Delimited File Reader" custom task for complex CSVs?
-* Try to install and use the "RegEx Flat File Source" custom task for complex CSVs?
-* Database Diagram support could be an interesting feature, but it isn't installed in dev
-* Permissions to open "Integration Services" on TSTLIBRA to import SSIS packages    
-* Permissions to add databases, like MS's AdventureWorks so can run tutorials
-* Permissions to run SQL Server Profiler
-* Permissions to run Activity Monitor inside SQL Server Management Studio
-* Permissions to run SQL Server Agent
-* Permissions to use bulk load statement so can test SSIS' "Bulk Insert" task for complex CSVs
+* [ ] Try to install and use the "Delimited File Reader" custom task for complex CSVs?
+* [ ] Try to install and use the "RegEx Flat File Source" custom task for complex CSVs?
+* [ ] Database Diagram support could be an interesting feature, but it isn't installed in dev
+* [ ] Permissions to open "Integration Services" on TSTLIBRA to import SSIS packages    
+* [ ] Permissions to add databases, like MS's AdventureWorks so can run tutorials
+* [ ] Permissions to run SQL Server Profiler
+* [ ] Permissions to run Activity Monitor inside SQL Server Management Studio
+* [ ] Permissions to run SQL Server Agent
+* [ ] Permissions to use bulk load statement so can test SSIS' "Bulk Insert" task for complex CSVs
   * less than helpful when trying to parse complex csv
-* User administration?
-* Accessibility to the database from researchers
-* Permissions to give/remove permissions for researcher to access a view and just that view!
-* Is this being backed up? The database? The project files?
+* [ ] User administration?
+* [ ] Accessibility to the database from researchers
+* [ ] Permissions to give/remove permissions for researcher to access a view and just that view!
+* [ ] Is this being backed up? The database? The project files?
   * Entire UNSOM network is backed up offsite. ✓
-* Birthing Hospital EMR data will arrive first.  Use it to trigger chirp id creation.
+* [ ] Birthing Hospital EMR data will arrive first.  Use it to trigger chirp id creation.
   * Based on? Some CPT code?
-* Create a "Consented" Database with RedCap or Access as another external data source.
+* [ ] Create a "Consented" Database with RedCap or Access as another external data source.
 
 
 
