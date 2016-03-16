@@ -8,22 +8,22 @@ will be available here.
 
 #### Production Server Setup
 
-* [x] Basic Server setup RESEARCHSQL with Admin privileges - ✓
-* [x] SQL Server Installed - ✓
-* [x] SQL Server Business Intelligence Development Studio (BIDS/SSIS) installed - ✓
-* [x] SQL Server Database setup - Ongoing ✓
-* [x] Create new DB - ✓
-* [x] Map Shared Drive for easy file transfer - ✓
+* [x] Basic Server setup RESEARCHSQL with Admin privileges
+* [x] SQL Server Installed
+* [x] SQL Server Business Intelligence Development Studio (BIDS/SSIS) installed
+* [x] SQL Server Database setup - Ongoing
+* [x] Create new DB
+* [x] Map Shared Drive for easy file transfer
 * [ ] SAS and license installed (for my testing, not researchers use.) - WAITING
 * [ ] ODBC Connection setup - WAITING ON SAS
 * [ ] Demonstrated connection between SAS and SQL Server - WAITING ON SAS
-* [x] Demonstrated local import of simple csv from SSIS - Worked in dev ✓
+* [x] Demonstrated local import of simple csv from SSIS - Worked in dev
   * New Project -> Business Intelligence Projects -> Integration Services Project
   * Control Flow
     * Data Flow
       * Flat File Source
       * OLE DB Destination
-* [x] Demonstrated local import of simple xml from SSIS - Worked in dev ✓
+* [x] Demonstrated local import of simple xml from SSIS - Worked in dev
   * New Project -> Business Intelligence Projects -> Integration Services Project
   * Control Flow
     * Data Flow
@@ -49,21 +49,21 @@ will be available here.
         * Replace code with "HCPCS:" + code
       * OLE DB Destination (db concepts table)
       * This is a royal pain. I'd be done right now if left to use simple scripting.
-* [x] Take your file and sort, filter, convert, aggregate, and derive on a unix box into a simple sql script and be done with it. ✓
-* [x] Add Fake data - Adding 4 fields in birth table ✓
+* [x] Take your file and sort, filter, convert, aggregate, and derive on a unix box into a simple sql script and be done with it.
+* [x] Add Fake data - Adding 4 fields in birth table
   * weight in lbs
   * weight in ozs
   * date of birth
   * sex
-* [x] Extract Fake data into observation table - ✓
+* [x] Extract Fake data into observation table
   * Using 3 UNPIVOT calls. 1 for each value type.
 
 Still to do ...
 
 * [ ] Unit testing - going to use tSQLt
-* [ ] Link Fake data - 
-* [ ] Internet connection (for occasional web access to files, SSIS testing, etc.) - 
-* [ ] SQL Server Agent installed for scheduling tasks - 
+* [ ] Link Fake data
+* [ ] Internet connection (for occasional web access to files, SSIS testing, etc.)
+* [ ] SQL Server Agent installed for scheduling tasks
 * [ ] Data Quality Services in SSIS?
   * for data cleaning
   * for data deduplication
@@ -89,8 +89,8 @@ Still to do ...
 * [ ] User administration?
 * [ ] Accessibility to the database from researchers
 * [ ] Permissions to give/remove permissions for researcher to access a view and just that view!
-* [ ] Is this being backed up? The database? The project files?
-  * Entire UNSOM network is backed up offsite. ✓
+* [x] Is this being backed up? The database? The project files?
+  * Entire UNSOM network is backed up offsite.
 * [ ] Birthing Hospital EMR data will arrive first.  Use it to trigger chirp id creation.
   * Based on? Some CPT code?
 * [ ] Create a "Consented" Database with RedCap or Access as another external data source.
