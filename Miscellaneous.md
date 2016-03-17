@@ -99,7 +99,7 @@ CREATE UNIQUE INDEX unique_births_birthid ON births(birthid)
 
 RAND() generates a pseudo-random float between 0 and 1, exclusively. Never 0. Never 1. I observed that the output float has 15 significant figures.
 
-Unsigned data types do not appear to be supported by SQL Server. Therefore the maximum INT is approximately 2.1e9 (2,147,483,647) and the maximum BIGINT is approximately 9e18 (9,223,372,036,854,775,807). The exact maximum INT can be calculated with POWER(2.,31)-1 by using a FLOAT to hold the answer as a FLOAT is a larger data type than an INT. Adding the decimal point after the 2 makes  The exact BIGINT cannot be calculated like this as it is the largest data type. Exceeding the maximum will result in an arithmetic overflow error for the given data type.
+Unsigned data types do not appear to be supported by SQL Server. Therefore the maximum INT (32-bit integer minus 1 bit for the sign minus 1 as 0 is 'positive') is approximately 2.1e9 (or exactly 2,147,483,647) and the maximum BIGINT is approximately 9e18 (or exactly 9,223,372,036,854,775,807). The exact maximum INT can be calculated with POWER(2.,31)-1. Adding the decimal point after the 2 forces SQL to treat it as a FLOAT. A FLOAT is a larger data type than an INT so can hold the larger number. The exact BIGINT cannot be calculated like this as it is the largest data type. Exceeding the maximum will result in an arithmetic overflow error for the given data type.
 
 
 
