@@ -14,7 +14,7 @@ will be available here.
 * [x] SQL Server Database setup - Ongoing
 * [x] Create new DB
 * [x] Map Shared Drive for easy file transfer
-* [x] ODBC Connection setup - WAITING ON SAS
+* [x] ODBC Connection setup
 * [ ] SAS and license installed (for my testing, not researchers use.) - WAITING
 * [ ] Demonstrated connection between SAS and SQL Server - WAITING ON SAS
 * [x] Demonstrated local import of simple csv from SSIS - Worked in dev
