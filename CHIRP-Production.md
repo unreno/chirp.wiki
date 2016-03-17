@@ -14,8 +14,8 @@ will be available here.
 * [x] SQL Server Database setup - Ongoing
 * [x] Create new DB
 * [x] Map Shared Drive for easy file transfer
+* [x] ODBC Connection setup - WAITING ON SAS
 * [ ] SAS and license installed (for my testing, not researchers use.) - WAITING
-* [ ] ODBC Connection setup - WAITING ON SAS
 * [ ] Demonstrated connection between SAS and SQL Server - WAITING ON SAS
 * [x] Demonstrated local import of simple csv from SSIS - Worked in dev
   * New Project -> Business Intelligence Projects -> Integration Services Project
@@ -57,6 +57,12 @@ will be available here.
   * sex
 * [x] Extract Fake data into observation table
   * Using 3 UNPIVOT calls. 1 for each value type.
+* [x] Import all of the 299,354 codes from the HCPC, ICD9, ICD10 and NDC lists
+  * converted and combined the contents of each of these lists into a csv
+  * create a SSIS project to import this clean list
+  * successfully imported them! Microsoft sucks.
+* [x] Is this being backed up? The database? The project files?
+  * Entire UNSOM network is backed up offsite.
 
 Still to do ...
 
@@ -84,13 +90,9 @@ Still to do ...
 * [ ] Permissions to run SQL Server Profiler
 * [ ] Permissions to run Activity Monitor inside SQL Server Management Studio
 * [ ] Permissions to run SQL Server Agent
-* [ ] Permissions to use bulk load statement so can test SSIS' "Bulk Insert" task for complex CSVs
-  * less than helpful when trying to parse complex csv
 * [ ] User administration?
 * [ ] Accessibility to the database from researchers
 * [ ] Permissions to give/remove permissions for researcher to access a view and just that view!
-* [x] Is this being backed up? The database? The project files?
-  * Entire UNSOM network is backed up offsite.
 * [ ] Birthing Hospital EMR data will arrive first.  Use it to trigger chirp id creation.
   * Based on? Some CPT code?
 * [ ] Create a "Consented" Database with RedCap or Access as another external data source.
