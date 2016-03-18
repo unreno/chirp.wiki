@@ -15,8 +15,14 @@ will be available here.
 * [x] Create new DB
 * [x] Map Shared Drive for easy file transfer
 * [x] ODBC Connection setup
-* [ ] SAS and license installed (for my testing, not researchers use.) - WAITING
-* [ ] Demonstrated connection between SAS and SQL Server - WAITING ON SAS
+  * name: myodbc
+  * server: RESEARCHSQL
+  * database: chirp
+* [x] SAS and license installed (for my testing, not researchers use.)
+* [x] Demonstrated connection between SAS and SQL Server
+  * LIBNAME mydb ODBC DATASRC=myodbc;
+  * PROC PRINT DATA=mydb.observations (WHERE=(chirp\_id=1392428006));
+  * RUN;
 * [x] Demonstrated local import of simple csv from SSIS - Worked in dev
   * New Project -> Business Intelligence Projects -> Integration Services Project
   * Control Flow
