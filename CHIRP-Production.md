@@ -69,11 +69,11 @@ will be available here.
   * successfully imported them! Microsoft sucks.
 * [x] Is this being backed up? The database? The project files?
   * Entire UNSOM network is backed up offsite.
+* [x] Link Fake data (perfect matches of first name, last name, sex and dob only)
 
 Still to do ...
 
 * [ ] Unit testing - going to use tSQLt
-* [ ] Link Fake data
 * [ ] Internet connection (for occasional web access to files, SSIS testing, etc.)
 * [ ] SQL Server Agent installed for scheduling tasks
 * [ ] Data Quality Services in SSIS?
@@ -92,7 +92,7 @@ Still to do ...
 * [ ] Try to install and use the "RegEx Flat File Source" custom task for complex CSVs?
 * [ ] Database Diagram support could be an interesting feature, but it isn't installed in dev
 * [ ] Permissions to open "Integration Services" on TSTLIBRA to import SSIS packages    
-* [ ] Permissions to add databases, like MS's AdventureWorks so can run tutorials
+* [x] Permissions to add databases, like MS's AdventureWorks so can run tutorials
 * [ ] Permissions to run SQL Server Profiler
 * [ ] Permissions to run Activity Monitor inside SQL Server Management Studio
 * [ ] Permissions to run SQL Server Agent
