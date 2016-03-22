@@ -20,9 +20,23 @@ will be available here.
   * database: chirp
 * [x] SAS and license installed (for my testing, not researchers use.)
 * [x] Demonstrated connection between SAS and SQL Server
-  * LIBNAME mydb ODBC DATASRC=myodbc;
-  * PROC PRINT DATA=mydb.observations (WHERE=(chirp\_id=1392428006));
-  * RUN;
+  * All the observations for an individual chirp\_id
+```SAS
+	LIBNAME mydb ODBC DATASRC=myodbc;
+	PROC PRINT DATA=mydb.observations (WHERE=(chirp\_id=1392428006));
+	RUN;
+```
+  * Just the chirp\_ids for the males
+```SAS
+	LIBNAME mydb ODBC DATASRC=myodbc;
+	DATA male\_chirp\_ids;
+		KEEP chirp\_id;
+		SET mydb.observations;
+		WHERE (concept='DEM:Sex' and s\_value='M');
+	RUN;
+	PROC PRINT DATA=male\_chirp\_ids;
+	RUN;
+```
 * [x] Demonstrated local import of simple csv from SSIS - Worked in dev
   * New Project -> Business Intelligence Projects -> Integration Services Project
   * Control Flow
