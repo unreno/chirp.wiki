@@ -26,14 +26,40 @@ will be available here.
 		PROC PRINT DATA=mydb.observations (WHERE=(chirp_id=1392428006));
 		RUN;
 
-		* Just the chirp_ids for the males
+		* Chirp ids for the females
 		LIBNAME mydb ODBC DATASRC=myodbc;
-		DATA male_chirp_ids;
+		DATA female_chirp_ids;
+			KEEP chirp_id;
+			SET mydb.observations;
+			WHERE (concept='DEM:Sex' and s_value='F');
+		RUN;
+		PROC PRINT DATA=female_chirp_ids;
+		RUN;
+
+		* Chirp Ids for males born in June 2013
+		LIBNAME mydb ODBC DATASRC=myodbc;
+		DATA male_obs;
 			KEEP chirp_id;
 			SET mydb.observations;
 			WHERE (concept='DEM:Sex' and s_value='M');
 		RUN;
-		PROC PRINT DATA=male_chirp_ids;
+		DATA june_obs;
+			KEEP chirp_id;
+			SET mydb.observations;
+			WHERE (concept='DEM:DOB' and t_value between '01Jun2013'd and '30Jun2013'd);
+		RUN;
+		PROC SORT DATA=male_obs;
+			BY chirp_id;
+		RUN;
+		PROC SORT DATA=june_obs;
+			BY chirp_id;
+		RUN;
+		DATA merged_males_born_in_june_2013;
+			MERGE male_obs (in=a) june_obs (in=b);
+			BY chirp_id;
+			IF a and b;
+		RUN;
+		PROC PRINT DATA=merged_males_born_in_june_2013;
 		RUN;
 ```
 * [x] Demonstrated local import of simple csv from SSIS - Worked in dev
