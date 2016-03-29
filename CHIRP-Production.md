@@ -274,6 +274,8 @@ This will be a challenging task. There are a few third-party packages out there,
 
 It is my initial plan to create a SQL VIEW composed of explicit, de-identifiable field selections from these data sources. Access to this VIEW can be controlled via SQL user permissions. Using a simple view will be very limiting as it would require a very clear structure and by definition a VIEW is really just a subset of a SELECT. This will only work for a limited time until the database loses consistency. Basically once multiple records are available from single sources for the same patient, a one-to-many relationship will overcomplicate the simplicity of a view.
 
+The idea of using a VIEW is unlikely. The observation fact table described in the following sections will be the path likely followed.
+
 ### Data Warehouse
 
 Ultimately, sharing de-identified data will require the creation of a more accurately described data warehouse, or quite simply a very large polymorphic table, organized in the same or similar fashion as described in the i2b2 Clinical Research Chart (CRC) Design Document. This design is centered around the "observation\_fact" table which is surrounded by 4 dimension tables, patient\_dimension, concept\_dimension, visit\_dimension, and provider\_dimension. In addition, there are code\_lookup, encounter\_mapping and patient\_mapping tables. We are under no obligation to strictly follow this, but as some research and experience have gone into its creation, we may want to stay close. Of course, it really depends on the user.
@@ -525,6 +527,20 @@ CREATE TABLE locations (
 );
 ```
 
+
+#### Conclusions
+
+The encounter dimension does not seem to hold any value.
+
+The location dimension could certainly have some value, but it isn't exactly clear what.
+
+The provider dimension would be an extension of the provider's id in the fact table. It would hold value in the future when feedback is provided.
+
+After some meddling with this observation fact table, the possibility of storing these values in a single character text string rather than in specific fields appears very desirable. This would remove the "value\_type" field and combine all of the "?\_value" fields into a single "value" field. Using this style would effectively force the researcher to cast the data into its appropriate type as needed. Ranges could be imported as a single record rather than required to be parsed and split, which could be problematic.
+
+This refinement would leave us with the following fields in the observation table: chirp\_id, provider\_id, concept, started\_at, ended\_at, value, units, downloaded\_at, downloaded\_from, and imported\_at. And the provider dimension.
+
+Of course, these "conclusions" come after still have not touched any real data.
 
 ### Anticipated Problems
 
