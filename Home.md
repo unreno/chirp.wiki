@@ -36,6 +36,7 @@ This health intelligence platform will store all of its data securely at the Uni
     * [Data Warehouse](CHIRP-Production#data-warehouse)
       * [Proposed CHIRP Observation Fact Table](CHIRP-Production#proposed-chirp-observation-fact-table)
       * [Example Observations](CHIRP-Production#example-observations)
+      * [Conclusions](CHIRP-Production#conclusions)
     * [Anticipated Problems](CHIRP-Production#anticipated-problems)
 * [[CHIRP-Development]]
     * [General IT Requirements to This Project for Development and Testing](CHIRP-Development#general-it-requirements-to-this-project-for-development-and-testing)
@@ -57,7 +58,6 @@ This health intelligence platform will store all of its data securely at the Uni
     * [Data Warehouse](CHIRP-Development#data-warehouse)
       * [Proposed CHIRP Observation Fact Table](CHIRP-Development#proposed-chirp-observation-fact-table)
       * [Example Observations](CHIRP-Development#example-observations)
-      * [Conclusions](CHIRP-Development#conclusions)
     * [Anticipated Problems](CHIRP-Development#anticipated-problems)
 * [[Miscellaneous]]
     * [Future Testing](Miscellaneous#future-testing)
