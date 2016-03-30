@@ -542,6 +542,35 @@ This refinement would leave us with the following fields in the observation tabl
 
 Of course, these "conclusions" come after still have not touched any real data.
 
+If done, query selection will be more complex. The fields will need to be cast in the query.
+
+A date query would change from something like ...
+
+```SQL
+SELECT t\_value FROM dbo.observations
+	WHERE concept = 'DEM:DOB'
+	AND t\_value BETWEEN '2013-06-01' AND '2013-06-30'
+```
+... to something like ...
+
+```SQL
+SELECT s\_value FROM dbo.observations
+	WHERE concept = 'DEM:DOB'
+	AND CAST(s\_value AS DATE) BETWEEN '2013-06-01' AND '2013-06-30'
+```
+
+... and SAS would need to use the input statement to format like so ...
+
+```SAS
+DATA june_obs;
+	KEEP chirp_id s_value;
+	SET mydb.observations;
+	WHERE (concept='DEM:DOB' AND INPUT(s_value,ANYDTDTE.) BETWEEN '01Jun2013'd AND '30Jun2013'd);
+RUN;
+```
+
+
+
 ### Anticipated Problems
 
 A patient's Primary Care Physician is not a standardized concept. When we get to the point of referring data back to the patient's PCP, it will be difficult to determine who that actually is.
