@@ -547,16 +547,16 @@ If done, query selection will be more complex. The fields will need to be cast i
 A date query would change from something like ...
 
 ```SQL
-SELECT t\_value FROM dbo.observations
+SELECT t_value FROM dbo.observations
 	WHERE concept = 'DEM:DOB'
-	AND t\_value BETWEEN '2013-06-01' AND '2013-06-30'
+	AND t_value BETWEEN '2013-06-01' AND '2013-06-30'
 ```
 ... to something like ...
 
 ```SQL
-SELECT s\_value FROM dbo.observations
+SELECT s_value FROM dbo.observations
 	WHERE concept = 'DEM:DOB'
-	AND CAST(s\_value AS DATE) BETWEEN '2013-06-01' AND '2013-06-30'
+	AND CAST(s_value AS DATE) BETWEEN '2013-06-01' AND '2013-06-30'
 ```
 
 ... and SAS would need to use the input statement to format like so ...
