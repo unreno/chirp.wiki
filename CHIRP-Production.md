@@ -215,9 +215,9 @@ A random, unique 10-digit numeric chirp\_id, roughly between 1e9 and 2.1e9, is g
 
 #### identifiers table
 
-chirp\_id | source\_name | source\_id
--------- | ----------- | ---------
-1987654321 | birth | 0123456789
+chirp\_id | source\_schema | source\_table | source\_column | source\_id
+--------- | -------------- | ------------- | ---------------| ----------
+1987654321 | vital\_records | birth | state\_file\_number | 0123456789
 
 At some point we receive a few Renown records which are added to this oversimplified table, two of which are shown below.
 
@@ -232,10 +232,10 @@ This Renown Medical Record Number (mrn) does not exist in any of the Renown iden
 
 #### identifiers table
 
-chirp\_id | source\_name | source\_id
--------- | ----------- | ---------
-1987654321 | birth | 0123456789
-1987654321 | renown | 9876543210
+chirp\_id | source\_schema | source\_table | source\_column | source\_id
+--------- | -------------- | ------------- | ---------------| ----------
+1987654321 | vital\_records | birth | state\_file\_number | 0123456789
+1987654321 | renown | emr | medical\_record\_number | 9876543210
 
 At some point in the future we receive a few St Mary's records which are added to this other oversimplified table.
 
@@ -251,11 +251,11 @@ Again, this St Mary's Medical Record Number does not exist in the St Mary's MRN 
 
 #### identifiers table
 
-chirp\_id | source\_name | source\_id
--------- | ----------- | ---------
-1987654321 | birth | 0123456789
-1987654321 | renown | 9876543210
-1987654321 | stmary | 7654321098
+chirp\_id | source\_schema | source\_table | source\_column | source\_id
+--------- | -------------- | ------------- | ---------------| ----------
+1987654321 | vital\_records | birth | state\_file\_number | 0123456789
+1987654321 | renown | emr | medical\_record\_number | 9876543210
+1987654321 | stmary | emr | medical\_record\_number | 7654321098
 
 This concept continues for all data sources as data are imported. Each data source will have its own matching logic due to have different fields of differing qualities.
 
