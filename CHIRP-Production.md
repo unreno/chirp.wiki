@@ -548,8 +548,7 @@ Name | Type | Description
 ---- | ---- | -----------
 chirp\_id | INTEGER, VARCHAR(10) | Our generated chirp\_id
 provider\_id | | Descriptive, actual, or foreign key?
-concept | VARCHAR(50) ?? | ICD, CPT, HCPCS, NDC, LOINC, DEM Codes
- | | with prefixes ( ICD10CM:H44.521 )
+concept | VARCHAR(50) ?? | ICD, CPT, HCPCS, NDC, LOINC, DEM Codes with prefixes ( ICD10CM:H44.521 )
 started\_at | DATETIME |
 ended\_at | DATETIME |
 value | VARCHAR(255) | Concept's value
