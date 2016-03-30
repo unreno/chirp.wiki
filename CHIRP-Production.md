@@ -124,7 +124,7 @@ Still to do ...
 * [ ] Try to install and use the "Delimited File Reader" custom task for complex CSVs?
 * [ ] Try to install and use the "RegEx Flat File Source" custom task for complex CSVs?
 * [ ] Database Diagram support could be an interesting feature, but it isn't installed in dev
-* [ ] Permissions to open "Integration Services" on TSTLIBRA to import SSIS packages    
+* [ ] Permissions to open "Integration Services" on TSTLIBRA to import SSIS packages
 * [x] Permissions to add databases, like MS's AdventureWorks so can run tutorials
 * [ ] Permissions to run SQL Server Profiler
 * [ ] Permissions to run Activity Monitor inside SQL Server Management Studio
@@ -198,7 +198,7 @@ UPDATE. We will now be using the EMR data to trigger the creation of the identif
 
 
 When a birth certificate record is imported, a random CHIRP identifier (chirp\_id) will be generated and a new record will be created in the identifiers table with this birth certificate number and chirp id. By using the birth certificate data as the backbone, children without one in our system will never be linked. In the future when de-identified data is shared, the CHIRP identifier (chirp\_id) will be used to link records and all identifiable information will be filtered out.
- 
+
 When new data (not birth certificate data) is imported for a child that does not already have its associated identifier in the identifiers table, an attempt will be made to link it to a birth certificate record without this associated identifier by comparing names, addresses, phone numbers, birth dates, etc. Once this link has been made, all future data regarding this patient from this source will already be linked.
 
 For example, a birth certificate record is imported into the birth certificates table.
@@ -306,7 +306,7 @@ If or when an actual data mart or warehouse is constructed, it can be populated 
 
 
 
-#### Proposed CHIRP Observation Fact Table
+#### Initial Proposed CHIRP Observation Fact Table
 
 Name | Type | Description
 ---- | ---- | -----------
@@ -326,7 +326,7 @@ value\_type | VARCHAR(1) ?? | N = Numeric
 n\_value | DECIMAL(18,5) | Concept's value if value type = N
 s\_value | VARCHAR(255) | Concept's value if value type = S
  | | ( Normal, Negative, Positive, ... )
- | | 
+ | |
  | | When value type = N (numeric prefix)
  | | E = Equals
  | | NE = Not equal
@@ -367,24 +367,24 @@ t\_value should be changed to datetime\_value.
 
 
 
-#### Example Observations
+#### Initial Example Observations
 field | 1 | 2 | 3 | 4 | 5
 ----- | --- | --- | --- | --- | ---
-chirp\_id | 456 | 456 | 456 | 456 | 456 
-encounter\_id | 123 | 123 | 123 | 123 | 123 
-provider\_id | 789 | 789 | 789 | 789 | 789 | 
-concept | DEM:Sex | DEM:Race | LOINC:8302-2 | LOINC:3141-9 | NDC:1234567 | 
-started\_at | 
-ended\_at | 
-value\_type | S | S | N | N 
-n\_value | | | 59.4 | 125.7 
-s\_value | Male | Asian | E | E 
-l\_value | 
-d\_value | 
-t\_value | 
-units | | | inch | lb 
-downloaded\_at | 
-downloaded\_from | 
+chirp\_id | 456 | 456 | 456 | 456 | 456
+encounter\_id | 123 | 123 | 123 | 123 | 123
+provider\_id | 789 | 789 | 789 | 789 | 789 |
+concept | DEM:Sex | DEM:Race | LOINC:8302-2 | LOINC:3141-9 | NDC:1234567 |
+started\_at |
+ended\_at |
+value\_type | S | S | N | N
+n\_value | | | 59.4 | 125.7
+s\_value | Male | Asian | E | E
+l\_value |
+d\_value |
+t\_value |
+units | | | inch | lb
+downloaded\_at |
+downloaded\_from |
 imported\_at |
 
 
@@ -409,32 +409,34 @@ chirp\_id | encounter\_id | provider\_id | concept | started\_at | ended\_at | v
 
 ```SQL
 CREATE TABLE observations (
-    id INT IDENTITY(1,1) PRIMARY KEY,
-    encounter_id    INT NOT NULL,
-    chirp_id        INT NOT NULL,
-    provider_id     INT NOT NULL,
-    location_id     INT NOT NULL,
-    concept         VARCHAR(50) NOT NULL,
-    started_at      DATETIME NOT NULL,
-    ended_at        DATETIME NULL,
-    value_type      VARCHAR(1) NOT NULL,
-    n_value         DECIMAL(18,5) NULL,
-    s_value         VARCHAR(255) NULL,
-    l_value         VARCHAR(MAX) NULL,
-    d_value         DATE NULL,
-    t_value         DATETIME NULL,
-    units           VARCHAR(20) NULL,
-    downloaded_at   DATETIME NULL,
-    downloaded_from VARCHAR(50) NULL,
-    imported_at     DATETIME NULL,
-    CONSTRAINT fk_encounter_id
-        FOREIGN KEY (encounter_id) REFERENCES encounters(id),
-    CONSTRAINT fk_provider_od
-        FOREIGN KEY (provider_id) REFERENCES providers(id),
-    CONSTRAINT fk_location_id
-        FOREIGN KEY (location_id) REFERENCES locations(id),
-    CONSTRAINT fk_concept_code
-        FOREIGN KEY (concept) REFERENCES concepts(code)
+	id INT IDENTITY(1,1) PRIMARY KEY,
+	encounter_id    INT NOT NULL,
+	chirp_id        INT NOT NULL,
+	provider_id     INT NOT NULL,
+	location_id     INT NOT NULL,
+	concept         VARCHAR(50) NOT NULL,
+	started_at      DATETIME NOT NULL,
+	ended_at        DATETIME NULL,
+	value_type      VARCHAR(1) NOT NULL,
+	n_value         DECIMAL(18,5) NULL,
+	s_value         VARCHAR(255) NULL,
+	l_value         VARCHAR(MAX) NULL,
+	d_value         DATE NULL,
+	t_value         DATETIME NULL,
+	units           VARCHAR(20) NULL,
+	downloaded_at   DATETIME NULL,
+	downloaded_from VARCHAR(50) NULL,
+	imported_at     DATETIME
+		CONSTRAINT dbo_observations_imported_at_default
+		DEFAULT CURRENT_TIMESTAMP NOT NULL,
+	CONSTRAINT fk_encounter_id
+		FOREIGN KEY (encounter_id) REFERENCES encounters(id),
+	CONSTRAINT fk_provider_od
+		FOREIGN KEY (provider_id) REFERENCES providers(id),
+	CONSTRAINT fk_location_id
+		FOREIGN KEY (location_id) REFERENCES locations(id),
+	CONSTRAINT fk_concept_code
+		FOREIGN KEY (concept) REFERENCES concepts(code)
 );
 ```
 
@@ -443,52 +445,52 @@ A collection of constraints will be created to keep the contents clean.
 ```SQL
 -- These could have been included in the CREATE
 ALTER TABLE observations ADD CONSTRAINT ck_value_type CHECK (
-    value_type IN ('N','D','T','S','L')
+	value_type IN ('N','D','T','S','L')
 );
 ALTER TABLE observations ADD CONSTRAINT ck_n_value CHECK (
-    ( value_type <> 'N' AND n_value IS NULL ) OR
-    ( value_type = 'N' AND n_value IS NOT NULL )
+	( value_type <> 'N' AND n_value IS NULL ) OR
+	( value_type = 'N' AND n_value IS NOT NULL )
 );
 ALTER TABLE observations ADD CONSTRAINT ck_d_value CHECK (
-    ( value_type <> 'D' AND d_value IS NULL ) OR
-    ( value_type = 'D' AND d_value IS NOT NULL )
+	( value_type <> 'D' AND d_value IS NULL ) OR
+	( value_type = 'D' AND d_value IS NOT NULL )
 );
 ALTER TABLE observations ADD CONSTRAINT ck_t_value CHECK (
-    ( value_type <> 'T' AND t_value IS NULL ) OR
-    ( value_type = 'T' AND t_value IS NOT NULL )
+	( value_type <> 'T' AND t_value IS NULL ) OR
+	( value_type = 'T' AND t_value IS NOT NULL )
 );
 -- The s_value can contain data when not Short Text type.
 ALTER TABLE observations ADD CONSTRAINT ck_s_value CHECK (
-    ( value_type <> 'S' ) OR
-    ( value_type = 'S' AND s_value IS NOT NULL )
+	( value_type <> 'S' ) OR
+	( value_type = 'S' AND s_value IS NOT NULL )
 );
 -- Can the l_value contain data when not Long Text type?
 ALTER TABLE observations ADD CONSTRAINT ck_l_value CHECK (
-    ( value_type <> 'L' AND l_value IS NULL ) OR
-    ( value_type = 'L' AND l_value IS NOT NULL )
+	( value_type <> 'L' AND l_value IS NULL ) OR
+	( value_type = 'L' AND l_value IS NOT NULL )
 );
 ```
 
 ```SQL
 CREATE TABLE identifiers (
-    id INT IDENTITY(1,1) PRIMARY KEY,
-    chirp_id    INT NOT NULL,
-    source_name VARCHAR(255) NOT NULL,
-    source_id   VARCHAR(255) NOT NULL,
-    created_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT unique_source_name_and_id 
-        UNIQUE (source_name,source_id)
+	id INT IDENTITY(1,1) PRIMARY KEY,
+	chirp_id    INT NOT NULL,
+	source_name VARCHAR(255) NOT NULL,
+	source_id   VARCHAR(255) NOT NULL,
+	created_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
+	CONSTRAINT unique_source_name_and_id
+		UNIQUE (source_name,source_id)
 );
 ```
 
 ```SQL
 CREATE TABLE concepts (
-    id INT IDENTITY(1,1),           -- this column is perhaps unnecessary
-    code VARCHAR(50) PRIMARY KEY,
-    path VARCHAR(255),
-    description VARCHAR(MAX),
-    CONSTRAINT unique_code 
-        UNIQUE (code)
+	id INT IDENTITY(1,1),           -- this column is perhaps unnecessary
+	code VARCHAR(50) PRIMARY KEY,
+	path VARCHAR(255),
+	description VARCHAR(MAX),
+	CONSTRAINT unique_code
+		UNIQUE (code)
 );
 -- Examples:
 -- code: ICD10CM:M71.432, description: Calcium deposit in bursa, left wrist
@@ -503,7 +505,7 @@ Directory from the Washoe County Medical Society.
 
 ```SQL
 CREATE TABLE providers (
-    id INT IDENTITY(1,1) PRIMARY KEY,
+	id INT IDENTITY(1,1) PRIMARY KEY,
 
 
 );
@@ -512,7 +514,7 @@ CREATE TABLE providers (
 
 ```SQL
 CREATE TABLE encounters (
-    id INT IDENTITY(1,1) PRIMARY KEY,
+	id INT IDENTITY(1,1) PRIMARY KEY,
 
 
 );
@@ -521,7 +523,7 @@ CREATE TABLE encounters (
 
 ```SQL
 CREATE TABLE locations (
-    id INT IDENTITY(1,1) PRIMARY KEY,
+	id INT IDENTITY(1,1) PRIMARY KEY,
 
 
 );
@@ -540,32 +542,64 @@ After some meddling with this observation fact table, the possibility of storing
 
 This refinement would leave us with the following fields in the observation table: chirp\_id, provider\_id, concept, started\_at, ended\_at, value, units, downloaded\_at, downloaded\_from, and imported\_at. And the provider dimension.
 
-Of course, these "conclusions" come after still have not touched any real data.
+#### Updated Proposed CHIRP Observation Fact Table
 
-If done, query selection will be more complex. The fields will need to be cast in the query.
+Name | Type | Description
+---- | ---- | -----------
+chirp\_id | INTEGER, VARCHAR(10) | Our generated chirp\_id
+provider\_id | | Descriptive, actual, or foreign key?
+concept | VARCHAR(50) ?? | ICD, CPT, HCPCS, NDC, LOINC, DEM Codes
+ | | with prefixes ( ICD10CM:H44.521 )
+started\_at | DATETIME |
+ended\_at | DATETIME |
+value | VARCHAR(255) | Concept's value
+units | VARCHAR(20) ?? | mm Hg, lb, inch, %, etc. (numeric suffix)
+downloaded\_at | DATETIME |
+downloaded\_from | VARCHAR(50) ?? | Vital Records, Renown, Health Lab, ...
+imported\_at | DATETIME |
+
+#### Updated Example Observations
+
+field |  1  |  2  |  3  |  4  |  5  |  6
+----- | --- | --- | --- | --- | --- | ---
+chirp\_id | 456 | 456 | 456 | 456 | 456 | 456
+provider\_id | 789 | 789 | 789 | 789 | 789 | 789
+concept | DEM:DOB | DEM:Sex | DEM:Race | LOINC:8302-2 | LOINC:3141-9 | NDC:1234567 |
+started\_at |
+ended\_at |
+value | 2016-02-15 | Male | Asian | 59.4 | 125.7
+units | | | | inch | lb
+downloaded\_at |
+downloaded\_from |
+imported\_at |
+
+Of course, these "conclusions" come after still have not seen or touched any real data.
+
+If done, query selection will be a bit more complex. The fields will need to be type cast in the query.
 
 A date query would change from something like ...
 
 ```SQL
 SELECT t_value FROM dbo.observations
 	WHERE concept = 'DEM:DOB'
-	AND t_value BETWEEN '2013-06-01' AND '2013-06-30'
+	AND t_value BETWEEN '2013-06-01' AND '2013-06-30';
 ```
 ... to something like ...
 
 ```SQL
-SELECT s_value FROM dbo.observations
+SELECT value FROM dbo.observations
 	WHERE concept = 'DEM:DOB'
-	AND CAST(s_value AS DATE) BETWEEN '2013-06-01' AND '2013-06-30'
+	AND CAST(value AS DATE) BETWEEN '2013-06-01' AND '2013-06-30';
 ```
 
 ... and SAS would need to use the input statement to format like so ...
 
 ```SAS
+LIBNAME mydb ODBC DATASRC=myodbc;
 DATA june_obs;
-	KEEP chirp_id s_value;
+	KEEP chirp_id value;
 	SET mydb.observations;
-	WHERE (concept='DEM:DOB' AND INPUT(s_value,ANYDTDTE.) BETWEEN '01Jun2013'd AND '30Jun2013'd);
+	WHERE (concept='DEM:DOB' AND INPUT(value,ANYDTDTE.) BETWEEN '01Jun2013'd AND '30Jun2013'd);
 RUN;
 ```
 

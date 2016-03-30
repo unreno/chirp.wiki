@@ -34,9 +34,11 @@ This health intelligence platform will store all of its data securely at the Uni
     * [Data Linking Algorithms and Techniques](CHIRP-Production#data-linking-algorithms-and-techniques)
     * [Data Use](CHIRP-Production#data-use)
     * [Data Warehouse](CHIRP-Production#data-warehouse)
-      * [Proposed CHIRP Observation Fact Table](CHIRP-Production#proposed-chirp-observation-fact-table)
-      * [Example Observations](CHIRP-Production#example-observations)
+      * [Initial Proposed CHIRP Observation Fact Table](CHIRP-Production#initial-proposed-chirp-observation-fact-table)
+      * [Initial Example Observations](CHIRP-Production#initial-example-observations)
       * [Conclusions](CHIRP-Production#conclusions)
+      * [Updated Proposed CHIRP Observation Fact Table](CHIRP-Production#updated-proposed-chirp-observation-fact-table)
+      * [Updated Example Observations](CHIRP-Production#updated-example-observations)
     * [Anticipated Problems](CHIRP-Production#anticipated-problems)
 * [[CHIRP-Development]]
     * [General IT Requirements to This Project for Development and Testing](CHIRP-Development#general-it-requirements-to-this-project-for-development-and-testing)
