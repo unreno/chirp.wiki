@@ -10,8 +10,14 @@ Install with `pip`.
 ```
 
 And then call it on the markdown file. 
-Grip adds a title element which isn't pretty.
-Add the `--title=""` option to make it go away
+
+```BASH
+> grip CHIRP-Production.md
+ * Running on http://localhost:6419/ (Press CTRL+C to quit)
+```
+
+`Grip` adds a title element which isn't pretty.
+Add the `--title=""` option to make it go away.
 
 ```BASH
 > grip --title="" CHIRP-Production.md
@@ -20,6 +26,14 @@ Add the `--title=""` option to make it go away
 
 `Grip` starts a web server on a special port.
 Simply open that port in a web browser to view the document.
+Or add the `--browser` or `-b` option to open automatically 
+in a new tab of your default browser.
+
+```BASH
+> grip --title="" --browser CHIRP-Production.md
+ * Running on http://localhost:6419/ (Press CTRL+C to quit)
+```
+
 It will be in html, so can be printed or saved in 
 whatever the desired format is.
 
