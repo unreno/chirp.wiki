@@ -348,8 +348,10 @@ imported\_at | DATETIME |
 
 i2b2 just uses a string field for dates and only birth and death is stored as a date / datetime.
 
-"DEM|DATE:birth | 1997-03-24 00:00"
-"DEM|DATE:death | 2010-05-10 02:44"
+Concept | Value
+------- | -----
+DEM\|DATE:birth | 1997-03-24 00:00
+DEM\|DATE:death | 2010-05-10 02:44
 
 Is it worth it to have the DATE and DATETIME fields?
 What's the harm in having it?
