@@ -1,0 +1,25 @@
+
+#### View these markdown files outside the Github web site
+
+there are several tools.
+`Grip` seems to work nicely.
+Install with `pip`.
+
+```
+pip install --user grip
+```
+
+And then call it on the markdown file. 
+Grip adds a title element which isn't pretty.
+Add the `--title=""` option to make it go away
+
+```
+grip --title="" CHIRP-Production.md
+* Running on http://localhost:6419/ (Press CTRL+C to quit)
+```
+
+`Grip` starts a web server on a special port.
+Simply open that port in a web browser to view the document.
+It will be in html, so can be printed or saved in 
+whatever the desired format is.
+
