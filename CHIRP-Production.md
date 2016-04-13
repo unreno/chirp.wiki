@@ -600,7 +600,7 @@ LIBNAME mydb ODBC DATASRC=myodbc;
 DATA june_obs;
 	KEEP chirp_id value;
 	SET mydb.observations;
-	WHERE (concept='DEM:DOB' AND INPUT(value,ANYDTDTE.) BETWEEN '01Jun2013'd AND '30Jun2013'd);
+	WHERE (concept='DEM:DOB' AND INPUT(value,ANYDTDTE30.) BETWEEN '01Jun2013'd AND '30Jun2013'd);
 RUN;
 ```
 
