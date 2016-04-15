@@ -604,6 +604,9 @@ DATA june_obs;
 RUN;
 ```
 
+ANYDTDTE will work when it is just a date (2013-06-15).
+ANYDTDTE30 is needed when database value is a full datetime string. 
+
 
 
 ### Anticipated Problems
