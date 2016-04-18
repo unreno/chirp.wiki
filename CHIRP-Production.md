@@ -600,12 +600,12 @@ LIBNAME mydb ODBC DATASRC=myodbc;
 DATA june_obs;
 	KEEP chirp_id value;
 	SET mydb.observations;
-	WHERE (concept='DEM:DOB' AND INPUT(value,ANYDTDTE30.) BETWEEN '01Jun2013'd AND '30Jun2013'd);
+	WHERE (concept='DEM:DOB' AND INPUT(value,ANYDTDTE.) BETWEEN '01Jun2013'd AND '30Jun2013'd);
 RUN;
 ```
 
 ANYDTDTE will work when it is just a date (2013-06-15).
-ANYDTDTE30 is needed when database value is a full datetime string. 
+ANYDTDTE30 is needed when database value is a full datetime string (2013-06-15 09:23:19.533). 
 
 
 
