@@ -176,7 +176,7 @@ All data sources will prepare data sets on a regular basis in some digital forma
 
 There exists a software package called SQL Server Integration Services (SSIS) which, I understand, is very effective at performing the anticipated tasks associated with importing this external data. SSIS offers the infrastructure that can be used to securely transfer these files and append their contents to the appropriate tables and archive the imported file.
 
-An Execute Process Task that calls WinSCP can be used to securely copy these files as described in  http://winscp.net/eng/docs/guide\_ssis.
+An Execute Process Task that calls WinSCP can be used to securely copy these files as described in  http://winscp.net/eng/docs/guide_ssis.
 
 An XML Source or Flat File Source can be used in the Data Flow to import the contents of the XML or CSV file and an OLE DB Destination task can be used to direct this data into an existing database table. The same can even be done for an Excel file, should the need arise.
 
@@ -282,28 +282,13 @@ Ultimately, sharing de-identified data will require the creation of a more accur
 
 The data warehouse will not include any identifiable information so we will not be including the patient\_mapping table as its structure was the basis for the creation of our identifiers table. Comparing the i2b2 patient\_mapping table to our identifiers table, patient\_num = chirp\_id, patient\_ide = source\_id, and patient\_ide\_source = source\_name. The "e" in "ide", they say, stands for encrypted, although I have seen no evidence that any of these data are actually encrypted.
 
-I don't understand the need to have the suffixes "\_fact" and "\_dimension" and I will probably not include them in my version. I'm also not a fan of case inconsistencies in field names or any time of inconsistencies really. All lowercase letters, words separated by underscores, and no abbreviations. The field suffix of "\_cd", which appears to represent "code" is unnecessary. "valType\_cd" should just be "value\_type". "valFlag\_cd" should just be "value\_flag". "quantity\_num" should just be "quantity". Of course it's a number. "stateCityZip\_Path"? Seriously? Why is this not just 3 separate fields? What's the point of concatenating them? Field names should be predictable and follow clean conventions. "age\_in\_years\_num"? Again, why? Is there also a "age\_in\_years\_words"? Perhaps an "age\_in\_months"? I suppose as a baby, age in weeks or months is perhaps valid. However, even just having "age" is bad as it changes all on its own! All the patient has to do to change their age is not die! Seems that these "\_cd" values are actually foreign keys to another table. Why? That defeats a bit of the purpose of that data warehouse by requiring another join for a query and thus slow down data extraction. These dimension tables are computer generated from extracted data and should really include the actual values, albeit repetitive.
+I don't see the need to have the suffixes "\_fact" and "\_dimension" and I will probably not include them in my version. The field names will be all lowercase letters, words separated by underscores, and no abbreviations. The field suffix of "\_cd", which appears to represent "code" is unnecessary. "valType\_cd" should just be "value\_type". "valFlag\_cd" should just be "value\_flag". "quantity\_num" should just be "quantity". Of course it's a number. "stateCityZip\_Path"? Seriously? Why is this not just 3 separate fields? What's the point of concatenating them? Field names should be predictable and follow clean conventions. "age\_in\_years\_num"? Again, why? Is there also a "age\_in\_years\_words"? Perhaps an "age\_in\_months"? I suppose as a baby, age in weeks or months is perhaps valid. Perhaps. However, even just having "age" is bad as it changes all on its own! All the patient has to do to change their age is not die! Seems that these "\_cd" values are actually foreign keys to another table. Why? That defeats a bit of the purpose of that data warehouse by requiring another join for a query and thus slow down data extraction. These dimension tables are computer generated from extracted data and should really include the actual values, albeit repetitive.
 
-I don't understand the purpose of the modifier\_dimension, modifier\_cd or the encounter\_mapping at all. Yet? As it is very unlikely that we would use the whole i2b2 package, we are free to follow or not follow this design. As I continue to investigate how these fields and tables are used in the demo, I can better understand what to use and what not to use. This table only contains 75 rows, most of which are descriptive of tumors.  It does also contain a number of things which I believe could be incorporated into the concepts table, like MED:DOSE, MED:FREQ, SEV:Mild, SEV:Fatal, etc.
+I don't quite see the purpose of the modifier\_dimension, modifier\_cd or the encounter\_mapping either. As it is very unlikely that we would use the whole i2b2 package, we are free to follow or not follow this design. As I continue to investigate how these fields and tables are used in the demo, I can better understand what to use and what not to use. This table only contains 75 rows, most of which are descriptive of tumors.  It does also contain a number of things which I believe could be incorporated into the concepts table, like MED:DOSE, MED:FREQ, SEV:Mild, SEV:Fatal, etc.
 
-In addition, our data sources will likely include ICD-9, ICD-10 and CPT codes. i2b2 only includes the ICD-10 codes so we will need to find the others to include here. I have found many compilations of ICD-9 (both diagnostic and procedural) and ICD-10 codes, but none of CPT codes. However, I have found many references to HCPCS codes and according to many of them including wikipedia, "CPT is currently identified by the Centers for Medicare and Medicaid Services (CMS) as Level 1 of the Healthcare Common Procedure Coding System". It should be noted that only the ICD-10 CM (Clinical Modification) diagnostic codes are listed in a table. The procedural PCS (Procedure Coding System) codes are more or less compiled as needed. Each position or group of positions references different things. Of course there are other coding systems like LOINC (Logical Observation Identifiers Names and Codes) and NDC (National Drug Code), but it remains to be seen which coding systems are used here.
+In addition, our data sources will likely include ICD-9, ICD-10 and CPT codes. i2b2 only includes the ICD-10 codes so we will need to find the others to include here. I have found many compilations of ICD-9 (both diagnostic and procedural) and ICD-10 codes, but none of CPT codes. However, I have found many references to HCPCS codes and according to many of them including wikipedia, "CPT is currently identified by the Centers for Medicare and Medicaid Services (CMS) as Level 1 of the Healthcare Common Procedure Coding System". It should be noted that only the ICD-10 CM (Clinical Modification) diagnostic codes are listed in a table. The procedural PCS (Procedure Coding System) codes are more or less compiled as needed, which I have done. Of course there are other coding systems like LOINC (Logical Observation Identifiers Names and Codes) and NDC (National Drug Code), but it remains to be seen which coding systems are used here.
 
 If or when an actual data mart or warehouse is constructed, it can be populated by looping over each identifier record number and inserting every relevant piece of unidentifiable information.
-
-
-( Numeric ranges like "5-10"? Convert it to a string? Create upper and lower values fields in observation? Or multiple observations with < upper and > lower values? I prefer the latter. )
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 #### Initial Proposed CHIRP Observation Fact Table
@@ -542,7 +527,7 @@ The provider dimension would be an extension of the provider's id in the fact ta
 
 After some meddling with this observation fact table, the possibility of storing these values in a single character text string rather than in specific fields appears very desirable. This would remove the "value\_type" field and combine all of the "?\_value" fields into a single "value" field. Using this style would effectively force the researcher to cast the data into its appropriate type as needed. Ranges could be imported as a single record rather than required to be parsed and split, which could be problematic.
 
-This refinement would leave us with the following fields in the observation table: chirp\_id, provider\_id, concept, started\_at, ended\_at, value, units, downloaded\_at, downloaded\_from, and imported\_at. And the provider dimension.
+This refinement would leave us with the following fields in the observation table: chirp\_id, provider\_id, concept, started\_at, ended\_at, value, units, downloaded\_at, downloaded\_from, and imported\_at. Also the provider dimension and concept definitions. And ultimately the identifiers table and raw data to be used for reidentification as necessary.
 
 #### Updated Proposed CHIRP Observation Fact Table
 
