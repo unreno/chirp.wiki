@@ -24,12 +24,14 @@ https://www.cms.gov/Medicare/Coding/ICD9ProviderDiagnosticCodes/Downloads/ICD-9-
 ( codes exactly the same here from v31 to v32 )
 
 
-#### CPT / HCPCS
+#### CPT ( Current Procedural Terminology ) / HCPCS ( Healthcare Common Procedure Coding System )
 
 https://downloads.cms.gov/medicare-coverage-database/downloads/exports/all_lmrp.zip
 
 
-#### LOINC (this is even huger!) LOINC_2.54.zip
+#### LOINC ( Logical Observation Identifiers, Numbers and Codes )
+
+(this is even huger!) LOINC_2.54.zip
 
 http://loinc.org/downloads/files/loinc-and-relma-complete-download/loinc-and-relma-complete-download-file/download
 
@@ -46,7 +48,7 @@ https://downloads.cms.gov/medicare-coverage-database/downloads/exports/all_lmrp.
 
 All CPT codes are HCPCS codes, but not all HCPCS codes are CPT codes.
 
-all_lmrp includes (only diagnostict ICD10) ...
+all_lmrp includes (only diagnostic ICD10) ...
 
 ```
  -rw-r--r-- 1 xxxxxxxxx  25676215 Feb  1 14:10 hcpc_code_lookup.csv
