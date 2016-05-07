@@ -8,7 +8,9 @@ ftp://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/2016/ICD10CM_F
 ( code file exactly the same from 2016 and 2014.  Still HCPCS ICD10 file better. )
 
 
-#### ICD-10 Procedural (PCS) This is huge and not as explicitly defined.
+#### ICD-10 Procedural (PCS) 
+
+This is huge and not as explicitly defined. I wrote a parser to create a csv file from it.
 
 https://www.cms.gov/Medicare/Coding/ICD10/Downloads/2016-PCS-Code-Tables.zip
 
