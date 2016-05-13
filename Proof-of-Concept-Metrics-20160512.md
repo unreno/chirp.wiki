@@ -453,6 +453,21 @@ GROUP BY value WITH ROLLUP
 ORDER BY CAST(value AS INT)
 ```
 
+APGAR 5 | count | percent
+------|-------|--------
+0 | 2 | 0.03539196602
+1 | 3 | 0.05308794903
+2 | 8 | 0.1415678641
+3 | 5 | 0.08847991505
+4 | 13 | 0.2300477792
+5 | 12 | 0.2123517961
+6 | 26 | 0.4600955583
+7 | 88 | 1.557246505
+8 | 594 | 10.51141391
+9 | 4832 | 85.50698991
+10 | 58 | 1.026367015
+99 | 10 | 0.1769598301
+Total Living | 5651 | 100
 
 ##### C9. Graph showing distribution of the APGAR score of live birth children at 10 minutes post birth
 
@@ -474,18 +489,19 @@ ORDER BY CAST(value AS INT)
 
 Lots of 88s. Is this due to not being performed?
 
-APGAR 10 | count
----------|-------
-0 | 2
-2 | 1
-4 | 4
-5 | 2
-6 | 4
-7 | 12
-8 | 9
-9 | 9
-88 | 5598
-99 | 10
+APGAR 10 | count | percent
+---------|------|--------
+0 | 2 | 0.03539196602
+2 | 1 | 0.01769598301
+4 | 4 | 0.07078393204
+5 | 2 | 0.03539196602
+6 | 4 | 0.07078393204
+7 | 12 | 0.2123517961
+8 | 9 | 0.1592638471
+9 | 9 | 0.1592638471
+88 | 5598 | 99.0621129
+99 | 10 | 0.1769598301
+Total | 5651 | 100
 
 ##### C11. Rate of Ventilator Assisted Breathing performed on newborn children regardless of time of duration
 
@@ -508,7 +524,7 @@ GROUP BY (o1.value + '/' + o2.value) WITH ROLLUP
 
 
 
-Ventilated (<30, >30)? | count | percent
+Ventilated (\<30, \>30)? | count | percent
 -----------------------|-------|---------
 No/No | 5118 | 90.56804105
 No/Yes | 45 | 0.7963192355
