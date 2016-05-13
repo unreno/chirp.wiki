@@ -1,29 +1,5 @@
 ### CHIRP Proof of Concept Metrics
 
-##### Birth Field Prefixes:
-
-prefix | meaning
--------|--------
-mom_ | Mom
-fa_ | Father
-ac_ | Abnormal Conditions
-acn_ | Anomalies
-bth_ | Birth?
-cer_ | 
-cld_ | Complications of Labor
-du_ | 
-inf_ | Infant or Infection?
-lm_ | Last Menses
-md_ | 
-mm_ | Maternal Complications
-mpv_ | 
-mres_ | 
-mrf_ | Medical Risk Factors
-ob_ | Obstetric Procedures
-ol_ | 
-
-
-
 #### Raw Data Import and General Analysis
 
 ##### Raw file analysis and import
@@ -814,5 +790,28 @@ No | 499 | 8.830295523
 Unknown | 42 | 0.7432312865
 Yes | 5110 | 90.42647319
 Total | 5651 | 100
+
+
+##### Birth Field Prefixes:
+
+prefix | meaning
+-------|--------
+mom_ | Mom
+fa_ | Father
+ac_ | Abnormal Conditions
+acn_ | Anomalies
+bth_ | Birth?
+cer_ | 
+cld_ | Complications of Labor
+du_ | 
+inf_ | Infant or Infection?
+lm_ | Last Menses
+md_ | 
+mm_ | Maternal Complications
+mpv_ | 
+mres_ | 
+mrf_ | Medical Risk Factors
+ob_ | Obstetric Procedures
+ol_ | 
 
 
