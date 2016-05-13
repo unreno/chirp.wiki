@@ -23,7 +23,7 @@ Ultimately, I was forced to convert these files to Pipe Separated Values as the 
 
 ```SQL
 DECLARE @bulk_cmd VARCHAR(1000) = 'BULK INSERT vital.bulk_insert_births
-FROM ''C:\Users\gwendt\Desktop\Washoe_2015.csv.psv''
+FROM ''C:\Users\gwendt\Desktop\Data\NSBR\Washoe_2015.csv.psv''
 WITH (
   FIELDTERMINATOR = ''|'',
   ROWTERMINATOR = '''+CHAR(10)+''',
@@ -33,7 +33,7 @@ WITH (
 EXEC(@bulk_cmd);
 
 SET @bulk_cmd = 'BULK INSERT vital.bulk_insert_births
-FROM ''C:\Users\gwendt\Desktop\Washoe_2016a.csv.psv''
+FROM ''C:\Users\gwendt\Desktop\Data\NSBR\Washoe_2016a.csv.psv''
 WITH (
   FIELDTERMINATOR = ''|'',
   ROWTERMINATOR = '''+CHAR(10)+''',
@@ -548,7 +548,13 @@ WHERE concept = 'ac_none'
 GROUP BY value WITH ROLLUP
 ```
 
+
+TODO
+
 Not sure if ac_none is the right field and really not certain about the usage of a double negatives.
+
+
+
 
 
 ac_none | count | percent
@@ -744,7 +750,13 @@ Total | 5651 | 100
 
 
 ##### C26. Rate of live birth newborns who required Phototherapy
+
+TODO
+
 Is Phototherapy the same as Chromotherapy?
+Is that what "chromoth" is for here?
+Or is "chromo" have something to do with chromosomes?
+
 
 ```SQL
 SELECT
