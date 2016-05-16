@@ -132,7 +132,7 @@ ORDER BY cert_num
 I have created a computed field concatenating the cert_yr and cert_num and will use that as the unique identifier.
 
 ```SQL
-ALTER TABLE vital.births ADD cert_yr_num AS 
+ALTER TABLE vital.births ADD cert_year_num AS 
   CAST(cert_yr AS VARCHAR) + '-' + CAST(cert_num AS VARCHAR)
 ```
 
@@ -498,8 +498,6 @@ WHERE o1.concept = 'ac_ventless'
 GROUP BY (o1.value + '/' + o2.value) WITH ROLLUP
 ```
 
-
-
 Ventilated (\<30, \>30)? | count | percent
 -----------------------|-------|---------
 No/No | 5118 | 90.56804105
@@ -524,7 +522,6 @@ WHERE concept = 'ac_nicu'
 GROUP BY value WITH ROLLUP 
 ```
 
-
 nicu | count | percent
 -----|-------|---------
 No | 5230 | 92.54999115
@@ -547,15 +544,6 @@ WHERE concept = 'ac_none'
     WHERE concept = 'inf_liv' AND value = 'Yes' )
 GROUP BY value WITH ROLLUP
 ```
-
-
-TODO
-
-Not sure if ac_none is the right field and really not certain about the usage of a double negatives.
-
-
-
-
 
 ac_none | count | percent
 --------|-------|---------
@@ -727,6 +715,10 @@ Total | 5651 | 100
 
 ##### C25. Rate of live birth newborns who required Antibiotics for any reason
 
+TODO
+
+This is incorrect. This is for the mother. Should have used acn_antisepis
+
 ```SQL
 SELECT
   CASE WHEN (GROUPING(value) = 1) THEN 'Total'
@@ -756,6 +748,7 @@ TODO
 Is Phototherapy the same as Chromotherapy?
 Is that what "chromoth" is for here?
 Or is "chromo" have something to do with chromosomes?
+This is not correct and I don't believe that this info in available.
 
 
 ```SQL
@@ -824,6 +817,6 @@ mpv_ |
 mres_ | 
 mrf_ | Medical Risk Factors
 ob_ | Obstetric Procedures
-ol_ | 
+ol_ | Onset of Labor
 
 
