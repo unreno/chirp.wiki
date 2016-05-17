@@ -152,7 +152,7 @@ This particular import yielded over 1.5 million records.
 ```SQL
 SELECT COUNT(*) FROM dbo.observations
 
-=> -------
+=> 1702586
 ```
 
 Then they are marked as imported so they are ignored during future imports.
