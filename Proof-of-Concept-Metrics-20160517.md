@@ -265,6 +265,8 @@ GROUP BY o1.value, o2.value, o3.value
 ORDER BY o3.value, o1.value, o2.value
 ```
 
+![Births by Sex](https://github.com/unreno/chirp/wiki//metrics-images/201605015-births-by-sex.png)
+
 quarter | sex | count | percent
 ------- | --- | ----- | -------
 Qtr 1 2015 | Female | 650 | 49.73221117
