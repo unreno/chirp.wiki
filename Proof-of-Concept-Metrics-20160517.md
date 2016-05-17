@@ -180,7 +180,7 @@ EXEC bin.import_into_data_warehouse
 #### Metrics
 
 
-##### Births Per Quarter Per Facility
+##### Births in Washoe County per Quarter per Facility per Living
 
 ```SQL
 SELECT
@@ -218,7 +218,6 @@ WITH ROLLUP
 
 
 
-##### Births in Washoe County ( All, Live, Still per Quarter ) Complicated
 
 
 
@@ -432,6 +431,10 @@ Qtr 4 2015 | Very Low Birth Weight (<1.500g) | 10 | 0.7369196758
 
 inf_trans doesn't specify if transferred in or out. How to determine?
 
+Regardless, if this is the correct field, only 1 record is 'Yes'.
+Not the most exciting graph.
+If the correct field is mom_trans, only 5 records are 'Yes'.
+That's a bit more worthy, but not really.
 
 
 
@@ -470,6 +473,8 @@ Qtr 4 2015 | St. Mary's Regional Medical Center | 38
 Qtr 2 2015 | Sunrise Hospital Medical Center | 1
 Qtr 3 2015 | Sunrise Hospital Medical Center | 1
 Qtr 4 2015 | Sunrise Hospital Medical Center | 2
+
+I'd love to force the 0 counts, but SQL Server counts what it has, not what it doesn't.
 
 
 
