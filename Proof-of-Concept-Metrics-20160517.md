@@ -278,7 +278,7 @@ Qtr 2 2015 | Male | 699 | 52.35955056
 Qtr 3 2015 | Male | 723 | 50.45359386
 Qtr 4 2015 | Male | 688 | 50.70007369
 
-Had to convert grid to ... to make the chart. Perhaps modify query to get this.
+Had to convert grid to either of the following ... to make the chart. Perhaps modify query to get this.
 
       | Male | Female
 ----- | ---- | ------
@@ -286,6 +286,12 @@ Qtr 1 2015 | 657 | 650
 Qtr 2 2015 | 699 | 636
 Qtr 3 2015 | 723 | 710
 Qtr 4 2015 | 688 | 669
+
+
+    | Qtr 1 2015 | Qtr 2 2015 | Qtr 3 2015 | Qtr 4 2015
+--- | ---------- | ---------- | ---------- | ----------
+Male | 657 | 699 | 723 | 688
+Female | 650 | 636 | 710 | 669
 
 
 
