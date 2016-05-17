@@ -217,11 +217,56 @@ WITH ROLLUP
 
 
 
-Births in Washoe County ( All, Live, Still per Quarter )
+Births in Washoe County ( All, Live, Still per Quarter ) Complicated
 
 Deliveries by Facility ( Number of Deliveries by facility per quarter )
 
+```SQL
+SELECT
+	'Qtr ' + o1.value + ' ' + o2.value AS quarter,
+	o3.value AS facility,
+	COUNT(*) AS count
+FROM dbo.observations o1
+JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+WHERE o1.concept = 'birth_qtr'
+	AND o2.concept = 'birth_yr' AND o2.value = '2015'
+	AND o3.concept = 'facility'
+GROUP BY o1.value, o2.value, o3.value
+ORDER BY o3.value, o1.value, o2.value
+```
+
+
+
+
+
+
+
+
+These "percents" are of the whole. When intending it as percentages of partials
+like per-quarter here, they are wrong.
+
 Number of Births by Sex ( Births per quarter )
+
+```SQL
+SELECT
+	'Qtr ' + o1.value + ' ' + o2.value AS quarter,
+	o3.value AS sex,
+	COUNT(*) AS count
+FROM dbo.observations o1
+JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+WHERE o1.concept = 'birth_qtr'
+	AND o2.concept = 'birth_yr' AND o2.value = '2015'
+	AND o3.concept = 'Sex'
+GROUP BY o1.value, o2.value, o3.value
+ORDER BY o3.value, o1.value, o2.value
+```
+
+
+
+
+
 
 Distribution of Birth Weights by Weight Group for Year ( Percent per weight group )
 
