@@ -69,6 +69,3 @@ This health intelligence platform will store all of its data securely at the Uni
 * [[References-and-Resources]]
 * [[Concept-Code-Sources]]
 
-
-![alt text testing](https://github.com/unreno/chirp/wiki/logo-sprites.png "Logo Title Test")
-
