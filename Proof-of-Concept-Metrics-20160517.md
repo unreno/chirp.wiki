@@ -25,20 +25,20 @@ Ultimately, I was forced to convert these files to Pipe Separated Values as the 
 DECLARE @bulk_cmd VARCHAR(1000) = 'BULK INSERT vital.bulk_insert_births
 FROM ''C:\Users\gwendt\Desktop\Data\NSBR\Washoe_2015.csv.psv''
 WITH (
-  FIELDTERMINATOR = ''|'',
-  ROWTERMINATOR = '''+CHAR(10)+''',
-  FIRSTROW = 2,
-  TABLOCK
+	FIELDTERMINATOR = ''|'',
+	ROWTERMINATOR = '''+CHAR(10)+''',
+	FIRSTROW = 2,
+	TABLOCK
 )';
 EXEC(@bulk_cmd);
 
 SET @bulk_cmd = 'BULK INSERT vital.bulk_insert_births
 FROM ''C:\Users\gwendt\Desktop\Data\NSBR\Washoe_2016a.csv.psv''
 WITH (
-  FIELDTERMINATOR = ''|'',
-  ROWTERMINATOR = '''+CHAR(10)+''',
-  FIRSTROW = 2,
-  TABLOCK
+	FIELDTERMINATOR = ''|'',
+	ROWTERMINATOR = '''+CHAR(10)+''',
+	FIRSTROW = 2,
+	TABLOCK
 )';
 EXEC(@bulk_cmd);
 ```
@@ -159,15 +159,15 @@ Then they are marked as imported so they are ignored during future imports.
 
 ```SQL
 UPDATE b
-  SET imported_to_dw = 'TRUE'
-  FROM vital.births b
-  JOIN private.identifiers i
-    ON  i.source_id     = b.cert_year_num
-    AND i.source_column = 'cert_year_num'
-    AND i.source_table  = 'births'
-    AND i.source_schema = 'vital'
-  WHERE imported_to_dw = 'FALSE'
-    AND i.id IS NOT NULL
+	SET imported_to_dw = 'TRUE'
+	FROM vital.births b
+	JOIN private.identifiers i
+		ON  i.source_id     = b.cert_year_num
+		AND i.source_column = 'cert_year_num'
+		AND i.source_table  = 'births'
+		AND i.source_schema = 'vital'
+	WHERE imported_to_dw = 'FALSE'
+	AND i.id IS NOT NULL
 ```
 
 The import code above is done with a single call and takes about 4 minutes for this sample.
@@ -252,16 +252,16 @@ ORDER BY o3.value, o1.value, o2.value
 
 ```SQL
 SELECT
-  'Qtr ' + o1.value + ' ' + o2.value AS quarter,
-  o3.value AS sex,
-  COUNT(*) AS count,
-  COUNT(*) * 100. / SUM(COUNT(*)) OVER(PARTITION BY o1.value, o2.value) AS [percent]
+	'Qtr ' + o1.value + ' ' + o2.value AS quarter,
+	o3.value AS sex,
+	COUNT(*) AS count,
+	COUNT(*) * 100. / SUM(COUNT(*)) OVER(PARTITION BY o1.value, o2.value) AS [percent]
 FROM dbo.observations o1
 JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
 WHERE o1.concept = 'birth_qtr'
-  AND o2.concept = 'birth_yr' AND o2.value = '2015'
-  AND o3.concept = 'Sex'
+	AND o2.concept = 'birth_yr' AND o2.value = '2015'
+	AND o3.concept = 'Sex'
 GROUP BY o1.value, o2.value, o3.value
 ORDER BY o3.value, o1.value, o2.value
 ```
@@ -287,29 +287,29 @@ This requested data is more specific than the bwt_grp field so must calculate.
 
 ```SQL
 SELECT
-  CASE WHEN (GROUPING(weight_group) = 1) THEN 'Total'
-    ELSE ISNULL(weight_group, 'Name If Null')
-  END AS weight_group, COUNT(*) AS count, 
-  ( COUNT(*) * 100. / SUM(COUNT(*)) OVER()) AS [percent]
-FROM (
-  SELECT CASE
-    WHEN CAST(value AS FLOAT) > 12.12 THEN '> 5500 g'
-    WHEN CAST(value AS FLOAT) <= 12.12 
-    	AND CAST(value AS FLOAT) > 9.92 THEN '4500 - 5500 g'
-    WHEN CAST(value AS FLOAT) <= 9.92
-    	AND CAST(value AS FLOAT) > 7.72 THEN '3500 - 4499 g'
-    WHEN CAST(value AS FLOAT) <= 7.72
-    	AND CAST(value AS FLOAT) > 5.51 THEN '2500 - 3499 g'
-    WHEN CAST(value AS FLOAT) <= 5.51
-    	AND CAST(value AS FLOAT) >= 3.3 THEN '1500 - 2499 g'
-    WHEN CAST(value AS FLOAT) < 3.3 THEN '< 1499 g'
-    ELSE 'Low'
-  END AS weight_group
-  FROM dbo.observations o1
-  WHERE concept = 'DEM:Weight'
-    AND source_schema = 'vital'
-    AND source_table = 'births'
-) temp
+	CASE WHEN (GROUPING(weight_group) = 1) THEN 'Total'
+		ELSE ISNULL(weight_group, 'Name If Null')
+	END AS weight_group, COUNT(*) AS count, 
+	( COUNT(*) * 100. / SUM(COUNT(*)) OVER()) AS [percent]
+	FROM (
+		SELECT CASE
+			WHEN CAST(value AS FLOAT) > 12.12 THEN '> 5500 g'
+			WHEN CAST(value AS FLOAT) <= 12.12 
+				AND CAST(value AS FLOAT) > 9.92 THEN '4500 - 5500 g'
+			WHEN CAST(value AS FLOAT) <= 9.92
+				AND CAST(value AS FLOAT) > 7.72 THEN '3500 - 4499 g'
+			WHEN CAST(value AS FLOAT) <= 7.72
+				AND CAST(value AS FLOAT) > 5.51 THEN '2500 - 3499 g'
+			WHEN CAST(value AS FLOAT) <= 5.51
+				AND CAST(value AS FLOAT) >= 3.3 THEN '1500 - 2499 g'
+			WHEN CAST(value AS FLOAT) < 3.3 THEN '< 1499 g'
+			ELSE 'Low'
+		END AS weight_group
+		FROM dbo.observations o1
+		WHERE concept = 'DEM:Weight'
+			AND source_schema = 'vital'
+			AND source_table = 'births'
+	) temp
 GROUP BY weight_group
 ```
 
@@ -333,16 +333,16 @@ weight_group | count | percent
 
 ```SQL
 SELECT
-  'Qtr ' + o1.value + ' ' + o2.value AS quarter,
-  o3.value AS bwt_grp,
-  COUNT(*) AS count,
-  COUNT(*) * 100. / SUM(COUNT(*)) OVER(PARTITION BY o1.value, o2.value) AS [percent]
+	'Qtr ' + o1.value + ' ' + o2.value AS quarter,
+	o3.value AS bwt_grp,
+	COUNT(*) AS count,
+	COUNT(*) * 100. / SUM(COUNT(*)) OVER(PARTITION BY o1.value, o2.value) AS [percent]
 FROM dbo.observations o1
 JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
 WHERE o1.concept = 'birth_qtr'
-  AND o2.concept = 'birth_yr' AND o2.value = '2015'
-  AND o3.concept = 'bwt_grp'
+	AND o2.concept = 'birth_yr' AND o2.value = '2015'
+	AND o3.concept = 'bwt_grp'
 GROUP BY o1.value, o2.value, o3.value
 ORDER BY o3.value, o1.value, o2.value
 ```
@@ -363,6 +363,65 @@ Qtr 3 2015 | Very Low Birth Weight (<1.500g) | 24 | 1.674808095
 Qtr 4 2015 | Very Low Birth Weight (<1.500g) | 10 | 0.7369196758
 
 
+Not quite what was requested.
+
+
+```SQL
+SELECT quarter, weight_group, count, [percent]
+FROM (
+	SELECT
+		quarter, weight_group, COUNT(*) AS count,
+		COUNT(*) * 100. / SUM(COUNT(*)) OVER(PARTITION BY quarter ) AS [percent]
+	FROM (
+		SELECT
+			'Qtr ' + o1.value + ' ' + o2.value AS quarter,
+			CASE WHEN o3.value = 'Very Low Birth Weight (<1.500g)'
+					OR o3.value = 'Low Birth Weight (>=1,500g, <2,500g)'
+				THEN 'Low / Very Low Birth Weight (<2,500g)'	
+				ELSE o3.value
+			END AS weight_group
+		FROM dbo.observations o1
+		JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+		JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+		WHERE o1.concept = 'birth_qtr'
+			AND o2.concept = 'birth_yr' AND o2.value = '2015'
+			AND o3.concept = 'bwt_grp' 
+	) temp1
+	GROUP BY quarter, weight_group
+UNION
+	SELECT
+		'Qtr ' + o1.value + ' ' + o2.value AS quarter,
+		o3.value AS weight_group, COUNT(*) AS count,
+		COUNT(*) * 100. / SUM(COUNT(*)) OVER(PARTITION BY o1.value, o2.value) AS [percent]
+	FROM dbo.observations o1
+	JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'birth_qtr'
+		AND o2.concept = 'birth_yr' AND o2.value = '2015'
+		AND o3.concept = 'bwt_grp'
+	GROUP BY o1.value, o2.value, o3.value
+)	temp3
+WHERE weight_group NOT LIKE 'Normal%'
+ORDER BY weight_group, quarter
+```
+
+BAM!
+
+quarter | weight_group | count | percent
+------- | ------------ | ----- | -------
+Qtr 1 2015 | Low / Very Low Birth Weight (<2,500g) | 117 | 8.951798011
+Qtr 2 2015 | Low / Very Low Birth Weight (<2,500g) | 118 | 8.838951311
+Qtr 3 2015 | Low / Very Low Birth Weight (<2,500g) | 116 | 8.094905792
+Qtr 4 2015 | Low / Very Low Birth Weight (<2,500g) | 100 | 7.369196758
+Qtr 1 2015 | Low Birth Weight (>=1,500g, <2,500g) | 98 | 7.498087223
+Qtr 2 2015 | Low Birth Weight (>=1,500g, <2,500g) | 103 | 7.715355805
+Qtr 3 2015 | Low Birth Weight (>=1,500g, <2,500g) | 92 | 6.420097697
+Qtr 4 2015 | Low Birth Weight (>=1,500g, <2,500g) | 90 | 6.632277082
+Qtr 1 2015 | Very Low Birth Weight (<1.500g) | 19 | 1.453710788
+Qtr 2 2015 | Very Low Birth Weight (<1.500g) | 15 | 1.123595506
+Qtr 3 2015 | Very Low Birth Weight (<1.500g) | 24 | 1.674808095
+Qtr 4 2015 | Very Low Birth Weight (<1.500g) | 10 | 0.7369196758
+
 
 
 
@@ -377,8 +436,40 @@ inf_trans doesn't specify if transferred in or out. How to determine?
 
 
 
-##### Admissions to NICU ( Number of Admissions per Quarter )
+##### Admissions to NICU ( Number of Admissions per Quarter per Facility )
 
+```SQL
+SELECT
+	'Qtr ' + o1.value + ' ' + o2.value AS quarter,
+	o3.value AS facility, COUNT(*) AS count
+FROM dbo.observations o1
+JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
+WHERE o1.concept = 'birth_qtr'
+	AND o2.concept = 'birth_yr' AND o2.value = '2015'
+	AND o3.concept = 'facility'
+	AND o4.concept = 'ac_nicu' AND o4.value = 'Yes'
+GROUP BY o1.value, o2.value, o3.value
+ORDER BY o3.value, o1.value, o2.value
+```
+
+quarter | facility | count
+------- | -------- | -----
+Qtr 1 2015 | Home | 1
+Qtr 2 2015 | Home | 3
+Qtr 4 2015 | Home | 1
+Qtr 1 2015 | Renown Regional Medical Center | 60
+Qtr 2 2015 | Renown Regional Medical Center | 46
+Qtr 3 2015 | Renown Regional Medical Center | 63
+Qtr 4 2015 | Renown Regional Medical Center | 61
+Qtr 1 2015 | St. Mary's Regional Medical Center | 41
+Qtr 2 2015 | St. Mary's Regional Medical Center | 52
+Qtr 3 2015 | St. Mary's Regional Medical Center | 47
+Qtr 4 2015 | St. Mary's Regional Medical Center | 38
+Qtr 2 2015 | Sunrise Hospital Medical Center | 1
+Qtr 3 2015 | Sunrise Hospital Medical Center | 1
+Qtr 4 2015 | Sunrise Hospital Medical Center | 2
 
 
 
