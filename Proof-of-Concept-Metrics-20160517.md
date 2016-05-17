@@ -189,13 +189,13 @@ Births Per Quarter Per Facility
 SELECT
 	CASE WHEN (GROUPING(o1.value) = 1) THEN 'total'
 		ELSE o1.value
-	END AS yr,
+	END AS living,
 	CASE WHEN (GROUPING(o2.value) = 1) THEN 'total'
 		ELSE o2.value
-	END AS qtr,
+	END AS quarter,
 	CASE WHEN (GROUPING(o3.value) = 1) THEN 'total'
 		ELSE o3.value
-	END AS alive,
+	END AS year,
 	CASE WHEN (GROUPING(o4.value) = 1) THEN 'total'
 		ELSE o4.value
 	END AS facility,
@@ -207,7 +207,7 @@ JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
 JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
 WHERE o1.concept = 'inf_liv'
 	AND o2.concept = 'birth_qtr'
-	AND o3.concept = 'birth_yr'
+	AND o3.concept = 'birth_yr' AND o3.value = '2015'
 	AND o4.concept = 'facility'
 GROUP BY o1.value, o2.value, o3.value, o4.value
 WITH ROLLUP
