@@ -180,10 +180,7 @@ EXEC bin.import_into_data_warehouse
 #### Metrics
 
 
-
-
-
-Births Per Quarter Per Facility
+##### Births Per Quarter Per Facility
 
 ```SQL
 SELECT
@@ -217,9 +214,18 @@ WITH ROLLUP
 
 
 
-Births in Washoe County ( All, Live, Still per Quarter ) Complicated
 
-Deliveries by Facility ( Number of Deliveries by facility per quarter )
+
+
+
+##### Births in Washoe County ( All, Live, Still per Quarter ) Complicated
+
+
+
+
+
+
+##### Deliveries by Facility ( Number of Deliveries by facility per quarter )
 
 ```SQL
 SELECT
@@ -242,40 +248,143 @@ ORDER BY o3.value, o1.value, o2.value
 
 
 
-
-These "percents" are of the whole. When intending it as percentages of partials
-like per-quarter here, they are wrong.
-
-Number of Births by Sex ( Births per quarter )
+##### Number of Births by Sex ( Births per quarter )
 
 ```SQL
 SELECT
-	'Qtr ' + o1.value + ' ' + o2.value AS quarter,
-	o3.value AS sex,
-	COUNT(*) AS count
+  'Qtr ' + o1.value + ' ' + o2.value AS quarter,
+  o3.value AS sex,
+  COUNT(*) AS count,
+  COUNT(*) * 100. / SUM(COUNT(*)) OVER(PARTITION BY o1.value, o2.value) AS [percent]
 FROM dbo.observations o1
 JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
 WHERE o1.concept = 'birth_qtr'
-	AND o2.concept = 'birth_yr' AND o2.value = '2015'
-	AND o3.concept = 'Sex'
+  AND o2.concept = 'birth_yr' AND o2.value = '2015'
+  AND o3.concept = 'Sex'
 GROUP BY o1.value, o2.value, o3.value
 ORDER BY o3.value, o1.value, o2.value
 ```
 
+quarter | sex | count | percent
+------- | --- | ----- | -------
+Qtr 1 2015 | Female | 650 | 49.73221117
+Qtr 2 2015 | Female | 636 | 47.64044944
+Qtr 3 2015 | Female | 710 | 49.54640614
+Qtr 4 2015 | Female | 669 | 49.29992631
+Qtr 1 2015 | Male | 657 | 50.26778883
+Qtr 2 2015 | Male | 699 | 52.35955056
+Qtr 3 2015 | Male | 723 | 50.45359386
+Qtr 4 2015 | Male | 688 | 50.70007369
 
 
 
 
 
-Distribution of Birth Weights by Weight Group for Year ( Percent per weight group )
+##### Distribution of Birth Weights by Weight Group for Year ( Percent per weight group )
 
-Rate of low birth weight per quarter ( Percent Births per Quarter )
+This requested data is more specific than the bwt_grp field so must calculate.
 
-Number of newborns transferred in ??????
+```SQL
+SELECT
+  CASE WHEN (GROUPING(weight_group) = 1) THEN 'Total'
+    ELSE ISNULL(weight_group, 'Name If Null')
+  END AS weight_group, COUNT(*) AS count, 
+  ( COUNT(*) * 100. / SUM(COUNT(*)) OVER()) AS [percent]
+FROM (
+  SELECT CASE
+    WHEN CAST(value AS FLOAT) > 12.12 THEN '> 5500 g'
+    WHEN CAST(value AS FLOAT) <= 12.12 
+    	AND CAST(value AS FLOAT) > 9.92 THEN '4500 - 5500 g'
+    WHEN CAST(value AS FLOAT) <= 9.92
+    	AND CAST(value AS FLOAT) > 7.72 THEN '3500 - 4499 g'
+    WHEN CAST(value AS FLOAT) <= 7.72
+    	AND CAST(value AS FLOAT) > 5.51 THEN '2500 - 3499 g'
+    WHEN CAST(value AS FLOAT) <= 5.51
+    	AND CAST(value AS FLOAT) >= 3.3 THEN '1500 - 2499 g'
+    WHEN CAST(value AS FLOAT) < 3.3 THEN '< 1499 g'
+    ELSE 'Low'
+  END AS weight_group
+  FROM dbo.observations o1
+  WHERE concept = 'DEM:Weight'
+    AND source_schema = 'vital'
+    AND source_table = 'births'
+) temp
+GROUP BY weight_group
+```
 
-Admissions to NICU ( Number of Admissions per Quarter )
+The additional conditions of source_schema and source_table potentially required as the concept of DEM:Weight is not unique to birth data. Not needed now, but in future would be.
 
-Number of Adverse Events per time period ( Top 8 Events: anomalies, abnormal conditions (antibiotics, surfactants, birth injury, mecvo,hyaline, fetal alcohol syndrome, anemia, seizure) and by facility
+weight_group | count | percent
+------------ | ----- | -------
+< 1499 g | 72 | 1.26984127
+1500 - 2499 g | 404 | 7.125220459
+2500 - 3499 g | 3545 | 62.52204586
+3500 - 4499 g | 1605 | 28.30687831
+4500 - 5500 g | 42 | 0.7407407407
+> 5500 g | 2 | 0.0352733686
+
+
+
+
+
+
+##### Rate of low birth weight per quarter ( Percent Births per Quarter )
+
+```SQL
+SELECT
+  'Qtr ' + o1.value + ' ' + o2.value AS quarter,
+  o3.value AS bwt_grp,
+  COUNT(*) AS count,
+  COUNT(*) * 100. / SUM(COUNT(*)) OVER(PARTITION BY o1.value, o2.value) AS [percent]
+FROM dbo.observations o1
+JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+WHERE o1.concept = 'birth_qtr'
+  AND o2.concept = 'birth_yr' AND o2.value = '2015'
+  AND o3.concept = 'bwt_grp'
+GROUP BY o1.value, o2.value, o3.value
+ORDER BY o3.value, o1.value, o2.value
+```
+
+quarter | bwt_grp | count | percent
+------- | ------- | ----- | -------
+Qtr 1 2015 | Low Birth Weight (>=1,500g, <2,500g) | 98 | 7.498087223
+Qtr 2 2015 | Low Birth Weight (>=1,500g, <2,500g) | 103 | 7.715355805
+Qtr 3 2015 | Low Birth Weight (>=1,500g, <2,500g) | 92 | 6.420097697
+Qtr 4 2015 | Low Birth Weight (>=1,500g, <2,500g) | 90 | 6.632277082
+Qtr 1 2015 | Normal Birth Weight (>=2,500g, <=8,000g) | 1190 | 91.04820199
+Qtr 2 2015 | Normal Birth Weight (>=2,500g, <=8,000g) | 1217 | 91.16104869
+Qtr 3 2015 | Normal Birth Weight (>=2,500g, <=8,000g) | 1317 | 91.90509421
+Qtr 4 2015 | Normal Birth Weight (>=2,500g, <=8,000g) | 1257 | 92.63080324
+Qtr 1 2015 | Very Low Birth Weight (<1.500g) | 19 | 1.453710788
+Qtr 2 2015 | Very Low Birth Weight (<1.500g) | 15 | 1.123595506
+Qtr 3 2015 | Very Low Birth Weight (<1.500g) | 24 | 1.674808095
+Qtr 4 2015 | Very Low Birth Weight (<1.500g) | 10 | 0.7369196758
+
+
+
+
+
+
+
+
+##### Number of newborns transferred in
+
+inf_trans doesn't specify if transferred in or out. How to determine?
+
+
+
+
+
+##### Admissions to NICU ( Number of Admissions per Quarter )
+
+
+
+
+
+##### Number of Adverse Events per time period 
+
+( Top 8 Events: anomalies, abnormal conditions (antibiotics, surfactants, birth injury, meco, hyaline, fetal alcohol syndrome, anemia, seizure) and by facility
 
 
