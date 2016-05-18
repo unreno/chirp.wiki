@@ -443,8 +443,10 @@ UNION
 		AND o3.concept = 'bwt_grp'
 	GROUP BY o1.value, o2.value, o3.value
 )	temp3
-WHERE weight_group NOT LIKE 'Normal%'
-ORDER BY weight_group, quarter
+--WHERE weight_group NOT LIKE 'Normal%'
+--ORDER BY weight_group, quarter
+--) base
+--PIVOT ( SUM( count ) for quarter IN ([Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]) ) AS pvt
 ```
 
 BAM!
@@ -479,6 +481,26 @@ Not the most exciting graph.
 If the correct field is mom_trans, only 5 records are 'Yes'.
 That's a bit more worthy, but not really.
 
+```SQL
+SELECT facility, ISNULL([Qtr 1 2015],0) AS [Qtr 1 2015], ISNULL([Qtr 2 2015],0) AS [Qtr 2 2015], 
+	ISNULL([Qtr 3 2015],0) AS [Qtr 3 2015], ISNULL([Qtr 4 2015],0) AS [Qtr 4 2015]
+FROM ( SELECT
+    'Qtr ' + o1.value + ' ' + o2.value AS quarter,
+    o3.value AS facility, COUNT(*) AS count
+  FROM dbo.observations o1
+  JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+  JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+  JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
+  WHERE o1.concept = 'birth_qtr'
+    AND o2.concept = 'birth_yr' AND o2.value = '2015'
+    AND o3.concept = 'facility'
+    AND o4.concept = 'inf_trans' AND o4.value = 'Yes'
+  GROUP BY o1.value, o2.value, o3.value
+) base
+PIVOT ( SUM( count ) for quarter IN ([Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]) ) AS pvt 
+```
+
+Only 1. Not a worthy graph.
 
 
 
