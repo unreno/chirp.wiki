@@ -319,6 +319,28 @@ order by sex
 ```
 
 
+```SQL
+SELECT sex, [Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]
+FROM ( SELECT
+  'Qtr ' + o1.value + ' ' + o2.value AS quarter,
+  o3.value AS sex,
+  COUNT(*) * 100. / SUM(COUNT(*)) OVER(PARTITION BY o1.value, o2.value) AS [percent]
+FROM dbo.observations o1
+JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+WHERE o1.concept = 'birth_qtr'
+  AND o2.concept = 'birth_yr' AND o2.value = '2015'
+  AND o3.concept = 'Sex'
+GROUP BY o1.value, o2.value, o3.value
+) up
+PIVOT ( SUM([percent]) for quarter IN ([Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]) ) AS pvt
+order by sex
+```
+
+sex | Qtr 1 2015 | Qtr 2 2015 | Qtr 3 2015 | Qtr 4 2015
+--- | ---------- | ---------- | ---------- | ----------
+Female | 49.73221117061 | 47.64044943820 | 49.54640614096 | 49.29992630803
+Male | 50.26778882938 | 52.35955056179 | 50.45359385903 | 50.70007369196
 
 
 
