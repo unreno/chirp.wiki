@@ -568,15 +568,109 @@ Sunrise Hospital Medical Center | 0 | 1 | 1 | 2
 ( Top 8 Events: anomalies, abnormal conditions (antibiotics, surfactants, birth injury, meco, hyaline, fetal alcohol syndrome, anemia, seizure) and by facility
 
 
+```SQL
+SELECT facility, 
+	ISNULL(Seizure,0) AS Seizure,
+	ISNULL(Anemia,0) AS Anemia, 
+	ISNULL([Fetal Alcohol],0) AS [Fetal Alcohol], 
+	ISNULL(Hyaline,0) AS Hyaline, 
+	ISNULL(Meconium,0) AS Meconium, 
+	ISNULL([Birth Injury],0) AS [Birth Injury], 
+	ISNULL(Surfactant,0) AS Surfactant,
+	ISNULL(Antisepis,0) AS Antisepis
+FROM ( 
 
+SELECT
+		o2.value AS facility, 'Antisepis' AS event, COUNT(*) AS count
+	FROM dbo.observations o1
+	JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'birth_yr' AND o1.value = '2015'
+		AND o2.concept = 'facility'
+		AND o3.concept = 'ac_antisepis' AND o3.value = 'Yes'
+	GROUP BY o1.value, o2.value
+UNION
+SELECT
+		o2.value AS facility, 'Surfactant' AS event, COUNT(*) AS count
+	FROM dbo.observations o1
+	JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'birth_yr' AND o1.value = '2015'
+		AND o2.concept = 'facility'
+		AND o3.concept = 'ac_surf' AND o3.value = 'Yes'
+	GROUP BY o1.value, o2.value
+UNION
+SELECT
+		o2.value AS facility, 'Birth Injury' AS event, COUNT(*) AS count
+	FROM dbo.observations o1
+	JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'birth_yr' AND o1.value = '2015'
+		AND o2.concept = 'facility'
+		AND o3.concept = 'ac_bthinjury' AND o3.value = 'Yes'
+	GROUP BY o1.value, o2.value
+UNION
+SELECT
+		o2.value AS facility, 'Meconium' AS event, COUNT(*) AS count
+	FROM dbo.observations o1
+	JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'birth_yr' AND o1.value = '2015'
+		AND o2.concept = 'facility'
+		AND o3.concept = 'ac_mecon' AND o3.value = 'Yes'
+	GROUP BY o1.value, o2.value
+UNION
+SELECT
+		o2.value AS facility, 'Hyaline' AS event, COUNT(*) AS count
+	FROM dbo.observations o1
+	JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'birth_yr' AND o1.value = '2015'
+		AND o2.concept = 'facility'
+		AND o3.concept = 'ac_hyaline' AND o3.value = 'Yes'
+	GROUP BY o1.value, o2.value
+UNION
+SELECT
+		o2.value AS facility, 'Fetal Alcohol' AS event, COUNT(*) AS count
+	FROM dbo.observations o1
+	JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'birth_yr' AND o1.value = '2015'
+		AND o2.concept = 'facility'
+		AND o3.concept = 'ac_fas' AND o3.value = 'Yes'
+	GROUP BY o1.value, o2.value
+UNION
+SELECT
+		o2.value AS facility, 'Anemia' AS event, COUNT(*) AS count
+	FROM dbo.observations o1
+	JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'birth_yr' AND o1.value = '2015'
+		AND o2.concept = 'facility'
+		AND o3.concept = 'ac_anemia' AND o3.value = 'Yes'
+	GROUP BY o1.value, o2.value
+UNION
+SELECT
+		o2.value AS facility, 'Seizure' AS event, COUNT(*) AS count
+	FROM dbo.observations o1
+	JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'birth_yr' AND o1.value = '2015'
+		AND o2.concept = 'facility'
+		AND o3.concept = 'ac_seizures' AND o3.value = 'Yes'
+	GROUP BY o1.value, o2.value
+) base
+PIVOT ( SUM( count ) FOR event IN ( 
+	Antisepis, Surfactant, [Birth Injury], Meconium, 
+	Hyaline, [Fetal Alcohol], Anemia, Seizure ) ) AS pvt 
+```
 
+![Births by NICU](https://github.com/unreno/chirp/wiki/metrics-images/20160518-adverse-events.png)
 
-
-
-
-
-
-
-
-
+facility | Seizure | Anemia | Fetal Alcohol | Hyaline | Meconium | Birth Injury | Surfactant | Antisepis
+-------- | ------- | ------ | ------------- | ------- | -------- | ------------ | ---------- | ---------
+Carson Tahoe Regional Medical Center | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1
+Home | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 1
+Renown Regional Medical Center | 0 | 9 | 0 | 65 | 6 | 1 | 0 | 44
+St. Mary's Regional Medical Center | 0 | 3 | 0 | 64 | 2 | 2 | 24 | 9
 
