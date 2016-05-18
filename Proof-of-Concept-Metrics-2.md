@@ -414,7 +414,7 @@ Very Low Birth Weight (<1.500g) | 1.453710788 | 1.123595506 | 1.674808095 | 0.73
 
 
 
-##### Number of newborns transferred in
+##### Number of Newborns Transferred In
 
 inf_trans doesn't specify if transferred in or out. How to determine?
 
@@ -424,8 +424,11 @@ If the correct field is mom_trans, only 5 records are 'Yes'.
 That's a bit more worthy, but not really.
 
 ```SQL
-SELECT facility, ISNULL([Qtr 1 2015],0) AS [Qtr 1 2015], ISNULL([Qtr 2 2015],0) AS [Qtr 2 2015], 
-	ISNULL([Qtr 3 2015],0) AS [Qtr 3 2015], ISNULL([Qtr 4 2015],0) AS [Qtr 4 2015]
+SELECT facility, 
+	ISNULL([Qtr 1 2015],0) AS [Qtr 1 2015], 
+	ISNULL([Qtr 2 2015],0) AS [Qtr 2 2015], 
+	ISNULL([Qtr 3 2015],0) AS [Qtr 3 2015], 
+	ISNULL([Qtr 4 2015],0) AS [Qtr 4 2015]
 FROM ( SELECT
 		'Qtr ' + o1.value + ' ' + o2.value AS quarter,
 		o3.value AS facility, COUNT(*) AS count
@@ -458,8 +461,11 @@ Only 1. Not a worthy graph. This doesn't feel right.
 ##### Admissions to NICU ( Number of Admissions per Quarter per Facility )
 
 ```SQL
-SELECT facility, ISNULL([Qtr 1 2015],0) AS [Qtr 1 2015], ISNULL([Qtr 2 2015],0) AS [Qtr 2 2015], 
-	ISNULL([Qtr 3 2015],0) AS [Qtr 3 2015], ISNULL([Qtr 4 2015],0) AS [Qtr 4 2015]
+SELECT facility, 
+	ISNULL([Qtr 1 2015],0) AS [Qtr 1 2015], 
+	ISNULL([Qtr 2 2015],0) AS [Qtr 2 2015], 
+	ISNULL([Qtr 3 2015],0) AS [Qtr 3 2015], 
+	ISNULL([Qtr 4 2015],0) AS [Qtr 4 2015]
 FROM ( SELECT
 		'Qtr ' + o1.value + ' ' + o2.value AS quarter,
 		o3.value AS facility, COUNT(*) AS count
