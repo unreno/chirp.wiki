@@ -1,4 +1,4 @@
-### CHIRP Proof of Concept Metrics 20160518
+### CHIRP Proof of Concept Metrics 2 (20160517)
 
 #### Raw Data Import and General Analysis
 
@@ -497,5 +497,17 @@ Sunrise Hospital Medical Center | 0 | 1 | 1 | 2
 ##### Number of Adverse Events per time period 
 
 ( Top 8 Events: anomalies, abnormal conditions (antibiotics, surfactants, birth injury, meco, hyaline, fetal alcohol syndrome, anemia, seizure) and by facility
+
+
+
+
+
+
+
+
+
+
+
+
 
 
