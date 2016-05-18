@@ -342,7 +342,7 @@ weight_group | count | percent
 > 5500 g | 2 | 0.0352733686
 
     
-![Birth Weight Distribution](https://github.com/unreno/chirp/wiki/20160518-birth-weight-distribution.png)
+![Birth Weight Distribution](https://github.com/unreno/chirp/wiki/metrics-images/20160518-birth-weight-distribution.png)
 
 
 
