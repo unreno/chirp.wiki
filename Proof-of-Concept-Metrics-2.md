@@ -222,20 +222,44 @@ WITH ROLLUP
 ##### Deliveries by Facility ( Number of Deliveries by facility per quarter )
 
 ```SQL
-SELECT
-	'Qtr ' + o1.value + ' ' + o2.value AS quarter,
-	o3.value AS facility,
-	COUNT(*) AS count
-FROM dbo.observations o1
-JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
-JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-WHERE o1.concept = 'birth_qtr'
-	AND o2.concept = 'birth_yr' AND o2.value = '2015'
-	AND o3.concept = 'facility'
-GROUP BY o1.value, o2.value, o3.value
-ORDER BY o3.value, o1.value, o2.value
+SELECT facility,
+	ISNULL([Qtr 1 2015],0) AS [Qtr 1 2015], 
+	ISNULL([Qtr 2 2015],0) AS [Qtr 2 2015], 
+	ISNULL([Qtr 3 2015],0) AS [Qtr 3 2015], 
+	ISNULL([Qtr 4 2015],0) AS [Qtr 4 2015]
+FROM ( SELECT
+		'Qtr ' + o1.value + ' ' + o2.value AS quarter,
+		o3.value AS facility,
+		COUNT(*) AS count
+	FROM dbo.observations o1
+	JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'birth_qtr'
+		AND o2.concept = 'birth_yr' AND o2.value = '2015'
+		AND o3.concept = 'facility'
+	GROUP BY o1.value, o2.value, o3.value
+) up
+PIVOT ( SUM(count) FOR quarter IN (
+	[Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]) ) AS pvt
+--	ORDER BY o3.value, o1.value, o2.value
+ORDER BY facility
 ```
 
+![Deliveries by Facility](https://github.com/unreno/chirp/wiki/metrics-images/20160518-by-facility.png)
+
+facility | Qtr 1 2015 | Qtr 2 2015 | Qtr 3 2015 | Qtr 4 2015
+-------- | ---------- | ---------- | ---------- | ----------
+Banner Churchill Community Hospital | 0 | 1 | 0 | 1
+Carson Tahoe Regional Medical Center | 10 | 22 | 11 | 13
+Centennial Hills Hospital Medical Center | 1 | 0 | 0 | 0
+Home | 14 | 16 | 18 | 19
+Humboldt General Hospital | 1 | 0 | 0 | 0
+Other | 2 | 1 | 0 | 0
+Renown Regional Medical Center | 833 | 820 | 912 | 867
+St. Mary's Regional Medical Center | 446 | 474 | 489 | 454
+Summerlin Hospital Medical Center | 0 | 0 | 1 | 0
+Sunrise Hospital Medical Center | 0 | 1 | 2 | 2
+University Medical Center | 0 | 0 | 0 | 1
 
 
 
