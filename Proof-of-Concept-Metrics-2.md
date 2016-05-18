@@ -241,7 +241,6 @@ FROM ( SELECT
 ) up
 PIVOT ( SUM(count) FOR quarter IN (
 	[Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]) ) AS pvt
---	ORDER BY o3.value, o1.value, o2.value
 ORDER BY facility
 ```
 
