@@ -245,7 +245,7 @@ GROUP BY o1.value, o2.value, o3.value
 ORDER BY o3.value, o1.value, o2.value
 ```
 
-![Births by Sex](https://github.com/unreno/chirp/wiki/metrics-images/20160515-births-by-sex.png)
+![Births by Sex](https://github.com/unreno/chirp/wiki/metrics-images/20160518-births-by-sex.png)
 
 quarter | sex | count | percent
 ------- | --- | ----- | -------
@@ -502,6 +502,8 @@ FROM ( SELECT
 ) base
 PIVOT ( SUM( count ) for quarter IN ([Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]) ) AS pvt 
 ```
+
+![Births by NICU](https://github.com/unreno/chirp/wiki/metrics-images/20160518-births-by-nicu.png)
 
 facility | Qtr 1 2015 | Qtr 2 2015 | Qtr 3 2015 | Qtr 4 2015
 -------- | ---------- | ---------- | ---------- | ----------
