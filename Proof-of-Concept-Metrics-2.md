@@ -219,6 +219,40 @@ Stillbirths | 8 | 2 | 5 | 2
 Unknown | 0 | 1 | 0 | 0
 
 
+```SQL
+SELECT inf_liv,
+	ISNULL([Qtr 1 2015],0) AS [Qtr 1 2015], 
+	ISNULL([Qtr 2 2015],0) AS [Qtr 2 2015], 
+	ISNULL([Qtr 3 2015],0) AS [Qtr 3 2015], 
+	ISNULL([Qtr 4 2015],0) AS [Qtr 4 2015]
+FROM ( SELECT
+		'Qtr ' + o1.value + ' ' + o2.value AS quarter,
+		CASE WHEN (GROUPING(o3.value) = 1) THEN 'All Births'
+			WHEN o3.value = 'Yes' THEN 'Live Births'
+			WHEN o3.value = 'No' THEN 'Stillbirths'
+			ELSE o3.value
+		END AS inf_liv,
+		2 * COUNT(*) * 100. / SUM(COUNT(*)) OVER(PARTITION BY o1.value, o2.value) AS [percent]
+	FROM dbo.observations o1
+	JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'birth_qtr'
+		AND o2.concept = 'birth_yr' AND o2.value = '2015'
+		AND o3.concept = 'inf_liv'
+	GROUP BY o1.value, o2.value, o3.value WITH ROLLUP
+) up
+PIVOT ( SUM([percent]) FOR quarter IN (
+	[Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]) ) AS pvt
+ORDER BY inf_liv
+```
+
+inf_liv | Qtr 1 2015 | Qtr 2 2015 | Qtr 3 2015 | Qtr 4 2015
+------- | ---------- | ---------- | ---------- | ----------
+All Births | 100.00000000000 | 100.00000000000 | 100.00000000000 | 100.00000000000
+Live Births | 99.38791124713 | 99.77528089887 | 99.65108164689 | 99.85261606484
+Stillbirths | 0.61208875286 | 0.14981273408 | 0.34891835310 | 0.14738393515
+Unknown | 0.00000000000 | 0.07490636704 | 0.00000000000 | 0.00000000000
+
 
 
 
