@@ -485,7 +485,8 @@ That's a bit more worthy, but not really.
 ##### Admissions to NICU ( Number of Admissions per Quarter per Facility )
 
 ```SQL
-SELECT facility, [Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]
+SELECT facility, ISNULL([Qtr 1 2015],0) AS [Qtr 1 2015], ISNULL([Qtr 2 2015],0) AS [Qtr 2 2015], 
+	ISNULL([Qtr 3 2015],0) AS [Qtr 3 2015], ISNULL([Qtr 4 2015],0) AS [Qtr 4 2015]
 FROM ( SELECT
     'Qtr ' + o1.value + ' ' + o2.value AS quarter,
     o3.value AS facility, COUNT(*) AS count
@@ -498,16 +499,16 @@ FROM ( SELECT
     AND o3.concept = 'facility'
     AND o4.concept = 'ac_nicu' AND o4.value = 'Yes'
   GROUP BY o1.value, o2.value, o3.value
-) pvt 
-PIVOT ( SUM(count) for quarter IN ([Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]) ) AS pvt 
+) base
+PIVOT ( SUM( count ) for quarter IN ([Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]) ) AS pvt 
 ```
 
 facility | Qtr 1 2015 | Qtr 2 2015 | Qtr 3 2015 | Qtr 4 2015
 -------- | ---------- | ---------- | ---------- | ----------
-Home | 1 | 3 | NULL | 1
+Home | 1 | 3 | 0 | 1
 Renown Regional Medical Center | 60 | 46 | 63 | 61
 St. Mary's Regional Medical Center | 41 | 52 | 47 | 38
-Sunrise Hospital Medical Center | NULL | 1 | 1 | 2
+Sunrise Hospital Medical Center | 0 | 1 | 1 | 2
 
 
 
