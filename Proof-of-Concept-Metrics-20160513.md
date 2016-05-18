@@ -529,8 +529,8 @@ GROUP BY value WITH ROLLUP
 
 nicu | count | percent
 -----|-------|---------
-No | 5230 | 92.54999115
 Yes | 421 | 7.450008848
+No | 5230 | 92.54999115
 Total | 5651 | 100
 
 
@@ -552,8 +552,8 @@ GROUP BY value WITH ROLLUP
 
 ac_none | count | percent
 --------|-------|---------
-No | 2031 | 35.9405415
 Yes | 3620 | 64.0594585
+No | 2031 | 35.9405415
 Total | 5651 | 100
 
 ##### C17. Rate of live birth newborns who post delivery had a seizure
@@ -596,8 +596,8 @@ GROUP BY value WITH ROLLUP
 
 anemia | count | percent
 -------|-------|---------
-No | 5641 | 99.82304017
 Yes | 10 | 0.1769598301
+No | 5641 | 99.82304017
 Total | 5651 | 100
 
 
@@ -642,8 +642,8 @@ GROUP BY value WITH ROLLUP
 
 hyaline | count | percent
 --------|-------|---------
-No | 5525 | 97.77030614
 Yes | 126 | 2.229693859
+No | 5525 | 97.77030614
 Total | 5651 | 100
 
 ##### C21. Rate of live birth newborns who post delivery were determined to have meconium aspiration syndrome
@@ -665,8 +665,8 @@ GROUP BY value WITH ROLLUP
 
 mecon | count | percent
 ------|-------|---------
-No | 5643 | 99.85843214
 Yes | 8 | 0.1415678641
+No | 5643 | 99.85843214
 Total | 5651 | 100
 
 
@@ -689,8 +689,8 @@ GROUP BY value WITH ROLLUP
 
 birth_injury | count | percent
 -------------|-------|---------
-No | 5648 | 99.94691205
 Yes | 3 | 0.05308794903
+No | 5648 | 99.94691205
 Total | 5651 | 100
 
 
@@ -713,8 +713,8 @@ GROUP BY value WITH ROLLUP
 
 surfactant | count | percent
 -----------|-------|---------
-No | 5625 | 99.53990444
 Yes | 26 | 0.4600955583
+No | 5625 | 99.53990444
 Total | 5651 | 100
 
 
@@ -735,13 +735,12 @@ GROUP BY value WITH ROLLUP
 ```
 
 ac_antisepis | count | percent
-No | 5601 | 99.11520085
+------------ | ----- | -------
 Yes | 50 | 0.8847991506
+No | 5601 | 99.11520085
 Total | 5651 | 100
 
-
 ##### C26. Rate of live birth newborns who required Phototherapy
-
 
 ##### C31. Rate of mothers who state they will breast feed their newborn
 
@@ -762,9 +761,9 @@ GROUP BY value WITH ROLLUP
 
 breastfeeding | count | percent
 --------------|-------|---------
+Yes | 5110 | 90.42647319
 No | 499 | 8.830295523
 Unknown | 42 | 0.7432312865
-Yes | 5110 | 90.42647319
 Total | 5651 | 100
 
 
