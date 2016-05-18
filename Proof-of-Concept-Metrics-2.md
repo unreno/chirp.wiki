@@ -180,35 +180,43 @@ EXEC bin.import_into_data_warehouse
 #### Metrics
 
 
-##### Births in Washoe County per Quarter per Facility per Living
+##### Births in Washoe County per Quarter per Living
 
 ```SQL
-SELECT
-	CASE WHEN (GROUPING(o1.value) = 1) THEN 'total'
-		ELSE o1.value
-	END AS living,
-	CASE WHEN (GROUPING(o2.value) = 1) THEN 'total'
-		ELSE o2.value
-	END AS quarter,
-	CASE WHEN (GROUPING(o3.value) = 1) THEN 'total'
-		ELSE o3.value
-	END AS year,
-	CASE WHEN (GROUPING(o4.value) = 1) THEN 'total'
-		ELSE o4.value
-	END AS facility,
-	COUNT(*) AS count,
-	( 5 * COUNT(*) * 100. / SUM(COUNT(*)) OVER()) AS [percent]
-FROM dbo.observations o1
-JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
-JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
-WHERE o1.concept = 'inf_liv'
-	AND o2.concept = 'birth_qtr'
-	AND o3.concept = 'birth_yr' AND o3.value = '2015'
-	AND o4.concept = 'facility'
-GROUP BY o1.value, o2.value, o3.value, o4.value
-WITH ROLLUP
+SELECT inf_liv,
+	ISNULL([Qtr 1 2015],0) AS [Qtr 1 2015], 
+	ISNULL([Qtr 2 2015],0) AS [Qtr 2 2015], 
+	ISNULL([Qtr 3 2015],0) AS [Qtr 3 2015], 
+	ISNULL([Qtr 4 2015],0) AS [Qtr 4 2015]
+FROM ( SELECT
+		'Qtr ' + o1.value + ' ' + o2.value AS quarter,
+		CASE WHEN (GROUPING(o3.value) = 1) THEN 'All Births'
+			WHEN o3.value = 'Yes' THEN 'Live Births'
+			WHEN o3.value = 'No' THEN 'Stillbirths'
+			ELSE o3.value
+		END AS inf_liv,
+		COUNT(*) AS count
+	FROM dbo.observations o1
+	JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'birth_qtr'
+		AND o2.concept = 'birth_yr' AND o2.value = '2015'
+		AND o3.concept = 'inf_liv'
+	GROUP BY o1.value, o2.value, o3.value WITH ROLLUP
+) up
+PIVOT ( SUM(count) FOR quarter IN (
+	[Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]) ) AS pvt
+ORDER BY inf_liv
 ```
+
+![Births](https://github.com/unreno/chirp/wiki/metrics-images/20160518-births.png)
+
+inf_liv | Qtr 1 2015 | Qtr 2 2015 | Qtr 3 2015 | Qtr 4 2015
+------- | ---------- | ---------- | ---------- | ----------
+All Births | 1307 | 1335 | 1433 | 1357
+Live Births | 1299 | 1332 | 1428 | 1355
+Stillbirths | 8 | 2 | 5 | 2
+Unknown | 0 | 1 | 0 | 0
 
 
 
