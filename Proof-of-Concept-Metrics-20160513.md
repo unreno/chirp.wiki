@@ -305,6 +305,7 @@ gest_wks | count | percent
 99 | 4 | 0.07054673721
 Total | 5670 | 100
 
+![Births per Weeks Gestation](https://github.com/unreno/chirp/wiki/metrics-images/20160513-births-by-gestation-week.png)
 
 In addition, there is also a gestation grouping field.
 
@@ -387,8 +388,7 @@ weight_group | count | percent
 Low | 404 | 7.149177137
 Normal | 5192 | 91.8775438
 Very Low | 55 | 0.9732790657
-Total | 5651 | 100
-
+Total | 5651 | 100 
 
 ##### C7. Graph showing dist of the weights of live birth children at the time of birth
 
@@ -410,6 +410,8 @@ FROM (
 ) temp
 GROUP BY ounces WITH ROLLUP ORDER BY CAST( ounces AS INT ) 
 ```
+
+![Births per Ounces](https://github.com/unreno/chirp/wiki/metrics-images/20160513-births-per-ounces.png)
 
 
 ##### C8. Graph showing distribution of the APGAR score of live birth children at 5 minutes post birth
@@ -445,6 +447,8 @@ APGAR 5 | count | percent
 99 | 10 | 0.1769598301
 Total Living | 5651 | 100
 
+![Births per APGAR 5](https://github.com/unreno/chirp/wiki/metrics-images/20160513-births-per-apgar5.png)
+
 ##### C9. Graph showing distribution of the APGAR score of live birth children at 10 minutes post birth
 
 ```SQL
@@ -462,6 +466,7 @@ GROUP BY value WITH ROLLUP
 ORDER BY CAST(value AS INT) 
 ```
 
+![Births per APGAR 10](https://github.com/unreno/chirp/wiki/metrics-images/20160513-births-per-apgar10.png)
 
 Lots of 88s. Is this due to not being performed?
 
