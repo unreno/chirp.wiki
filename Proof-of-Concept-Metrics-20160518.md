@@ -210,20 +210,6 @@ GROUP BY o1.value, o2.value, o3.value, o4.value
 WITH ROLLUP
 ```
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ##### Deliveries by Facility ( Number of Deliveries by facility per quarter )
 
 ```SQL
@@ -240,12 +226,6 @@ WHERE o1.concept = 'birth_qtr'
 GROUP BY o1.value, o2.value, o3.value
 ORDER BY o3.value, o1.value, o2.value
 ```
-
-
-
-
-
-
 
 ##### Number of Births by Sex ( Births per quarter )
 
@@ -286,7 +266,6 @@ Qtr 1 2015 | 657 | 650
 Qtr 2 2015 | 699 | 636
 Qtr 3 2015 | 723 | 710
 Qtr 4 2015 | 688 | 669
-
 
 Given that this is a longitudinal study, this format would likely be best.
 Now to get from A to B.
@@ -506,40 +485,29 @@ That's a bit more worthy, but not really.
 ##### Admissions to NICU ( Number of Admissions per Quarter per Facility )
 
 ```SQL
-SELECT
-	'Qtr ' + o1.value + ' ' + o2.value AS quarter,
-	o3.value AS facility, COUNT(*) AS count
-FROM dbo.observations o1
-JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
-JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
-WHERE o1.concept = 'birth_qtr'
-	AND o2.concept = 'birth_yr' AND o2.value = '2015'
-	AND o3.concept = 'facility'
-	AND o4.concept = 'ac_nicu' AND o4.value = 'Yes'
-GROUP BY o1.value, o2.value, o3.value
-ORDER BY o3.value, o1.value, o2.value
+SELECT facility, [Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]
+FROM ( SELECT
+    'Qtr ' + o1.value + ' ' + o2.value AS quarter,
+    o3.value AS facility, COUNT(*) AS count
+  FROM dbo.observations o1
+  JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+  JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+  JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
+  WHERE o1.concept = 'birth_qtr'
+    AND o2.concept = 'birth_yr' AND o2.value = '2015'
+    AND o3.concept = 'facility'
+    AND o4.concept = 'ac_nicu' AND o4.value = 'Yes'
+  GROUP BY o1.value, o2.value, o3.value
+) pvt 
+PIVOT ( SUM(count) for quarter IN ([Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]) ) AS pvt 
 ```
 
-quarter | facility | count
-------- | -------- | -----
-Qtr 1 2015 | Home | 1
-Qtr 2 2015 | Home | 3
-Qtr 4 2015 | Home | 1
-Qtr 1 2015 | Renown Regional Medical Center | 60
-Qtr 2 2015 | Renown Regional Medical Center | 46
-Qtr 3 2015 | Renown Regional Medical Center | 63
-Qtr 4 2015 | Renown Regional Medical Center | 61
-Qtr 1 2015 | St. Mary's Regional Medical Center | 41
-Qtr 2 2015 | St. Mary's Regional Medical Center | 52
-Qtr 3 2015 | St. Mary's Regional Medical Center | 47
-Qtr 4 2015 | St. Mary's Regional Medical Center | 38
-Qtr 2 2015 | Sunrise Hospital Medical Center | 1
-Qtr 3 2015 | Sunrise Hospital Medical Center | 1
-Qtr 4 2015 | Sunrise Hospital Medical Center | 2
-
-I'd love to force the 0 counts, but SQL Server counts what it has, not what it doesn't.
-
+facility | Qtr 1 2015 | Qtr 2 2015 | Qtr 3 2015 | Qtr 4 2015
+-------- | ---------- | ---------- | ---------- | ----------
+Home | 1 | 3 | NULL | 1
+Renown Regional Medical Center | 60 | 46 | 63 | 61
+St. Mary's Regional Medical Center | 41 | 52 | 47 | 38
+Sunrise Hospital Medical Center | NULL | 1 | 1 | 2
 
 
 
