@@ -720,61 +720,27 @@ Total | 5651 | 100
 
 ##### C25. Rate of live birth newborns who required Antibiotics for any reason
 
-TODO
-
-This is incorrect. This is for the mother. Should have used acn_antisepis
-
 ```SQL
 SELECT
   CASE WHEN (GROUPING(value) = 1) THEN 'Total'
     ELSE ISNULL(value, 'Name If Null')
-  END AS cld_antibiotic, COUNT(*) AS count, 
+  END AS ac_antisepis, COUNT(*) AS count, 
   ( 2 * COUNT(*) * 100. / SUM(COUNT(*)) OVER()) AS [percent]
 FROM dbo.observations
-WHERE concept = 'cld_antibiotic'
+WHERE concept = 'ac_antisepis'
   AND chirp_id IN (
     SELECT chirp_id FROM dbo.observations 
     WHERE concept = 'inf_liv' AND value = 'Yes' )
 GROUP BY value WITH ROLLUP
 ```
 
-
-cld_antibiotic | count | percent
----------------|-------|---------
-No | 4653 | 82.33940895
-Yes | 998 | 17.66059105
+ac_antisepis | count | percent
+No | 5601 | 99.11520085
+Yes | 50 | 0.8847991506
 Total | 5651 | 100
 
 
 ##### C26. Rate of live birth newborns who required Phototherapy
-
-TODO
-
-Is Phototherapy the same as Chromotherapy?
-Is that what "chromoth" is for here?
-Or is "chromo" have something to do with chromosomes?
-This is not correct and I don't believe that this info in available.
-
-
-```SQL
-SELECT
-  CASE WHEN (GROUPING(value) = 1) THEN 'Total'
-    ELSE ISNULL(value, 'Name If Null')
-  END AS acn_chromoth, COUNT(*) AS count, 
-  ( 2 * COUNT(*) * 100. / SUM(COUNT(*)) OVER()) AS [percent]
-FROM dbo.observations
-WHERE concept = 'acn_chromoth'
-  AND chirp_id IN (
-    SELECT chirp_id FROM dbo.observations 
-    WHERE concept = 'inf_liv' AND value = 'Yes' )
-GROUP BY value WITH ROLLUP
-```
-
-acn_chromoth | count | percent
--------------|-------|---------
-No | 5649 | 99.96460803
-Yes | 2 | 0.03539196602
-Total | 5651 | 100
 
 
 ##### C31. Rate of mothers who state they will breast feed their newborn
