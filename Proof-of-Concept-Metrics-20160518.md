@@ -210,6 +210,15 @@ GROUP BY o1.value, o2.value, o3.value, o4.value
 WITH ROLLUP
 ```
 
+
+
+
+
+
+
+
+
+
 ##### Deliveries by Facility ( Number of Deliveries by facility per quarter )
 
 ```SQL
@@ -227,58 +236,16 @@ GROUP BY o1.value, o2.value, o3.value
 ORDER BY o3.value, o1.value, o2.value
 ```
 
+
+
+
+
+
+
+
+
+
 ##### Number of Births by Sex ( Births per quarter )
-
-```SQL
-SELECT
-	'Qtr ' + o1.value + ' ' + o2.value AS quarter,
-	o3.value AS sex,
-	COUNT(*) AS count,
-	COUNT(*) * 100. / SUM(COUNT(*)) OVER(PARTITION BY o1.value, o2.value) AS [percent]
-FROM dbo.observations o1
-JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
-JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-WHERE o1.concept = 'birth_qtr'
-	AND o2.concept = 'birth_yr' AND o2.value = '2015'
-	AND o3.concept = 'Sex'
-GROUP BY o1.value, o2.value, o3.value
-ORDER BY o3.value, o1.value, o2.value
-```
-
-![Births by Sex](https://github.com/unreno/chirp/wiki/metrics-images/20160518-births-by-sex.png)
-
-quarter | sex | count | percent
-------- | --- | ----- | -------
-Qtr 1 2015 | Female | 650 | 49.73221117
-Qtr 2 2015 | Female | 636 | 47.64044944
-Qtr 3 2015 | Female | 710 | 49.54640614
-Qtr 4 2015 | Female | 669 | 49.29992631
-Qtr 1 2015 | Male | 657 | 50.26778883
-Qtr 2 2015 | Male | 699 | 52.35955056
-Qtr 3 2015 | Male | 723 | 50.45359386
-Qtr 4 2015 | Male | 688 | 50.70007369
-
-Had to convert grid to either of the following ... to make the chart. Perhaps modify query to get this.
-
-      | Male | Female
------ | ---- | ------
-Qtr 1 2015 | 657 | 650
-Qtr 2 2015 | 699 | 636
-Qtr 3 2015 | 723 | 710
-Qtr 4 2015 | 688 | 669
-
-Given that this is a longitudinal study, this format would likely be best.
-Now to get from A to B.
-
-sex | Qtr 1 2015 | Qtr 2 2015 | Qtr 3 2015 | Qtr 4 2015
---- | ---------- | ---------- | ---------- | ----------
-Female | 650 | 636 | 710 | 669
-Male | 657 | 699 | 723 | 688
-
-
-This seems to work. Seems you have to use SUM even when not needed.
-I don't like the the quarters must be hard coded either.
-It makes it less flexible.
 
 ```SQL
 SELECT sex, [Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]
@@ -293,27 +260,35 @@ FROM ( SELECT
 		AND o3.concept = 'Sex'
 	GROUP BY o1.value, o2.value, o3.value
 ) up
-PIVOT ( SUM(count) for quarter IN ([Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]) ) AS pvt
-order by sex
+PIVOT ( SUM(count) FOR quarter IN (
+	[Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]) ) AS pvt
+ORDER BY sex
 ```
 
+![Births by Sex](https://github.com/unreno/chirp/wiki/metrics-images/20160518-births-by-sex.png)
+
+sex | Qtr 1 2015 | Qtr 2 2015 | Qtr 3 2015 | Qtr 4 2015
+--- | ---------- | ---------- | ---------- | ----------
+Female | 650 | 636 | 710 | 669
+Male | 657 | 699 | 723 | 688
 
 ```SQL
 SELECT sex, [Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]
 FROM ( SELECT
-  'Qtr ' + o1.value + ' ' + o2.value AS quarter,
-  o3.value AS sex,
-  COUNT(*) * 100. / SUM(COUNT(*)) OVER(PARTITION BY o1.value, o2.value) AS [percent]
-FROM dbo.observations o1
-JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
-JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-WHERE o1.concept = 'birth_qtr'
-  AND o2.concept = 'birth_yr' AND o2.value = '2015'
-  AND o3.concept = 'Sex'
-GROUP BY o1.value, o2.value, o3.value
+		'Qtr ' + o1.value + ' ' + o2.value AS quarter,
+		o3.value AS sex,
+		COUNT(*) * 100. / SUM(COUNT(*)) OVER(PARTITION BY o1.value, o2.value) AS [percent]
+	FROM dbo.observations o1
+	JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'birth_qtr'
+		AND o2.concept = 'birth_yr' AND o2.value = '2015'
+		AND o3.concept = 'Sex'
+	GROUP BY o1.value, o2.value, o3.value
 ) up
-PIVOT ( SUM([percent]) for quarter IN ([Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]) ) AS pvt
-order by sex
+PIVOT ( SUM([percent]) for quarter IN (
+	[Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]) ) AS pvt
+ORDER BY sex
 ```
 
 sex | Qtr 1 2015 | Qtr 2 2015 | Qtr 3 2015 | Qtr 4 2015
@@ -366,6 +341,15 @@ weight_group | count | percent
 4500 - 5500 g | 42 | 0.7407407407
 > 5500 g | 2 | 0.0352733686
 
+    
+![Birth Weight Distribution](https://github.com/unreno/chirp/wiki/20160518-birth-weight-distribution.png)
+
+
+
+
+
+
+
 
 
 
@@ -374,97 +358,55 @@ weight_group | count | percent
 ##### Rate of low birth weight per quarter ( Percent Births per Quarter )
 
 ```SQL
-SELECT
-	'Qtr ' + o1.value + ' ' + o2.value AS quarter,
-	o3.value AS bwt_grp,
-	COUNT(*) AS count,
-	COUNT(*) * 100. / SUM(COUNT(*)) OVER(PARTITION BY o1.value, o2.value) AS [percent]
-FROM dbo.observations o1
-JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
-JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-WHERE o1.concept = 'birth_qtr'
-	AND o2.concept = 'birth_yr' AND o2.value = '2015'
-	AND o3.concept = 'bwt_grp'
-GROUP BY o1.value, o2.value, o3.value
-ORDER BY o3.value, o1.value, o2.value
-```
-
-quarter | bwt_grp | count | percent
-------- | ------- | ----- | -------
-Qtr 1 2015 | Low Birth Weight (>=1,500g, <2,500g) | 98 | 7.498087223
-Qtr 2 2015 | Low Birth Weight (>=1,500g, <2,500g) | 103 | 7.715355805
-Qtr 3 2015 | Low Birth Weight (>=1,500g, <2,500g) | 92 | 6.420097697
-Qtr 4 2015 | Low Birth Weight (>=1,500g, <2,500g) | 90 | 6.632277082
-Qtr 1 2015 | Normal Birth Weight (>=2,500g, <=8,000g) | 1190 | 91.04820199
-Qtr 2 2015 | Normal Birth Weight (>=2,500g, <=8,000g) | 1217 | 91.16104869
-Qtr 3 2015 | Normal Birth Weight (>=2,500g, <=8,000g) | 1317 | 91.90509421
-Qtr 4 2015 | Normal Birth Weight (>=2,500g, <=8,000g) | 1257 | 92.63080324
-Qtr 1 2015 | Very Low Birth Weight (<1.500g) | 19 | 1.453710788
-Qtr 2 2015 | Very Low Birth Weight (<1.500g) | 15 | 1.123595506
-Qtr 3 2015 | Very Low Birth Weight (<1.500g) | 24 | 1.674808095
-Qtr 4 2015 | Very Low Birth Weight (<1.500g) | 10 | 0.7369196758
-
-
-Not quite what was requested.
-
-
-```SQL
-SELECT quarter, weight_group, count, [percent]
-FROM (
-	SELECT
-		quarter, weight_group, COUNT(*) AS count,
-		COUNT(*) * 100. / SUM(COUNT(*)) OVER(PARTITION BY quarter ) AS [percent]
+SELECT weight_group, [Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]
+FROM ( 
+	SELECT quarter, weight_group, [percent]
 	FROM (
-		SELECT
-			'Qtr ' + o1.value + ' ' + o2.value AS quarter,
-			CASE WHEN o3.value = 'Very Low Birth Weight (<1.500g)'
-					OR o3.value = 'Low Birth Weight (>=1,500g, <2,500g)'
-				THEN 'Low / Very Low Birth Weight (<2,500g)'	
+		SELECT quarter, weight_group, 
+			COUNT(*) * 100. / SUM(COUNT(*)) OVER(PARTITION BY quarter) AS [percent]
+		FROM (
+			SELECT 'Qtr ' + o1.value + ' ' + o2.value AS quarter,
+				CASE WHEN o3.value = 'Very Low Birth Weight (<1.500g)'
+						OR o3.value = 'Low Birth Weight (>=1,500g, <2,500g)'
+					THEN 'Low / Very Low Birth Weight (<2,500g)'
 				ELSE o3.value
-			END AS weight_group
+				END AS weight_group
+			FROM dbo.observations o1
+			JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+			JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+			WHERE o1.concept = 'birth_qtr'
+				AND o2.concept = 'birth_yr' AND o2.value = '2015'
+				AND o3.concept = 'bwt_grp'
+		) temp1
+		GROUP BY quarter, weight_group
+		UNION
+		SELECT 'Qtr ' + o1.value + ' ' + o2.value AS quarter,
+			o3.value AS weight_group, 
+			COUNT(*) * 100. / SUM(COUNT(*)) OVER(PARTITION BY o1.value, o2.value) AS [percent]
 		FROM dbo.observations o1
 		JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 		JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
 		WHERE o1.concept = 'birth_qtr'
 			AND o2.concept = 'birth_yr' AND o2.value = '2015'
-			AND o3.concept = 'bwt_grp' 
-	) temp1
-	GROUP BY quarter, weight_group
-UNION
-	SELECT
-		'Qtr ' + o1.value + ' ' + o2.value AS quarter,
-		o3.value AS weight_group, COUNT(*) AS count,
-		COUNT(*) * 100. / SUM(COUNT(*)) OVER(PARTITION BY o1.value, o2.value) AS [percent]
-	FROM dbo.observations o1
-	JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
-	JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-	WHERE o1.concept = 'birth_qtr'
-		AND o2.concept = 'birth_yr' AND o2.value = '2015'
-		AND o3.concept = 'bwt_grp'
-	GROUP BY o1.value, o2.value, o3.value
-)	temp3
---WHERE weight_group NOT LIKE 'Normal%'
---ORDER BY weight_group, quarter
---) base
---PIVOT ( SUM( count ) for quarter IN ([Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]) ) AS pvt
+			AND o3.concept = 'bwt_grp'
+		GROUP BY o1.value, o2.value, o3.value
+	) temp3
+	WHERE weight_group NOT LIKE 'Normal%'
+) base
+PIVOT ( SUM( [percent] ) for quarter IN (
+	[Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]) ) AS pvt
 ```
 
-BAM!
+![Low Birth Weights](https://github.com/unreno/chirp/wiki/metrics-images/20160518-low-birth-weights.png)
 
-quarter | weight_group | count | percent
-------- | ------------ | ----- | -------
-Qtr 1 2015 | Low / Very Low Birth Weight (<2,500g) | 117 | 8.951798011
-Qtr 2 2015 | Low / Very Low Birth Weight (<2,500g) | 118 | 8.838951311
-Qtr 3 2015 | Low / Very Low Birth Weight (<2,500g) | 116 | 8.094905792
-Qtr 4 2015 | Low / Very Low Birth Weight (<2,500g) | 100 | 7.369196758
-Qtr 1 2015 | Low Birth Weight (>=1,500g, <2,500g) | 98 | 7.498087223
-Qtr 2 2015 | Low Birth Weight (>=1,500g, <2,500g) | 103 | 7.715355805
-Qtr 3 2015 | Low Birth Weight (>=1,500g, <2,500g) | 92 | 6.420097697
-Qtr 4 2015 | Low Birth Weight (>=1,500g, <2,500g) | 90 | 6.632277082
-Qtr 1 2015 | Very Low Birth Weight (<1.500g) | 19 | 1.453710788
-Qtr 2 2015 | Very Low Birth Weight (<1.500g) | 15 | 1.123595506
-Qtr 3 2015 | Very Low Birth Weight (<1.500g) | 24 | 1.674808095
-Qtr 4 2015 | Very Low Birth Weight (<1.500g) | 10 | 0.7369196758
+weight_group | Qtr 1 2015 | Qtr 2 2015 | Qtr 3 2015 | Qtr 4 2015
+------------ | ---------- | ---------- | ---------- | ----------
+Low / Very Low Birth Weight (<2,500g) | 8.951798011 | 8.838951311 | 8.094905792 | 7.369196758
+Low Birth Weight (>=1,500g, <2,500g) | 7.498087223 | 7.715355805 | 6.420097697 | 6.632277082
+Very Low Birth Weight (<1.500g) | 1.453710788 | 1.123595506 | 1.674808095 | 0.7369196758
+
+
+
 
 
 
@@ -485,22 +427,31 @@ That's a bit more worthy, but not really.
 SELECT facility, ISNULL([Qtr 1 2015],0) AS [Qtr 1 2015], ISNULL([Qtr 2 2015],0) AS [Qtr 2 2015], 
 	ISNULL([Qtr 3 2015],0) AS [Qtr 3 2015], ISNULL([Qtr 4 2015],0) AS [Qtr 4 2015]
 FROM ( SELECT
-    'Qtr ' + o1.value + ' ' + o2.value AS quarter,
-    o3.value AS facility, COUNT(*) AS count
-  FROM dbo.observations o1
-  JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
-  JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-  JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
-  WHERE o1.concept = 'birth_qtr'
-    AND o2.concept = 'birth_yr' AND o2.value = '2015'
-    AND o3.concept = 'facility'
-    AND o4.concept = 'inf_trans' AND o4.value = 'Yes'
-  GROUP BY o1.value, o2.value, o3.value
+		'Qtr ' + o1.value + ' ' + o2.value AS quarter,
+		o3.value AS facility, COUNT(*) AS count
+	FROM dbo.observations o1
+	JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
+	WHERE o1.concept = 'birth_qtr'
+		AND o2.concept = 'birth_yr' AND o2.value = '2015'
+		AND o3.concept = 'facility'
+		AND o4.concept = 'inf_trans' AND o4.value = 'Yes'
+	GROUP BY o1.value, o2.value, o3.value
 ) base
-PIVOT ( SUM( count ) for quarter IN ([Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]) ) AS pvt 
+PIVOT ( SUM( count ) FOR quarter IN (
+	[Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]) ) AS pvt 
 ```
 
-Only 1. Not a worthy graph.
+facility | Qtr 1 2015 | Qtr 2 2015 | Qtr 3 2015 | Qtr 4 2015
+-------- | ---------- | ---------- | ---------- | ----------
+Home | 1 | 0 | 0 | 0
+
+Only 1. Not a worthy graph. This doesn't feel right.
+
+
+
+
 
 
 
@@ -510,19 +461,20 @@ Only 1. Not a worthy graph.
 SELECT facility, ISNULL([Qtr 1 2015],0) AS [Qtr 1 2015], ISNULL([Qtr 2 2015],0) AS [Qtr 2 2015], 
 	ISNULL([Qtr 3 2015],0) AS [Qtr 3 2015], ISNULL([Qtr 4 2015],0) AS [Qtr 4 2015]
 FROM ( SELECT
-    'Qtr ' + o1.value + ' ' + o2.value AS quarter,
-    o3.value AS facility, COUNT(*) AS count
-  FROM dbo.observations o1
-  JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
-  JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-  JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
-  WHERE o1.concept = 'birth_qtr'
-    AND o2.concept = 'birth_yr' AND o2.value = '2015'
-    AND o3.concept = 'facility'
-    AND o4.concept = 'ac_nicu' AND o4.value = 'Yes'
-  GROUP BY o1.value, o2.value, o3.value
+		'Qtr ' + o1.value + ' ' + o2.value AS quarter,
+		o3.value AS facility, COUNT(*) AS count
+	FROM dbo.observations o1
+	JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
+	WHERE o1.concept = 'birth_qtr'
+		AND o2.concept = 'birth_yr' AND o2.value = '2015'
+		AND o3.concept = 'facility'
+		AND o4.concept = 'ac_nicu' AND o4.value = 'Yes'
+	GROUP BY o1.value, o2.value, o3.value
 ) base
-PIVOT ( SUM( count ) for quarter IN ([Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]) ) AS pvt 
+PIVOT ( SUM( count ) FOR quarter IN (
+	[Qtr 1 2015], [Qtr 2 2015], [Qtr 3 2015], [Qtr 4 2015]) ) AS pvt 
 ```
 
 ![Births by NICU](https://github.com/unreno/chirp/wiki/metrics-images/20160518-births-by-nicu.png)
