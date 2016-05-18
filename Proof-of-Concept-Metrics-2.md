@@ -87,9 +87,13 @@ ORDER BY bth_date DESC
 
 
 
-##### Possible Unique Identifiers
+##### Additional Fields
 
 In addition to the fields received, and the computed cert_year_num field, I have created two additional fields. The imported_at field to birth table to record when it was imported into our table. It defaults to the record creation time and will be imported to the observations table as downloaded_at. And the imported_to_dw boolean field to flag if the record has been imported to the warehouse. It defaults to FALSE. I manually set it to TRUE after import.
+
+
+##### Identify
+
 Create a CHIRP_ID for each
 
 ```SQL
