@@ -261,7 +261,7 @@ ORDER BY cert_year_num
 
 2 more. Both used maiden name as last name once and last name as last name another. Still good.
 
-Let's include the birth dates and se what we get
+Let's include the birth dates and see what we get.
 
 ```SQL
 SELECT COUNT(DISTINCT cert_year_num)
