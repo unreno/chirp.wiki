@@ -332,12 +332,72 @@ The other 7 do not appear to actually be a match.
 Their birth dates, mother's birth dates, first, middle, maiden and last names are different.
 
 
+```SQL
+SELECT COUNT(DISTINCT cert_year_num)
+FROM vital.births b
+JOIN health_lab.newborn_screenings s
+	ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
+WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+	AND ( ( b.bth_date = s.birth_date ) OR ( ( b.mom_dob = s.mom_birth_date ) AND
+		b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) ) )
+	AND s.patient_id IS NOT NULL   -- There are about 1% that are NULL.
+	AND b.inf_hospnum IS NOT NULL  -- There are about 1% that are NULL here too.
+	AND CAST(b.mom_rzip AS VARCHAR) <> s.zip_code
+
+--> 254
+```
+
+A quick look at these results and we see records that have zip codes that don't seem to correspond.
+Everything else looks correct, though.
+
 So the other 341 of the 2790 birth records must be matched an other way.
 
+This will likely be an ugly join based on names.
 
+Comparing last names and maiden names, separate and together, with or without a '-',
+and likely with the SQL function DIFFERENCE, which uses SOUNDEX.
+I did some previous meddling. 
+My function bin.strip removes spaces, dashes, and apostrophes.
 
+```SQL
+IF OBJECT_ID ( 'bin.strip', 'FN' ) IS NOT NULL 
+	DROP FUNCTION bin.strip;
+GO
+CREATE FUNCTION bin.strip( @str VARCHAR(255) )
+	RETURNS VARCHAR(255)
+BEGIN
+	SET @str = REPLACE(@str,'''','')
+	SET @str = REPLACE(@str, ' ','')
+	SET @str = REPLACE(@str, '-','')
+	RETURN @str
+END
+GO
+```
 
+Something twisted like the following is to be expected.
 
+``SQL
+SELECT *
+FROM vital.births b
+JOIN health_lab.newborn_screenings s
+	ON b.bth_date = s.birth_date
+	AND b.mom_dob = s.mom_birth_date
+	AND CAST(b.mom_rzip AS VARCHAR) = s.zip_code
+	AND ( DIFFERENCE(bin.strip(b.name_sur),bin.strip(s.last_name)) = 4
+		OR DIFFERENCE(bin.strip(b.mom_snam),bin.strip(s.mom_surname)) = 4
+		OR DIFFERENCE(bin.strip(b.maiden_n),bin.strip(s.mom_surname)) = 4
+		OR DIFFERENCE(b.maiden_n+b.mom_snam,s.mom_surname) = 4
+		OR bin.strip(b.name_sur) = bin.strip(s.last_name)
+		OR bin.strip(b.maiden_n) = bin.strip(s.last_name)
+		OR bin.strip(b.mom_snam) = bin.strip(s.mom_surname)
+		OR bin.strip(b.maiden_n) = bin.strip(s.mom_surname)
+		OR bin.strip(b.name_sur) = bin.strip(s.last_name + s.mom_surname)
+		OR bin.strip(b.maiden_n+b.name_sur) = bin.strip(s.last_name)
+		OR bin.strip(b.maiden_n+b.name_sur) = bin.strip(s.mom_surname)
+		OR bin.strip(b.maiden_n+b.mom_snam) = bin.strip(s.last_name)
+		OR bin.strip(b.maiden_n+b.mom_snam) = bin.strip(s.mom_surname)
+```
 
+Although, likely without the explicit birth date or zip requirements.
 
 
