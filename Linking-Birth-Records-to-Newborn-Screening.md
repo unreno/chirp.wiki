@@ -10,7 +10,7 @@ I presume that the actual data sets will include test results.
 ```SQL
 SELECT YEAR(bth_date) AS birth_year, MONTH(bth_date) AS birth_month, COUNT(1) AS count
 FROM vital.births
-GROUP BY YEAR(bth_date),MONTH(bth_date)
+GROUP BY YEAR(bth_date), MONTH(bth_date)
 ORDER BY YEAR(bth_date), MONTH(bth_date)
 ```
 
@@ -44,7 +44,7 @@ As there is no birth county, I am filtering on a group of zip codes
 SELECT YEAR(birth_date) AS birth_year, MONTH(birth_date) AS birth_month, COUNT(1) AS count
 FROM health_lab.newborn_screenings
 WHERE zip_code IN ( '89402', '89405', '89412', '89424', '89431', '89432', '89433', '89434', '89435', '89436', '89439', '89441', '89442', '89450', '89451', '89452', '89501', '89502', '89503', '89504', '89505', '89506', '89507', '89508', '89509', '89510', '89511', '89512', '89513', '89515', '89519', '89520', '89521', '89523', '89533', '89555', '89557', '89570', '89595', '89599', '89704' )
-GROUP BY YEAR(birth_date),MONTH(birth_date)
+GROUP BY YEAR(birth_date), MONTH(birth_date)
 ORDER BY YEAR(birth_date), MONTH(birth_date)
 ```
 
