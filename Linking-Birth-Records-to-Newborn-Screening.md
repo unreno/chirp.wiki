@@ -112,7 +112,7 @@ So we've got nearly twice as many kits as birth records.
 I believe that this is to be expected as each child is supposed to be screened twice.
 Once at birth from the hospital and then once more at the parent's discretion.
 
-#### Linking
+#### Matching
 
 As the birth records are all from Washoe County, I don't believe that there is any need to explicitly include the zip code filter.
 
@@ -332,6 +332,81 @@ The other 7 do not appear to actually be a match.
 Their birth dates, mother's birth dates, first, middle, maiden and last names are different.
 
 
+
+#### Linking
+
+All that said, let's actually try to link them by creating an identifier.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+This is scrap code and has yet to be put together. Wait for it!
+
+```SQL
+
+
+INSERT INTO private.identifiers ( chirp_id, source_schema, source_table, source_column, source_id ) 
+
+
+  SELECT private.create_unique_chirp_id(), 'vital', 'births',
+    'cert_year_num', cert_year_num 
+  FROM vital.births b WHERE b.imported_to_dw = 'FALSE';
+
+      SELECT @cid = chirp_id
+        FROM private.identifiers i JOIN vital.birth b
+        ON    i.source_id     = b.state_file_number
+          AND i.source_column = 'state_file_number' 
+          AND i.source_table  = 'birth' 
+          AND i.source_schema = 'vital' 
+        WHERE b.name_last = @nlname
+          AND b.name_first = @nfname
+          AND b.date_of_birth = @ndob
+          AND b.sex = @nsex;
+
+
+SELECT COUNT(DISTINCT cert_year_num)
+FROM vital.births b
+JOIN health_lab.newborn_screenings s 
+    ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
+WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+    AND ( ( b.bth_date = s.birth_date ) OR ( ( b.mom_dob = s.mom_birth_date ) AND
+        b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) ) )
+    AND s.patient_id IS NOT NULL   -- There are about 1% that are NULL.
+    AND b.inf_hospnum IS NOT NULL  -- There are about 1% that are NULL here too.
+
+
+
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#### Fuzzy Matching On Names
+
+
 ```SQL
 SELECT COUNT(DISTINCT cert_year_num)
 FROM vital.births b
@@ -399,5 +474,7 @@ JOIN health_lab.newborn_screenings s
 ```
 
 Although, likely without the explicit birth date or zip requirements.
+
+
 
 
