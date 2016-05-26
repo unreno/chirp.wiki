@@ -331,6 +331,24 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 The other 7 do not appear to actually be a match.
 Their birth dates, mother's birth dates, first, middle, maiden and last names are different.
 
+```SQL
+SELECT COUNT(DISTINCT cert_year_num)
+FROM vital.births b
+JOIN health_lab.newborn_screenings s
+	ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
+WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+	AND ( ( b.bth_date = s.birth_date ) OR ( ( b.mom_dob = s.mom_birth_date ) AND
+		b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) ) )
+	AND s.patient_id IS NOT NULL   -- There are about 1% that are NULL.
+	AND b.inf_hospnum IS NOT NULL  -- There are about 1% that are NULL here too.
+	AND CAST(b.mom_rzip AS VARCHAR) <> s.zip_code
+
+--> 254
+```
+
+A quick look at these results and we see records that have zip codes that don't seem to correspond.
+Everything else looks correct, though.
+
 
 
 #### Linking
@@ -355,45 +373,66 @@ All that said, let's actually try to link them by creating an identifier.
 This is scrap code and has yet to be put together. Wait for it!
 
 ```SQL
+SELECT DISTINCT i.chirp_id, 'health_lab', 'newborn_screenings', 'kit_number', s.kit_number
+	FROM private.identifiers i
+	JOIN vital.births b
+		ON  i.source_id     = b.cert_year_num
+		AND i.source_column = 'cert_year_num'
+		AND i.source_table  = 'births' 
+		AND i.source_schema = 'vital' 
+	JOIN health_lab.newborn_screenings s
+		ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
+	WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+		AND ( ( b.bth_date = s.birth_date ) OR ( ( b.mom_dob = s.mom_birth_date ) AND
+			b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) ) )
+		AND s.patient_id IS NOT NULL
+	AND b.inf_hospnum IS NOT NULL 
 
-
-INSERT INTO private.identifiers ( chirp_id, source_schema, source_table, source_column, source_id ) 
-
-
-  SELECT private.create_unique_chirp_id(), 'vital', 'births',
-    'cert_year_num', cert_year_num 
-  FROM vital.births b WHERE b.imported_to_dw = 'FALSE';
-
-      SELECT @cid = chirp_id
-        FROM private.identifiers i JOIN vital.birth b
-        ON    i.source_id     = b.state_file_number
-          AND i.source_column = 'state_file_number' 
-          AND i.source_table  = 'birth' 
-          AND i.source_schema = 'vital' 
-        WHERE b.name_last = @nlname
-          AND b.name_first = @nfname
-          AND b.date_of_birth = @ndob
-          AND b.sex = @nsex;
-
-
-SELECT COUNT(DISTINCT cert_year_num)
-FROM vital.births b
-JOIN health_lab.newborn_screenings s 
-    ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
-WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
-    AND ( ( b.bth_date = s.birth_date ) OR ( ( b.mom_dob = s.mom_birth_date ) AND
-        b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) ) )
-    AND s.patient_id IS NOT NULL   -- There are about 1% that are NULL.
-    AND b.inf_hospnum IS NOT NULL  -- There are about 1% that are NULL here too.
-
-
-
+--> 4501 records
 ```
 
+```SQL
+SELECT COUNT(1) FROM private.identifiers
+--> 5670
 
+INSERT INTO private.identifiers ( chirp_id, source_schema, source_table, source_column, source_id )
+	SELECT DISTINCT i.chirp_id, 'health_lab', 'newborn_screenings', 'kit_number', s.kit_number
+	FROM private.identifiers i
+	JOIN vital.births b
+		ON  i.source_id     = b.cert_year_num
+		AND i.source_column = 'cert_year_num'
+		AND i.source_table  = 'births' 
+		AND i.source_schema = 'vital' 
+	JOIN health_lab.newborn_screenings s
+		ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
+	WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+		AND ( ( b.bth_date = s.birth_date ) OR ( ( b.mom_dob = s.mom_birth_date ) AND
+			b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) ) )
+		AND s.patient_id IS NOT NULL
+	AND b.inf_hospnum IS NOT NULL 
+  AND s.kit_number <> 'NV##########'
+  AND s.kit_number <> 'NV##########'
+  AND s.kit_number <> 'NV##########'
+  AND s.kit_number <> 'NV##########'
 
+--> Ouch
 
+SELECT COUNT(1) FROM private.identifiers
+--> 10163
+```
 
+In one case, there were twins that both have the same inf_hospnum!!!!
+
+  AND s.kit_number <> 'NV##########'
+
+Another kit number appears to have been assigned to 2 different people on 2 different dobs.
+Perhaps, I'm going to have to create another computer field from the kit and accession numbers.
+
+The kit assigned to the other twin above also stopped this.
+
+And another twin, this time the patient id was both twins hospital number separated by a slash!
+
+So, excluding these 4 kit numbers allowed the linking. Need to find a better way. Getting closer.
 
 
 
@@ -406,24 +445,6 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 
 #### Fuzzy Matching On Names
 
-
-```SQL
-SELECT COUNT(DISTINCT cert_year_num)
-FROM vital.births b
-JOIN health_lab.newborn_screenings s
-	ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
-WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
-	AND ( ( b.bth_date = s.birth_date ) OR ( ( b.mom_dob = s.mom_birth_date ) AND
-		b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) ) )
-	AND s.patient_id IS NOT NULL   -- There are about 1% that are NULL.
-	AND b.inf_hospnum IS NOT NULL  -- There are about 1% that are NULL here too.
-	AND CAST(b.mom_rzip AS VARCHAR) <> s.zip_code
-
---> 254
-```
-
-A quick look at these results and we see records that have zip codes that don't seem to correspond.
-Everything else looks correct, though.
 
 So the other 341 of the 2790 birth records must be matched an other way.
 
