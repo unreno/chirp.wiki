@@ -311,7 +311,7 @@ Most birth records have 2, however some have 1 and others, 3.
 2 birth date off by 2 days, mom's dob same on both.
 7 birth date off by 1 days, mom's dob same on both.
 
-So if use mom's dob and a birth date range could get 11 more. Let's see.
+So if we add mom's dob and a birth date range could get 11 more. Let's see.
 
 ```SQL
 SELECT COUNT(DISTINCT cert_year_num)
