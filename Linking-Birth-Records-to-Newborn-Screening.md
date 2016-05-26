@@ -376,7 +376,7 @@ GO
 
 Something twisted like the following is to be expected.
 
-``SQL
+```SQL
 SELECT *
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
