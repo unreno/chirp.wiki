@@ -188,19 +188,155 @@ The names look correct, but the mother's birth dates are way off.
 Let's try a more flexible join by using LIKE on the patient id. 
 I noticed that the screening data patient id is usually composed of the birth record's infant hospital number followed or preceded by another string of unknown numbers and separated by a slash, dash or other piece of punctuation.
 
+
 ```SQL
 SELECT COUNT(DISTINCT cert_year_num)
 FROM vital.births b
-JOIN health_lab.newborn_screenings s ON s.patient_id LIKE '%' + b.inf_hospnum + '%'
+JOIN health_lab.newborn_screenings s 
+	ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
-	AND b.bth_date = s.birth_date
-	AND s.patient_id IS NOT NULL
-	AND b.inf_hospnum IS NOT NULL
+	AND s.patient_id IS NOT NULL   -- There are about 1% that are NULL.
+	AND b.inf_hospnum IS NOT NULL  -- There are about 1% that are NULL here too.
 
---> 2577
+--> 2456
 ```
 
-Wow! That's 92%.
+So 88% of the birth records have an infant's hospnum that is the beginning or ending of the newborn screening record's patient id.
+
+```SQL
+SELECT DISTINCT cert_year_num, kit_number
+FROM vital.births b
+JOIN health_lab.newborn_screenings s
+  ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
+WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+  AND s.patient_id IS NOT NULL   -- There are about 1% that are NULL.
+  AND b.inf_hospnum IS NOT NULL  -- There are about 1% that are NULL here too.
+ORDER BY cert_year_num
+
+--> 4521 records
+```
+
+This suggests that most have 2 kits.
+
+
+```SQL
+SELECT DISTINCT cert_year_num, kit_number, inf_hospnum, patient_id
+FROM vital.births b
+JOIN health_lab.newborn_screenings s
+  ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
+WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+  AND s.patient_id IS NOT NULL   -- There are about 1% that are NULL.
+  AND b.inf_hospnum IS NOT NULL  -- There are about 1% that are NULL here too.
+ORDER BY cert_year_num
+
+--> 4522 records ?
+```
+
+Visual inspection found that one of the newborn screening records had the patient id as the hospital number and another also had the addition of the unknown suffix. All is well.
+
+```SQL
+SELECT DISTINCT cert_year_num, kit_number, inf_hospnum, patient_id,
+	b.bth_date AS birth_dob,
+	s.birth_date AS screen_dob,
+	b.mom_dob AS birth_mom_dob,
+	s.mom_birth_date AS screen_mom_dob,
+	b.mom_fnam AS birth_mom_first,
+	s.mom_first_name AS screen_mom_first,
+	b.mom_snam AS birth_mom_last,
+	s.mom_surname AS screen_mom_last,
+	b.maiden_n AS birth_mom_maiden,
+	s.mom_maiden_name AS screen_mom_maiden,
+	b.name_sur AS birth_last,
+	s.last_name AS screen_last
+FROM vital.births b
+JOIN health_lab.newborn_screenings s
+	ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
+WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+	AND s.patient_id IS NOT NULL   -- There are about 1% that are NULL.
+	AND b.inf_hospnum IS NOT NULL  -- There are about 1% that are NULL here too.
+ORDER BY cert_year_num
+
+--> 4524 records?
+```
+
+2 more. Both used maiden name as last name once and last name as last name another. Still good.
+
+Let's include the birth dates and se what we get
+
+```SQL
+SELECT COUNT(DISTINCT cert_year_num)
+FROM vital.births b
+JOIN health_lab.newborn_screenings s 
+	ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
+WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+	AND b.bth_date = s.birth_date
+	AND s.patient_id IS NOT NULL   -- There are about 1% that are NULL.
+	AND b.inf_hospnum IS NOT NULL  -- There are about 1% that are NULL here too.
+
+--> 2438
+```
+
+Looks like we lost 18. Let's have a look at those that don't match birth dates.
+
+```SQL
+SELECT DISTINCT cert_year_num, kit_number, inf_hospnum, patient_id,
+	b.bth_date AS birth_dob,
+	s.birth_date AS screen_dob,
+	b.mom_dob AS birth_mom_dob,
+	s.mom_birth_date AS screen_mom_dob,
+	b.mom_fnam AS birth_mom_first,
+	s.mom_first_name AS screen_mom_first,
+	b.mom_snam AS birth_mom_last,
+	s.mom_surname AS screen_mom_last,
+	b.maiden_n AS birth_mom_maiden,
+	s.mom_maiden_name AS screen_mom_maiden,
+	b.name_sur AS birth_last,
+	s.last_name AS screen_last
+FROM vital.births b
+JOIN health_lab.newborn_screenings s 
+	ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
+WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+	AND b.bth_date <> s.birth_date
+	AND s.patient_id IS NOT NULL   -- There are about 1% that are NULL.
+	AND b.inf_hospnum IS NOT NULL  -- There are about 1% that are NULL here too.
+ORDER BY cert_year_num
+
+--> 39 records
+```
+
+Most birth records have 2, however some have 1 and others, 3.
+
+1 birth date off by 8 days, mom's dob same on both.
+1 birth date off by 3 days, mom's dob same on both.
+2 birth date off by 2 days, mom's dob same on both.
+7 birth date off by 1 days, mom's dob same on both.
+
+So if use mom's dob and a birth date range could get 11 more. Let's see.
+
+```SQL
+SELECT COUNT(DISTINCT cert_year_num)
+FROM vital.births b
+JOIN health_lab.newborn_screenings s 
+	ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
+WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+	AND ( ( b.bth_date = s.birth_date ) OR ( ( b.mom_dob = s.mom_birth_date ) AND
+		b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) ) )
+	AND s.patient_id IS NOT NULL   -- There are about 1% that are NULL.
+	AND b.inf_hospnum IS NOT NULL  -- There are about 1% that are NULL here too.
+
+--> 2449
+```
+
+2449 of the 2456 maximum possible based on the patient id. 
+The other 7 do not appear to actually be a match.
+Their birth dates, mother's birth dates, first, middle, maiden and last names are different.
+
+
+So the other 341 of the 2790 birth records must be matched an other way.
+
+
+
+
 
 
 
