@@ -74,7 +74,7 @@ Not sure on the others.
 
 
 Also note, that these counts are the number of newborn screening records.
-Most patients have 3. 
+Most patients have 3.
 I presume that 3 is magical as there are 3 spots on a card or something.
 
 
@@ -119,7 +119,7 @@ As the birth records are all from Washoe County, I don't believe that there is a
 ```SQL
 SELECT COUNT(DISTINCT cert_year_num)
 FROM vital.births b
-JOIN health_lab.newborn_screenings s ON s.patient_id = b.inf_hospnum 
+JOIN health_lab.newborn_screenings s ON s.patient_id = b.inf_hospnum
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 
 --> 1824
@@ -131,7 +131,7 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 ```SQL
 SELECT COUNT(DISTINCT cert_year_num)
 FROM vital.births b
-JOIN health_lab.newborn_screenings s ON s.patient_id = b.inf_hospnum 
+JOIN health_lab.newborn_screenings s ON s.patient_id = b.inf_hospnum
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND b.bth_date = s.birth_date
 
@@ -150,7 +150,7 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 --> 1810
 ```
 
-If we include the birth date, we actually lose 14. 
+If we include the birth date, we actually lose 14.
 
 Visual inspection of the results, not legally includable in this document, show that half of these lost are correct and could be recovered by comparing the birth date to a range +/- several days.
 
@@ -179,20 +179,20 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 --> 1754
 ```
 
-If we include the mother's birth date, we actually lose many. 
+If we include the mother's birth date, we actually lose many.
 
-Visual inspection of the results, not legally includable in this document, show that most of these lost are correct but couldn't be predictably recovered. 
+Visual inspection of the results, not legally includable in this document, show that most of these lost are correct but couldn't be predictably recovered.
 The names look correct, but the mother's birth dates are way off.
 
 
-Let's try a more flexible join by using LIKE on the patient id. 
+Let's try a more flexible join by using LIKE on the patient id.
 I noticed that the screening data patient id is usually composed of the birth record's infant hospital number followed or preceded by another string of unknown numbers and separated by a slash, dash or other piece of punctuation.
 
 
 ```SQL
 SELECT COUNT(DISTINCT cert_year_num)
 FROM vital.births b
-JOIN health_lab.newborn_screenings s 
+JOIN health_lab.newborn_screenings s
 	ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND s.patient_id IS NOT NULL   -- There are about 1% that are NULL.
@@ -266,7 +266,7 @@ Let's include the birth dates and see what we get.
 ```SQL
 SELECT COUNT(DISTINCT cert_year_num)
 FROM vital.births b
-JOIN health_lab.newborn_screenings s 
+JOIN health_lab.newborn_screenings s
 	ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND b.bth_date = s.birth_date
@@ -293,7 +293,7 @@ SELECT DISTINCT cert_year_num, kit_number, inf_hospnum, patient_id,
 	b.name_sur AS birth_last,
 	s.last_name AS screen_last
 FROM vital.births b
-JOIN health_lab.newborn_screenings s 
+JOIN health_lab.newborn_screenings s
 	ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND b.bth_date <> s.birth_date
@@ -316,7 +316,7 @@ So if we add mom's dob and a birth date range could get 11 more. Let's see.
 ```SQL
 SELECT COUNT(DISTINCT cert_year_num)
 FROM vital.births b
-JOIN health_lab.newborn_screenings s 
+JOIN health_lab.newborn_screenings s
 	ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND ( ( b.bth_date = s.birth_date ) OR ( ( b.mom_dob = s.mom_birth_date ) AND
@@ -327,7 +327,7 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 --> 2449
 ```
 
-2449 of the 2456 maximum possible based on the patient id. 
+2449 of the 2456 maximum possible based on the patient id.
 The other 7 do not appear to actually be a match.
 Their birth dates, mother's birth dates, first, middle, maiden and last names are different.
 
@@ -378,15 +378,15 @@ SELECT DISTINCT i.chirp_id, 'health_lab', 'newborn_screenings', 'kit_number', s.
 	JOIN vital.births b
 		ON  i.source_id     = b.cert_year_num
 		AND i.source_column = 'cert_year_num'
-		AND i.source_table  = 'births' 
-		AND i.source_schema = 'vital' 
+		AND i.source_table  = 'births'
+		AND i.source_schema = 'vital'
 	JOIN health_lab.newborn_screenings s
 		ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
 	WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 		AND ( ( b.bth_date = s.birth_date ) OR ( ( b.mom_dob = s.mom_birth_date ) AND
 			b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) ) )
 		AND s.patient_id IS NOT NULL
-	AND b.inf_hospnum IS NOT NULL 
+	AND b.inf_hospnum IS NOT NULL
 
 --> 4501 records
 ```
@@ -401,19 +401,19 @@ INSERT INTO private.identifiers ( chirp_id, source_schema, source_table, source_
 	JOIN vital.births b
 		ON  i.source_id     = b.cert_year_num
 		AND i.source_column = 'cert_year_num'
-		AND i.source_table  = 'births' 
-		AND i.source_schema = 'vital' 
+		AND i.source_table  = 'births'
+		AND i.source_schema = 'vital'
 	JOIN health_lab.newborn_screenings s
 		ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
 	WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 		AND ( ( b.bth_date = s.birth_date ) OR ( ( b.mom_dob = s.mom_birth_date ) AND
 			b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) ) )
 		AND s.patient_id IS NOT NULL
-	AND b.inf_hospnum IS NOT NULL 
-  AND s.kit_number <> 'NV##########'
-  AND s.kit_number <> 'NV##########'
-  AND s.kit_number <> 'NV##########'
-  AND s.kit_number <> 'NV##########'
+	AND b.inf_hospnum IS NOT NULL
+	AND s.kit_number <> 'NV##########'
+	AND s.kit_number <> 'NV##########'
+	AND s.kit_number <> 'NV##########'
+	AND s.kit_number <> 'NV##########'
 
 --> Ouch
 
@@ -436,6 +436,53 @@ So, excluding these 4 kit numbers allowed the linking. Need to find a better way
 
 
 
+```SQL
+WITH mycte AS (
+	-- NEED to assign aliases to all columns here like these fixed value strings.
+	SELECT DISTINCT i.chirp_id, 'health_lab' AS sc, 'newborn_screenings' AS st,
+		'kit_number' AS si, s.kit_number
+	-- Start with an identifier to get an existing chirp_id
+	FROM private.identifiers i
+	-- that matches a birth record
+	JOIN vital.births b
+		ON  i.source_id     = b.cert_year_num
+		AND i.source_column = 'cert_year_num'
+		AND i.source_table  = 'births'
+		AND i.source_schema = 'vital'
+	-- that has a inf_hospnum that matches the beginning or ending of the screening patient_id
+	JOIN health_lab.newborn_screenings s
+		ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
+	-- that MAY (LEFT JOIN) match an identifer with this kit_number
+	LEFT JOIN private.identifiers i2
+		ON  i2.source_id     = s.kit_number
+		AND i2.source_column = 'kit_number'
+		AND i2.source_table  = 'newborn_screenings'
+		AND i2.source_schema = 'health_lab'
+	WHERE
+		-- where the kit_number IS NOT ALREADY matched
+		i2.chirp_id IS NULL
+		-- whose birthdate is the second half of 2015
+		AND YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+		-- whose birth record and screening birth date exactly match
+		-- OR whose mother's birth dates exact match
+		--    AND the child's birth date is within 8 days
+		AND ( ( b.bth_date = s.birth_date ) OR ( ( b.mom_dob = s.mom_birth_date ) AND
+			b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) ) )
+		-- and have patient_id and inf_hospnum (not sure if needed)
+		AND s.patient_id IS NOT NULL
+		AND b.inf_hospnum IS NOT NULL
+)
+INSERT INTO private.identifiers ( chirp_id, source_schema, source_table, source_column, source_id )
+SELECT * FROM mycte WHERE kit_number NOT IN (
+	SELECT kit_number FROM mycte GROUP BY kit_number HAVING COUNT(1) > 1
+)
+```
+
+My head is spinning. Whoo! That query took just over 3 minutes and added 4493 rows.
+This is exactly as before, but without the failures and intervention.
+Using a CTE here, but could have also used a temporary table or table variable.
+Needed to filter out those offenders of uniqueness.
+
 
 
 
@@ -452,11 +499,11 @@ This will likely be an ugly join based on names.
 
 Comparing last names and maiden names, separate and together, with or without a '-',
 and likely with the SQL function DIFFERENCE, which uses SOUNDEX.
-I did some previous meddling. 
+I did some previous meddling.
 My function bin.strip removes spaces, dashes, and apostrophes.
 
 ```SQL
-IF OBJECT_ID ( 'bin.strip', 'FN' ) IS NOT NULL 
+IF OBJECT_ID ( 'bin.strip', 'FN' ) IS NOT NULL
 	DROP FUNCTION bin.strip;
 GO
 CREATE FUNCTION bin.strip( @str VARCHAR(255) )
