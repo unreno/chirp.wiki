@@ -451,7 +451,8 @@ WITH mycte AS (
 		AND i.source_schema = 'vital'
 	-- that has a inf_hospnum that matches the beginning or ending of the screening patient_id
 	JOIN health_lab.newborn_screenings s
-		ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
+		ON s.patient_id LIKE b.inf_hospnum + '%'
+		OR s.patient_id LIKE '%' + b.inf_hospnum
 	-- that MAY (LEFT JOIN) match an identifer with this kit_number
 	LEFT JOIN private.identifiers i2
 		ON  i2.source_id     = s.kit_number
@@ -489,11 +490,102 @@ Needed to filter out those offenders of uniqueness.
 
 
 
+#### New info
+
+I just noticed that some patient id's are of the format 
+M(inf_hospnum) / (unknown number) or
+M##(inf_hospnum) / (unknown number) with or without the spaces.
+This appears to be a St Mary's convention.
+
+How to include this in the join, hmm?
+
+```SQL
+OR s.patient_id LIKE 'M' + b.inf_hospnum + '[ /]%'
+OR s.patient_id LIKE 'M0' + b.inf_hospnum + '[ /]%'
+OR s.patient_id LIKE 'M00' + b.inf_hospnum + '[ /]%'
+```
+
+This yielded 244 matches to kit numbers.
+
+
+It should be noted that some inf_hospnums do start with an M.
+Also D, JS, and oe.
+
+I've also noticed the same, but just with leading zeroes.
+Perhaps look for and strip leading characters, then cast as integer to remove leading zeroes?
+
+Or rather, add a couple computed fields to the screening data and
+then just do an equality join.
+
+```SQL
+ON s.patient_id = b.inf_hospnum
+OR s.patient_id_1 = b.inf_hospnum
+OR s.patient_id_2 = b.inf_hospnum
+OR s.patient_id_3 = b.inf_hospnum
+```
+
+Perhaps make them "PERSISTED". How? Why?
+
+```SQL
+-- Something like this for the first half
+-- Then break off the second half
+-- Maybe strip out white space REPLACE( @x, ' ', '' )
+-- Remove non-numerics
+-- Cast as INT to remove any leading zeroes.
+
+-- 1s first half split on / without whitespace
+-- 1sn first half split on / without whitespace, numerics only (no leading M)
+-- 1sni first half split on / without whitespace, numerics only (no leading M), INT
+-- 2s second half split on / without whitespace
+-- 2sn second half split on / without whitespace, numerics only
+-- 2sni second half split on / without whitespace, numerics only, INT
+
+-- Do the same for those split with -
+-- 1d,1dn,1dni,2d,2dn,2dni
+
+-- Too much?
+
+-- This is a start.
+IF COL_LENGTH('health_lab.newborn_screenings','patient_id_1') IS NOT NULL
+	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_1;
+
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_1 AS 
+	REPLACE(SUBSTRING(patient_id,1,ISNULL(NULLIF(CHARINDEX('/',patient_id)-1,-1),LEN(patient_id))),' ','');
+GO
+```
+
+
+
+
+
+
+
+
+
+
 
 #### Fuzzy Matching On Names
 
 
 So the other 341 of the 2790 birth records must be matched an other way.
+
+The current screening data set only has these fields that could be useful in linking.
+
+screening | birth equivalant
+--------- | ----------------
+patient_id | inf_hospnum
+first_name | name_fir
+last_name | name_sur
+birth_date | bth_date
+address | mom_address
+city | mom_rci
+zip_code | mom_rzip
+mom_first_name | mom_fnam
+mom_surname | mom_snam
+mom_maiden_name | maiden_n
+mom_birth_date | mom_dob
+contact_facility | facility
+
 
 This will likely be an ugly join based on names.
 
@@ -542,7 +634,5 @@ JOIN health_lab.newborn_screenings s
 ```
 
 Although, likely without the explicit birth date or zip requirements.
-
-
 
 
