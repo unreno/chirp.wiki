@@ -721,6 +721,30 @@ ALTER TABLE health_lab.newborn_screenings ADD patient_id_suf AS
 Let's make sure that using a function didn't break anything.
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ```SQL
 SELECT COUNT(1) FROM vital.births b
 JOIN health_lab.newborn_screenings s
@@ -758,7 +782,13 @@ WHERE
 -- Will have to retry from here if get connected again.
 ```
 
+
+
+
+
 Then we'll add the snipped computed columns.
+I have read that using functions rather than direct code is a serious performance hit.
+We shall see. Perhaps PERSISTED will make a bigger difference here?
 
 ```SQL
 IF OBJECT_ID ( 'health_lab.snip', 'FN' ) IS NOT NULL
@@ -768,9 +798,9 @@ CREATE FUNCTION health_lab.snip( @str VARCHAR(255) )
 	RETURNS VARCHAR(255)
 BEGIN
 	DECLARE @snipped VARCHAR(255);
-	SET @snipped = RTRIM(SUBSTRING(@patient_id, 1,
-		ISNULL(NULLIF(CHARINDEX('/',REPLACE(@patient_id,'-','/'))-1,-1),LEN(@patient_id))
-	));
+	--SET @str = LTRIM(RTRIM(@str));
+	SET @str = REPLACE(@str,' ','');
+	SET @snipped = SUBSTRING(@str, 2, LEN(@str)-1);
 	RETURN @snipped;
 END
 GO
@@ -792,6 +822,30 @@ IF COL_LENGTH('health_lab.newborn_screenings','patient_id_sufxi') IS NOT NULL
 	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_sufxi;
 ALTER TABLE health_lab.newborn_screenings ADD patient_id_sufxi AS
 	CAST(health_lab.snip( health_lab.patient_id_suffix( patient_id ) ) AS INT);
+```
+
+
+Now with these additional computed columns, 
+
+
+```SQL
+SELECT COUNT(1) FROM vital.births b
+JOIN health_lab.newborn_screenings s
+	ON b.inf_hospnum = s.patient_id
+	OR b.inf_hospnum = s.patient_id_pre
+	OR b.inf_hospnum = s.patient_id_suf
+	OR b.inf_hospnum = s.patient_id_prex
+	OR b.inf_hospnum = s.patient_id_sufx
+	OR b.inf_hospnum = s.patient_id_prexi
+	OR b.inf_hospnum = s.patient_id_sufxi
+WHERE
+	YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+	AND ( ( b.bth_date = s.birth_date ) OR ( ( b.mom_dob = s.mom_birth_date ) AND
+		b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) ) )
+	AND s.patient_id IS NOT NULL AND b.inf_hospnum IS NOT NULL
+
+
+
 ```
 
 
