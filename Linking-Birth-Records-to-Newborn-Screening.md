@@ -355,23 +355,6 @@ Everything else looks correct, though.
 
 All that said, let's actually try to link them by creating an identifier.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-This is scrap code and has yet to be put together. Wait for it!
-
 ```SQL
 SELECT DISTINCT i.chirp_id, 'health_lab', 'newborn_screenings', 'kit_number', s.kit_number
 	FROM private.identifiers i
@@ -422,8 +405,6 @@ SELECT COUNT(1) FROM private.identifiers
 ```
 
 In one case, there were twins that both have the same inf_hospnum!!!!
-
-  AND s.kit_number <> 'NV##########'
 
 Another kit number appears to have been assigned to 2 different people on 2 different dobs.
 Perhaps, I'm going to have to create another computer field from the kit and accession numbers.
@@ -485,6 +466,10 @@ Using a CTE here, but could have also used a temporary table or table variable.
 Needed to filter out those offenders of uniqueness.
 
 
+Gonna have to optimize this.
+
+
+
 
 
 
@@ -492,7 +477,7 @@ Needed to filter out those offenders of uniqueness.
 
 #### New info
 
-I just noticed that some patient id's are of the format 
+I just noticed that some patient id's are of the format
 M(inf_hospnum) / (unknown number) or
 M##(inf_hospnum) / (unknown number) with or without the spaces.
 This appears to be a St Mary's convention.
@@ -507,15 +492,12 @@ OR s.patient_id LIKE 'M00' + b.inf_hospnum + '[ /]%'
 
 This yielded 244 matches to kit numbers.
 
-
-It should be noted that some inf_hospnums do start with an M.
-Also D, JS, and oe.
+It should be noted that some inf_hospnums do start with an M.  Also D, JS, and oe.
 
 I've also noticed the same, but just with leading zeroes.
 Perhaps look for and strip leading characters, then cast as integer to remove leading zeroes?
 
-Or rather, add a couple computed fields to the screening data and
-then just do an equality join.
+Or rather, add a couple computed fields to the screening data and then just do an equality join.
 
 ```SQL
 ON s.patient_id = b.inf_hospnum
@@ -524,7 +506,7 @@ OR s.patient_id_2 = b.inf_hospnum
 OR s.patient_id_3 = b.inf_hospnum
 ```
 
-Perhaps make them "PERSISTED". How? Why?
+Perhaps make them "PERSISTED" by adding the keyword PERSISTED to the column declaration.
 
 ```SQL
 -- Something like this for the first half
@@ -548,11 +530,312 @@ Perhaps make them "PERSISTED". How? Why?
 -- This is a start.
 IF COL_LENGTH('health_lab.newborn_screenings','patient_id_1') IS NOT NULL
 	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_1;
-
-ALTER TABLE health_lab.newborn_screenings ADD patient_id_1 AS 
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_1 AS
 	REPLACE(SUBSTRING(patient_id,1,ISNULL(NULLIF(CHARINDEX('/',patient_id)-1,-1),LEN(patient_id))),' ','');
 GO
 ```
+
+
+
+
+
+
+Let's begin by investigating the contents of the patient id column.
+
+```SQL
+SELECT DISTINCT
+  REPLACE( REPLACE( REPLACE( REPLACE( REPLACE( REPLACE(
+  REPLACE( REPLACE( REPLACE( REPLACE( REPLACE( patient_id
+    ,' ','') ,'0','') ,'1','') ,'2','') ,'3','') ,'4','')
+    ,'5','') ,'6','') ,'7','') ,'8','') ,'9','')
+FROM health_lab.newborn_screenings
+WHERE zip_code IN ( '89402', '89405', '89412', '89424', '89431', '89432', '89433', '89434', '89435', '89436', '89439', '89441', '89442', '89450', '89451', '89452', '89501', '89502', '89503', '89504', '89505', '89506', '89507', '89508', '89509', '89510', '89511', '89512', '89513', '89515', '89519', '89520', '89521', '89523', '89533', '89555', '89557', '89570', '89595', '89599', '89704' )
+```
+
+Observation of the results yields only a handful of letters, slashes and dashes.
+Outside of Washoe County, there is a larger set of non-numeric characters.
+However, that it irrelevant to us at this point.
+
+I'm going to create 6 additional computed columns and an equality test on each rather than LIKEs.
+
+I will assume that the patient id is of the regular expression format '\s*[M]?\d+\s*[/-]*\s*M?\d*\s*'.
+That is, it may begin with a space, possibly an M, then definitely some numbers.
+That may be followed by a space, maybe a slash or dash, and maybe a space.
+It may then be followed by an M, maybe some more numbers and a final possible space.
+There are a number of exceptions to this format, but we'll need to deal with those later.
+Consistancy is not in the cards.
+Given the format of the birth record's hospital number, we need to extract the character strings without the white space.
+I will split the patient id into 2 pieces based on the non-alphanumerics in the middle.
+I will then take each of these and remove any possible alphabetic prefix.
+I will then take each of those and remove any leading zeroes.
+In the end, it may be better to manipulate the birth record's hospital number.
+Let's stick with the screening data for the moment.
+To check the viability of using these computed columns, I'm gonna start by simply splitting the patient id.
+This should give identical results to using the LIKE comparisons.
+Actually, given that the LIKE comparison paid no attention to the central characters, the results will likely be less.
+
+So let's create 2 computed columns containing the results of just splitting the patient id.
+
+```SQL
+IF COL_LENGTH('health_lab.newborn_screenings','patient_id_pre') IS NOT NULL
+	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_pre;
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_pre AS
+	RTRIM(SUBSTRING(patient_id, 1,
+		ISNULL(NULLIF(CHARINDEX('/',REPLACE(patient_id,'-','/'))-1,-1),LEN(patient_id))
+	));
+IF COL_LENGTH('health_lab.newborn_screenings','patient_id_suf') IS NOT NULL
+	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_suf;
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_suf AS
+	LTRIM(SUBSTRING(patient_id,
+		ISNULL(NULLIF(CHARINDEX('/',REPLACE(patient_id,'-','/'))+1,1),1),
+		LEN(patient_id)
+	));
+
+IF COL_LENGTH('health_lab.newborn_screenings','patient_id_pre_p') IS NOT NULL
+	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_pre_p;
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_pre_p AS
+	RTRIM(SUBSTRING(patient_id, 1,
+		ISNULL(NULLIF(CHARINDEX('/',REPLACE(patient_id,'-','/'))-1,-1),LEN(patient_id))
+	)) PERSISTED;
+IF COL_LENGTH('health_lab.newborn_screenings','patient_id_suf_p') IS NOT NULL
+	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_suf_p;
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_suf_p AS
+	LTRIM(SUBSTRING(patient_id,
+		ISNULL(NULLIF(CHARINDEX('/',REPLACE(patient_id,'-','/'))+1,1),1),
+		LEN(patient_id)
+	)) PERSISTED;
+```
+
+Note that the creation of the PERSISTED columns took a few seconds while the non-PERSISTED were instantaneous.
+Compare the count and time results on the following two queries.
+The counts should be the same, but I'd like to thinkg the time should be very different.
+
+```SQL
+SELECT COUNT(1) FROM vital.births b
+JOIN health_lab.newborn_screenings s
+	ON s.patient_id LIKE b.inf_hospnum + '%'
+	OR s.patient_id LIKE '%' + b.inf_hospnum
+WHERE
+	YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+	AND ( ( b.bth_date = s.birth_date ) OR ( ( b.mom_dob = s.mom_birth_date ) AND
+		b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) ) )
+	AND s.patient_id IS NOT NULL AND b.inf_hospnum IS NOT NULL
+
+--> 13504 records in 1:11
+
+
+SELECT COUNT(1) FROM vital.births b
+JOIN health_lab.newborn_screenings s
+	ON b.inf_hospnum = s.patient_id
+	OR b.inf_hospnum = s.patient_id_pre
+	OR b.inf_hospnum = s.patient_id_suf
+WHERE
+	YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+	AND ( ( b.bth_date = s.birth_date ) OR ( ( b.mom_dob = s.mom_birth_date ) AND
+		b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) ) )
+	AND s.patient_id IS NOT NULL AND b.inf_hospnum IS NOT NULL
+
+--> 12594 in 0:47
+
+
+SELECT COUNT(1) FROM vital.births b
+JOIN health_lab.newborn_screenings s
+	ON b.inf_hospnum = s.patient_id
+	OR b.inf_hospnum = s.patient_id_pre_p
+	OR b.inf_hospnum = s.patient_id_suf_p
+WHERE
+	YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+	AND ( ( b.bth_date = s.birth_date ) OR ( ( b.mom_dob = s.mom_birth_date ) AND
+		b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) ) )
+	AND s.patient_id IS NOT NULL AND b.inf_hospnum IS NOT NULL
+
+--> 12594 in 0:45
+```
+
+As expected, there are a few less matches, likely due to leading zeroes.
+The computed columns were indeed faster, but PERSISTED didn't make much difference.
+Let's trim off the first characters.
+
+
+```SQL
+IF COL_LENGTH('health_lab.newborn_screenings','patient_id_prex') IS NOT NULL
+	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_prex;
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_prex AS
+	SUBSTRING(patient_id_pre, 2, LEN(patient_id_pre)-1);
+IF COL_LENGTH('health_lab.newborn_screenings','patient_id_sufx') IS NOT NULL
+	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_sufx;
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_sufx AS
+	SUBSTRING(patient_id_suf, 2, LEN(patient_id_suf)-1);
+```
+
+Oops.
+
+```SQL
+Msg 1759, Level 16, State 0, Line 3
+Computed column 'patient_id_pre' in table 'newborn_screenings' is not allowed to be used in another computed-column definition.
+```
+
+Tried on the PERSISTED computed column with the same results. Bummer.
+Seems each computed column must be made from an explicit column which will make this rather complicated.
+At this point, I'll need to prepare full blown functions to do this.
+
+
+```SQL
+IF OBJECT_ID ( 'health_lab.patient_id_prefix', 'FN' ) IS NOT NULL
+	DROP FUNCTION health_lab.patient_id_prefix;
+GO
+CREATE FUNCTION health_lab.patient_id_prefix( @patient_id VARCHAR(255) )
+	RETURNS VARCHAR(255)
+BEGIN
+	DECLARE @prefix VARCHAR(255);
+	SET @prefix = RTRIM(SUBSTRING(@patient_id, 1,
+		ISNULL(NULLIF(CHARINDEX('/',REPLACE(@patient_id,'-','/'))-1,-1),LEN(@patient_id))
+	));
+	RETURN @prefix;
+END
+GO
+IF OBJECT_ID ( 'health_lab.patient_id_suffix', 'FN' ) IS NOT NULL
+	DROP FUNCTION health_lab.patient_id_suffix;
+GO
+CREATE FUNCTION health_lab.patient_id_suffix( @patient_id VARCHAR(255) )
+	RETURNS VARCHAR(255)
+BEGIN
+	DECLARE @suffix VARCHAR(255);
+	SET @suffix = LTRIM(SUBSTRING(@patient_id,
+		ISNULL(NULLIF(CHARINDEX('/',REPLACE(@patient_id,'-','/'))+1,1),1),
+		LEN(@patient_id)
+	));
+	RETURN @suffix;
+END
+GO
+IF COL_LENGTH('health_lab.newborn_screenings','patient_id_pre') IS NOT NULL
+	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_pre;
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_pre AS
+	health_lab.patient_id_prefix( patient_id );
+IF COL_LENGTH('health_lab.newborn_screenings','patient_id_suf') IS NOT NULL
+	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_suf;
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_suf AS
+	health_lab.patient_id_suffix( patient_id );
+```
+
+Let's make sure that using a function didn't break anything.
+
+
+```SQL
+SELECT COUNT(1) FROM vital.births b
+JOIN health_lab.newborn_screenings s
+	ON b.inf_hospnum = s.patient_id
+	OR b.inf_hospnum = s.patient_id_pre
+	OR b.inf_hospnum = s.patient_id_suf
+WHERE
+	YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+	AND ( ( b.bth_date = s.birth_date ) OR ( ( b.mom_dob = s.mom_birth_date ) AND
+		b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) ) )
+	AND s.patient_id IS NOT NULL AND b.inf_hospnum IS NOT NULL
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+--> 12594 in 2:40!!!
+
+-- Just kicked off! The count is correct, but the time is likely due to system maintenance.
+-- Will have to retry from here if get connected again.
+```
+
+Then we'll add the snipped computed columns.
+
+```SQL
+IF OBJECT_ID ( 'health_lab.snip', 'FN' ) IS NOT NULL
+	DROP FUNCTION health_lab.snip;
+GO
+CREATE FUNCTION health_lab.snip( @str VARCHAR(255) )
+	RETURNS VARCHAR(255)
+BEGIN
+	DECLARE @snipped VARCHAR(255);
+	SET @snipped = RTRIM(SUBSTRING(@patient_id, 1,
+		ISNULL(NULLIF(CHARINDEX('/',REPLACE(@patient_id,'-','/'))-1,-1),LEN(@patient_id))
+	));
+	RETURN @snipped;
+END
+GO
+
+IF COL_LENGTH('health_lab.newborn_screenings','patient_id_prex') IS NOT NULL
+	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_prex;
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_prex AS
+	health_lab.snip( health_lab.patient_id_prefix( patient_id ) );
+IF COL_LENGTH('health_lab.newborn_screenings','patient_id_sufx') IS NOT NULL
+	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_sufx;
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_sufx AS
+	health_lab.snip( health_lab.patient_id_suffix( patient_id ) );
+
+IF COL_LENGTH('health_lab.newborn_screenings','patient_id_prexi') IS NOT NULL
+	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_prexi;
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_prexi AS
+	CAST(health_lab.snip( health_lab.patient_id_prefix( patient_id ) ) AS INT);
+IF COL_LENGTH('health_lab.newborn_screenings','patient_id_sufxi') IS NOT NULL
+	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_sufxi;
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_sufxi AS
+	CAST(health_lab.snip( health_lab.patient_id_suffix( patient_id ) ) AS INT);
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -634,5 +917,6 @@ JOIN health_lab.newborn_screenings s
 ```
 
 Although, likely without the explicit birth date or zip requirements.
+
 
 
