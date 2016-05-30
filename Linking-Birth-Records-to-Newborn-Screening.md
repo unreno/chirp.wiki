@@ -723,6 +723,20 @@ Let's make sure that using a function didn't break anything.
 
 
 
+Horizontal Line test
+
+-
+
+--
+
+---
+
+----
+
+-----
+
+
+~~Is this strike through~~
 
 
 
