@@ -677,7 +677,7 @@ Computed column 'patient_id_pre' in table 'newborn_screenings' is not allowed to
 
 Tried on the PERSISTED computed column with the same results. Bummer.
 Seems each computed column must be made from an explicit column which will make this rather complicated.
-At this point, I'll need to prepare full blown functions to do this.
+At this point, I think I'll need to prepare full blown functions to do this.
 
 
 ```SQL
@@ -719,45 +719,9 @@ ALTER TABLE health_lab.newborn_screenings ADD patient_id_suf AS
 ```
 
 Let's make sure that using a function didn't break anything.
-
-
-
-
-Horizontal Line test
-
--
-
---
-
----
-
-----
-
------
-
-
-~~Is this strike through~~
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+Then we'll add the snipped computed columns.
+I have read that using functions rather than direct code is a serious performance hit.
+We shall see. Perhaps PERSISTED will make a bigger difference here?
 
 ```SQL
 SELECT COUNT(1) FROM vital.births b
@@ -771,38 +735,9 @@ WHERE
 		b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) ) )
 	AND s.patient_id IS NOT NULL AND b.inf_hospnum IS NOT NULL
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
---> 12594 in 2:40!!!
-
--- Just kicked off! The count is correct, but the time is likely due to system maintenance.
--- Will have to retry from here if get connected again.
+--> 12594 in 2:45!!! Wow. Nearly 4x as long.
 ```
 
-
-
-
-
-Then we'll add the snipped computed columns.
-I have read that using functions rather than direct code is a serious performance hit.
-We shall see. Perhaps PERSISTED will make a bigger difference here?
 
 ```SQL
 IF OBJECT_ID ( 'health_lab.snip', 'FN' ) IS NOT NULL
@@ -811,11 +746,15 @@ GO
 CREATE FUNCTION health_lab.snip( @str VARCHAR(255) )
 	RETURNS VARCHAR(255)
 BEGIN
-	DECLARE @snipped VARCHAR(255);
+	-- The purpose of this function is to remove the leading M's
+	-- but evenutually converting result to INT, so just REPLACE
+	--DECLARE @snipped VARCHAR(255);
 	--SET @str = LTRIM(RTRIM(@str));
 	SET @str = REPLACE(@str,' ','');
-	SET @snipped = SUBSTRING(@str, 2, LEN(@str)-1);
-	RETURN @snipped;
+	--SET @snipped = SUBSTRING(@str, 2, LEN(@str)-1);
+	SET @str = REPLACE(@str,'M','');
+	--RETURN @snipped;
+	RETURN @str;
 END
 GO
 
@@ -838,9 +777,124 @@ ALTER TABLE health_lab.newborn_screenings ADD patient_id_sufxi AS
 	CAST(health_lab.snip( health_lab.patient_id_suffix( patient_id ) ) AS INT);
 ```
 
+So, while using User Defined Functions, or UDFs, make this more clear,
+the are considered "non-deterministic" and cannot be PERSISTED.
+They are just too slow to be optimal.
+Back to the inline definitions.
+I could certainly create actual columns and fill them on record insertion.
+As these tables would be populated via BULK INSERT, I think that I'll need to add a special option so that the trigger actually fires.
 
-Now with these additional computed columns, 
+So, either overly complex LIKE queries,
+overly complex computed columns,
+very slow, yet clear, UDFs,
+or real columns filled via UDFs and triggered during data load.
 
+
+
+
+
+```SQL
+IF COL_LENGTH('health_lab.newborn_screenings','patient_id_pre') IS NOT NULL
+	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_pre;
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_pre VARCHAR(30);
+GO
+
+IF COL_LENGTH('health_lab.newborn_screenings','patient_id_suf') IS NOT NULL
+	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_suf;
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_suf VARCHAR(30);
+GO
+
+UPDATE health_lab.newborn_screenings
+SET patient_id_pre = health_lab.patient_id_prefix( patient_id );
+
+UPDATE health_lab.newborn_screenings
+SET patient_id_suf = health_lab.patient_id_suffix( patient_id );
+
+SELECT COUNT(1) FROM vital.births b
+JOIN health_lab.newborn_screenings s
+	ON b.inf_hospnum = s.patient_id
+	OR b.inf_hospnum = s.patient_id_pre
+	OR b.inf_hospnum = s.patient_id_suf
+WHERE
+	YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+	AND ( ( b.bth_date = s.birth_date ) OR ( ( b.mom_dob = s.mom_birth_date ) AND
+		b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) ) )
+	AND s.patient_id IS NOT NULL AND b.inf_hospnum IS NOT NULL
+
+--> 12594 in 0:45
+```
+
+This is much clearer. Computed columns are nice, but only for the simple things.
+Let's go ahead and add the others and see how that goes.
+
+
+```SQL
+IF COL_LENGTH('health_lab.newborn_screenings','patient_id_prex') IS NOT NULL
+	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_prex;
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_prex VARCHAR(30);
+GO
+
+IF COL_LENGTH('health_lab.newborn_screenings','patient_id_sufx') IS NOT NULL
+	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_sufx;
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_sufx VARCHAR(30);
+GO
+
+IF COL_LENGTH('health_lab.newborn_screenings','patient_id_prexi') IS NOT NULL
+	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_prexi;
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_prexi VARCHAR(30);
+GO
+
+IF COL_LENGTH('health_lab.newborn_screenings','patient_id_sufxi') IS NOT NULL
+	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_sufxi;
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_sufxi VARCHAR(30);
+GO
+
+UPDATE health_lab.newborn_screenings
+SET patient_id_prex = health_lab.snip( patient_id_pre );
+
+UPDATE health_lab.newborn_screenings
+SET patient_id_sufx = health_lab.snip( patient_id_suf );
+
+UPDATE health_lab.newborn_screenings
+SET patient_id_prexi = CAST( patient_id_prex AS INT )
+WHERE ISNUMERIC( patient_id_prex ) = 1;
+
+UPDATE health_lab.newborn_screenings
+SET patient_id_sufxi = CAST( patient_id_sufx AS INT )
+WHERE ISNUMERIC( patient_id_sufx ) = 1;
+```
+
+Some values are still not numeric so could add the condition `WHERE ISNUMERIC(---) = 1`.
+
+```SQL
+Conversion failed when converting the varchar value 'G######' to data type int.
+```
+
+Some values are too large to CAST AS INT.
+
+```SQL
+The conversion of the varchar value '###########' overflowed an int column.
+```
+
+or even BIGINT
+
+```SQL
+Error converting data type varchar to bigint.
+```
+
+So using a LTRIM trick by converting all zeroes to spaces, calling LTRIM, then converting any spaces back to zeroes.
+LTRIM removes all leading white space.
+
+```SQL
+UPDATE health_lab.newborn_screenings
+SET patient_id_prexi = REPLACE(LTRIM(REPLACE(patient_id_prex, '0', ' ')), ' ', '0');
+
+UPDATE health_lab.newborn_screenings
+SET patient_id_sufxi = REPLACE(LTRIM(REPLACE(patient_id_sufx, '0', ' ')), ' ', '0');
+```
+
+Phew! Observation of all of these generated columns, shows quite a number that serve no purpose.
+However, if we query again with these additional computed columns.
 
 ```SQL
 SELECT COUNT(1) FROM vital.births b
@@ -858,21 +912,144 @@ WHERE
 		b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) ) )
 	AND s.patient_id IS NOT NULL AND b.inf_hospnum IS NOT NULL
 
-
-
+--> 14287 in 1:08
 ```
 
+1693 or 13% more record matches!
+
+So where are we now.
+
+```SQL
+-- Birth records in this desired range
+SELECT COUNT(1) FROM vital.births
+WHERE YEAR(bth_date) = 2015 and MONTH(bth_date) >= 7
+--> 2790
+
+-- They all have a distinct cert_year_num (computed column concatenating the cert_yr and cert_num)
+SELECT COUNT(DISTINCT cert_year_num) FROM vital.births
+WHERE YEAR(bth_date) = 2015 and MONTH(bth_date) >= 7
+--> 2790
+
+-- with a Hospital Number
+SELECT COUNT(DISTINCT cert_year_num)
+FROM vital.births b
+WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+	AND b.inf_hospnum IS NOT NULL  -- There are about 1% that are NULL here too.
+--> 2760
+
+-- joined with 2 simple LIKEs
+SELECT COUNT(DISTINCT cert_year_num)
+FROM vital.births b
+JOIN health_lab.newborn_screenings s
+	ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
+WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+	AND s.patient_id IS NOT NULL   -- There are about 1% that are NULL.
+	AND b.inf_hospnum IS NOT NULL  -- There are about 1% that are NULL here too.
+--> 2456
+
+-- comparing child's birth date and mother's birth date
+SELECT COUNT(DISTINCT cert_year_num) FROM vital.births b
+JOIN health_lab.newborn_screenings s
+  ON s.patient_id LIKE b.inf_hospnum + '%'
+  OR s.patient_id LIKE '%' + b.inf_hospnum
+WHERE
+  YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+  AND ( ( b.bth_date = s.birth_date ) OR ( ( b.mom_dob = s.mom_birth_date ) AND
+    b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) ) )
+  AND s.patient_id IS NOT NULL AND b.inf_hospnum IS NOT NULL
+--> 2449
+
+-- OR joining on extracted column values from the patient id
+SELECT COUNT(DISTINCT cert_year_num) FROM vital.births b
+JOIN health_lab.newborn_screenings s
+  ON b.inf_hospnum = s.patient_id
+  OR b.inf_hospnum = s.patient_id_pre
+  OR b.inf_hospnum = s.patient_id_suf
+  OR b.inf_hospnum = s.patient_id_prex
+  OR b.inf_hospnum = s.patient_id_sufx
+  OR b.inf_hospnum = s.patient_id_prexi
+  OR b.inf_hospnum = s.patient_id_sufxi
+WHERE
+  YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+  AND ( ( b.bth_date = s.birth_date ) OR ( ( b.mom_dob = s.mom_birth_date ) AND
+    b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) ) )
+  AND s.patient_id IS NOT NULL AND b.inf_hospnum IS NOT NULL
+
+--> 2564 in 2:03
+```
+
+2564 or ~92% of 2790 birth records linked to newborn screening data.
 
 
+Having seen where these real column value computations have gone,
+let's revisit the computed columns declaration.
+
+```SQL
+IF COL_LENGTH('health_lab.newborn_screenings','patient_id_pre') IS NOT NULL
+	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_pre;
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_pre AS
+	RTRIM(SUBSTRING(patient_id, 1,
+		ISNULL(NULLIF(CHARINDEX('/',REPLACE(patient_id,'-','/'))-1,-1),LEN(patient_id))
+	)) PERSISTED;
+
+IF COL_LENGTH('health_lab.newborn_screenings','patient_id_suf') IS NOT NULL
+	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_suf;
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_suf AS
+	LTRIM(SUBSTRING(patient_id,
+		ISNULL(NULLIF(CHARINDEX('/',REPLACE(patient_id,'-','/'))+1,1),1),
+		LEN(patient_id)
+	)) PERSISTED;
 
 
+IF COL_LENGTH('health_lab.newborn_screenings','patient_id_prex') IS NOT NULL
+	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_prex;
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_prex AS
+	REPLACE(REPLACE(SUBSTRING(patient_id, 1,
+		ISNULL(NULLIF(CHARINDEX('/',REPLACE(patient_id,'-','/'))-1,-1),LEN(patient_id))
+	),' ',''),'M','') PERSISTED;
+
+IF COL_LENGTH('health_lab.newborn_screenings','patient_id_sufx') IS NOT NULL
+	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_sufx;
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_sufx AS
+	REPLACE(REPLACE(SUBSTRING(patient_id,
+		ISNULL(NULLIF(CHARINDEX('/',REPLACE(patient_id,'-','/'))+1,1),1),
+		LEN(patient_id)
+	),' ',''),'M','') PERSISTED;
 
 
+IF COL_LENGTH('health_lab.newborn_screenings','patient_id_prexi') IS NOT NULL
+	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_prexi;
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_prexi AS
+	REPLACE(LTRIM(REPLACE(
+	REPLACE(REPLACE(SUBSTRING(patient_id, 1,
+		ISNULL(NULLIF(CHARINDEX('/',REPLACE(patient_id,'-','/'))-1,-1),LEN(patient_id))
+	),' ',''),'M','')
+	, '0', ' ')), ' ', '0') PERSISTED;
+
+IF COL_LENGTH('health_lab.newborn_screenings','patient_id_sufxi') IS NOT NULL
+	ALTER TABLE health_lab.newborn_screenings DROP COLUMN patient_id_sufxi;
+ALTER TABLE health_lab.newborn_screenings ADD patient_id_sufxi AS
+	REPLACE(LTRIM(REPLACE(
+	REPLACE(REPLACE(SUBSTRING(patient_id,
+		ISNULL(NULLIF(CHARINDEX('/',REPLACE(patient_id,'-','/'))+1,1),1),
+		LEN(patient_id)
+	),' ',''),'M','')
+	, '0', ' ')), ' ', '0') PERSISTED;
+```
+
+Same query, same results, but in 11:24 when NOT PERSISTED!
+Same query, same results, but only 1:04 when PERSISTED!
+I'm rather pleasantly surprised at that performance.
+That's twice as fast as using standard columns!
+It's not as pretty, but it won't require triggers or stored procedures.
+And for some reason its faster. Bonus.
 
 
-
-
-
+Another method of getting a number without leading zeroes is ...
+```SQL
+SUBSTRING(str_col, PATINDEX('%[^0]%', str_col+'.'), LEN(str_col))
+```
+however, this method requires specifying the variable 3 times and when doing as one calculation, this isn't realistically possible.
 
 
 
@@ -918,7 +1095,7 @@ WHERE
 #### Fuzzy Matching On Names
 
 
-So the other 341 of the 2790 birth records must be matched an other way.
+So the other 226 of the 2790 birth records must be matched an other way.
 
 The current screening data set only has these fields that could be useful in linking.
 
