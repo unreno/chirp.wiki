@@ -43,7 +43,11 @@ As there is no birth county, I am filtering on a group of zip codes
 ```SQL
 SELECT YEAR(birth_date) AS birth_year, MONTH(birth_date) AS birth_month, COUNT(1) AS count
 FROM health_lab.newborn_screenings
-WHERE zip_code IN ( '89402', '89405', '89412', '89424', '89431', '89432', '89433', '89434', '89435', '89436', '89439', '89441', '89442', '89450', '89451', '89452', '89501', '89502', '89503', '89504', '89505', '89506', '89507', '89508', '89509', '89510', '89511', '89512', '89513', '89515', '89519', '89520', '89521', '89523', '89533', '89555', '89557', '89570', '89595', '89599', '89704' )
+WHERE zip_code IN ( '89402', '89405', '89412', '89424', '89431', '89432', '89433',
+	'89434', '89435', '89436', '89439', '89441', '89442', '89450', '89451', '89452',
+	'89501', '89502', '89503', '89504', '89505', '89506', '89507', '89508', '89509',
+	'89510', '89511', '89512', '89513', '89515', '89519', '89520', '89521', '89523',
+	'89533', '89555', '89557', '89570', '89595', '89599', '89704' )
 GROUP BY YEAR(birth_date), MONTH(birth_date)
 ORDER BY YEAR(birth_date), MONTH(birth_date)
 ```
@@ -105,7 +109,11 @@ WHERE YEAR(bth_date) = 2015 and MONTH(bth_date) >= 7
 
 ```SQL
 SELECT COUNT(1) FROM health_lab.newborn_screenings
-WHERE zip_code IN ( '89402', '89405', '89412', '89424', '89431', '89432', '89433', '89434', '89435', '89436', '89439', '89441', '89442', '89450', '89451', '89452', '89501', '89502', '89503', '89504', '89505', '89506', '89507', '89508', '89509', '89510', '89511', '89512', '89513', '89515', '89519', '89520', '89521', '89523', '89533', '89555', '89557', '89570', '89595', '89599', '89704' )
+WHERE zip_code IN ( '89402', '89405', '89412', '89424', '89431', '89432', '89433',
+	'89434', '89435', '89436', '89439', '89441', '89442', '89450', '89451', '89452',
+	'89501', '89502', '89503', '89504', '89505', '89506', '89507', '89508', '89509',
+	'89510', '89511', '89512', '89513', '89515', '89519', '89520', '89521', '89523',
+	'89533', '89555', '89557', '89570', '89595', '89599', '89704' )
 AND YEAR(birth_date) = 2015 and MONTH(birth_date) >= 7
 
 --> 15507
@@ -114,7 +122,11 @@ AND YEAR(birth_date) = 2015 and MONTH(birth_date) >= 7
 
 ```SQL
 SELECT COUNT(DISTINCT kit_number) FROM health_lab.newborn_screenings
-WHERE zip_code IN ( '89402', '89405', '89412', '89424', '89431', '89432', '89433', '89434', '89435', '89436', '89439', '89441', '89442', '89450', '89451', '89452', '89501', '89502', '89503', '89504', '89505', '89506', '89507', '89508', '89509', '89510', '89511', '89512', '89513', '89515', '89519', '89520', '89521', '89523', '89533', '89555', '89557', '89570', '89595', '89599', '89704' )
+WHERE zip_code IN ( '89402', '89405', '89412', '89424', '89431', '89432', '89433',
+	'89434', '89435', '89436', '89439', '89441', '89442', '89450', '89451', '89452',
+	'89501', '89502', '89503', '89504', '89505', '89506', '89507', '89508', '89509',
+	'89510', '89511', '89512', '89513', '89515', '89519', '89520', '89521', '89523',
+	'89533', '89555', '89557', '89570', '89595', '89599', '89704' )
 AND YEAR(birth_date) = 2015 and MONTH(birth_date) >= 7
 
 --> 5165
@@ -487,7 +499,7 @@ Gonna have to optimize this.
 
 
 
-#### New info
+#### Better joining by splitting the patient id
 
 I just noticed that some patient id's are of the format
 M(inf_hospnum) / (unknown number) or
@@ -561,7 +573,11 @@ SELECT DISTINCT
     ,' ','') ,'0','') ,'1','') ,'2','') ,'3','') ,'4','')
     ,'5','') ,'6','') ,'7','') ,'8','') ,'9','')
 FROM health_lab.newborn_screenings
-WHERE zip_code IN ( '89402', '89405', '89412', '89424', '89431', '89432', '89433', '89434', '89435', '89436', '89439', '89441', '89442', '89450', '89451', '89452', '89501', '89502', '89503', '89504', '89505', '89506', '89507', '89508', '89509', '89510', '89511', '89512', '89513', '89515', '89519', '89520', '89521', '89523', '89533', '89555', '89557', '89570', '89595', '89599', '89704' )
+WHERE zip_code IN ( '89402', '89405', '89412', '89424', '89431', '89432', '89433',
+	'89434', '89435', '89436', '89439', '89441', '89442', '89450', '89451', '89452',
+	'89501', '89502', '89503', '89504', '89505', '89506', '89507', '89508', '89509',
+	'89510', '89511', '89512', '89513', '89515', '89519', '89520', '89521', '89523',
+	'89533', '89555', '89557', '89570', '89595', '89599', '89704' )
 ```
 
 Observation of the results yields only a handful of letters, slashes and dashes.
@@ -587,6 +603,8 @@ This should give identical results to using the LIKE comparisons.
 Actually, given that the LIKE comparison paid no attention to the central characters, the results will likely be less.
 
 So let's create 2 computed columns containing the results of just splitting the patient id.
+
+##### Computed Columns
 
 ```SQL
 IF COL_LENGTH('health_lab.newborn_screenings','patient_id_pre') IS NOT NULL
@@ -691,6 +709,7 @@ Tried on the PERSISTED computed column with the same results. Bummer.
 Seems each computed column must be made from an explicit column which will make this rather complicated.
 At this point, I think I'll need to prepare full blown functions to do this.
 
+##### User Defined Functions
 
 ```SQL
 IF OBJECT_ID ( 'health_lab.patient_id_prefix', 'FN' ) IS NOT NULL
@@ -803,7 +822,7 @@ or real columns filled via UDFs and triggered during data load.
 
 
 
-
+##### Actual Columns
 
 ```SQL
 IF COL_LENGTH('health_lab.newborn_screenings','patient_id_pre') IS NOT NULL
@@ -992,6 +1011,9 @@ WHERE
 
 2564 or ~92% of 2790 birth records linked to newborn screening data.
 
+
+##### Computed Columns Revisited
+
 Having seen where these real column value computations have gone,
 let's revisit the computed columns declaration.
 
@@ -1063,9 +1085,7 @@ SUBSTRING(str_col, PATINDEX('%[^0]%', str_col+'.'), LEN(str_col))
 however, this method requires specifying the variable 3 times and when doing as one calculation, this isn't realistically possible.
 
 
-
-
-
+A quick test of the effectiveness of the computed columns.
 
 ```SQL
 INSERT INTO health_lab.newborn_screenings (kit_number,patient_id) VALUES
@@ -1073,27 +1093,30 @@ INSERT INTO health_lab.newborn_screenings (kit_number,patient_id) VALUES
 	('test','  M000123456   /  M000987654  '),
 	('test','  M000123456 -  M000987654  '),
 	('test','  M000123456/M000987654  '),
-	('test','  M000123456-M000987654  ')
+	('test','  M000123456-M000987654  ');
 SELECT patient_id, patient_id_pre, patient_id_prex, patient_id_prexi,
 	patient_id_suf, patient_id_sufx, patient_id_sufxi
-FROM health_lab.newborn_screenings s
-WHERE s.kit_number = 'test'
+	FROM health_lab.newborn_screenings
+	WHERE kit_number = 'test';
 DELETE FROM health_lab.newborn_screenings
-WHERE health_lab.newborn_screenings.kit_number = 'test'
+	WHERE kit_number = 'test';
 ```
 
 It should be noted that the above logic does not properly split the patient id if it is separated by just white space.
-It needs optimized. I also noticed what appears to be an unnecessary LTRIM lingering in the code.
-Does it matter?
+It needs optimized. But does it matter?
 
 ```SQL
-SELECT DISTINCT( LTRIM( RTRIM( REPLACE( REPLACE( REPLACE( REPLACE( REPLACE( 
+SELECT DISTINCT( LTRIM( RTRIM( REPLACE( REPLACE( REPLACE( REPLACE( REPLACE(
 	REPLACE( REPLACE( REPLACE( REPLACE( REPLACE( patient_id
 		,'0','x') ,'1','x') ,'2','x') ,'3','x') ,'4','x')
 		,'5','x') ,'6','x') ,'7','x') ,'8','x') ,'9','x')
 	) ) )
 FROM health_lab.newborn_screenings
-WHERE zip_code IN ( '89402', '89405', '89412', '89424', '89431', '89432', '89433', '89434', '89435', '89436', '89439', '89441', '89442', '89450', '89451', '89452', '89501', '89502', '89503', '89504', '89505', '89506', '89507', '89508', '89509', '89510', '89511', '89512', '89513', '89515', '89519', '89520', '89521', '89523', '89533', '89555', '89557', '89570', '89595', '89599', '89704' )
+WHERE zip_code IN ( '89402', '89405', '89412', '89424', '89431', '89432', '89433',
+	'89434', '89435', '89436', '89439', '89441', '89442', '89450', '89451', '89452',
+	'89501', '89502', '89503', '89504', '89505', '89506', '89507', '89508', '89509',
+	'89510', '89511', '89512', '89513', '89515', '89519', '89520', '89521', '89523',
+	'89533', '89555', '89557', '89570', '89595', '89599', '89704' )
 AND patient_id LIKE '% %'
 ```
 
@@ -1130,7 +1153,8 @@ AND patient_id LIKE '% %'
 | xxxxxxxxx/ xxxxxxx
 | xxxxxxxxxx / xxxxxxx
 
-Observation, says No. All results that contain a space also contain a dash or slash.
+Observation, says No.
+All results from the current data set that contain a space also contain a dash or slash.
 
 
 
@@ -1148,21 +1172,31 @@ Observation, says No. All results that contain a space also contain a dash or sl
 
 
 
+
+
+
+
+
+#### Non matches
+
+Let's investigate the other fields and see what else matches on the matches so we can see why some didn't.
 
 
 ```SQL
+IF OBJECT_ID('tempdb..#meddling', 'U') IS NOT NULL 
+	DROP TABLE #meddling;
 SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.birth_date, b.bth_date, 
-	s.mom_birth_date, b.mom_dob, 
+	s.birth_date, b.bth_date,
+	s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir,
 	s.last_name, b.name_sur,
 	s.address, b.mom_address,
-	s.city, bin.decode('vital','births','mom_rci',b.mom_rci),
+	s.city, bin.decode('vital','births','mom_rci',b.mom_rci) AS mom_rci,
 	s.zip_code, b.mom_rzip,
 	s.mom_first_name, b.mom_fnam,
 	s.mom_surname, b.mom_snam,
 	s.mom_maiden_name, b.maiden_n,
-	s.contact_facility, bin.decode('vital','births','facility',b.facility)
+	s.contact_facility, bin.decode('vital','births','facility',b.facility) AS facility
 INTO #meddling
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
@@ -1173,8 +1207,9 @@ JOIN health_lab.newborn_screenings s
   OR b.inf_hospnum = s.patient_id_sufx
   OR b.inf_hospnum = s.patient_id_prexi
   OR b.inf_hospnum = s.patient_id_sufxi
+WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 
---> 16263
+--> 14335
 ```
 
 
