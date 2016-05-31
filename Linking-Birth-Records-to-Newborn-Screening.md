@@ -231,10 +231,10 @@ So 88% of the birth records have an infant's hospnum that is the beginning or en
 SELECT DISTINCT cert_year_num, kit_number
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
-  ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
+	ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
-  AND s.patient_id IS NOT NULL   -- There are about 1% that are NULL.
-  AND b.inf_hospnum IS NOT NULL  -- There are about 1% that are NULL here too.
+	AND s.patient_id IS NOT NULL   -- There are about 1% that are NULL.
+	AND b.inf_hospnum IS NOT NULL  -- There are about 1% that are NULL here too.
 ORDER BY cert_year_num
 
 --> 4521 records
@@ -247,10 +247,10 @@ This suggests that most have 2 kits.
 SELECT DISTINCT cert_year_num, kit_number, inf_hospnum, patient_id
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
-  ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
+	ON s.patient_id LIKE b.inf_hospnum + '%' OR s.patient_id LIKE '%' + b.inf_hospnum
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
-  AND s.patient_id IS NOT NULL   -- There are about 1% that are NULL.
-  AND b.inf_hospnum IS NOT NULL  -- There are about 1% that are NULL here too.
+	AND s.patient_id IS NOT NULL   -- There are about 1% that are NULL.
+	AND b.inf_hospnum IS NOT NULL  -- There are about 1% that are NULL here too.
 ORDER BY cert_year_num
 
 --> 4522 records ?
@@ -568,10 +568,10 @@ Let's begin by investigating the contents of the patient id column.
 
 ```SQL
 SELECT DISTINCT
-  REPLACE( REPLACE( REPLACE( REPLACE( REPLACE( REPLACE(
-  REPLACE( REPLACE( REPLACE( REPLACE( REPLACE( patient_id
-    ,' ','') ,'0','') ,'1','') ,'2','') ,'3','') ,'4','')
-    ,'5','') ,'6','') ,'7','') ,'8','') ,'9','')
+	REPLACE( REPLACE( REPLACE( REPLACE( REPLACE( REPLACE(
+	REPLACE( REPLACE( REPLACE( REPLACE( REPLACE( patient_id
+		,' ','') ,'0','') ,'1','') ,'2','') ,'3','') ,'4','')
+		,'5','') ,'6','') ,'7','') ,'8','') ,'9','')
 FROM health_lab.newborn_screenings
 WHERE zip_code IN ( '89402', '89405', '89412', '89424', '89431', '89432', '89433',
 	'89434', '89435', '89436', '89439', '89441', '89442', '89450', '89451', '89452',
@@ -913,8 +913,8 @@ or even BIGINT
 Error converting data type varchar to bigint.
 ```
 
-So using a LTRIM trick by converting all zeroes to spaces, calling LTRIM, then converting any spaces back to zeroes.
-LTRIM removes all leading white space.
+So using a LTRIM trick by converting all zeroes to spaces, calling LTRIM, which removes all leading white space, then converting any spaces back to zeroes.
+This only works if the initial string doesn't have any spaces as they will be converted to zeroes in the end and corrupt the string.
 
 ```SQL
 UPDATE health_lab.newborn_screenings
@@ -981,30 +981,30 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 -- comparing child's birth date and mother's birth date
 SELECT COUNT(DISTINCT cert_year_num) FROM vital.births b
 JOIN health_lab.newborn_screenings s
-  ON s.patient_id LIKE b.inf_hospnum + '%'
-  OR s.patient_id LIKE '%' + b.inf_hospnum
+	ON s.patient_id LIKE b.inf_hospnum + '%'
+	OR s.patient_id LIKE '%' + b.inf_hospnum
 WHERE
-  YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
-  AND ( ( b.bth_date = s.birth_date ) OR ( ( b.mom_dob = s.mom_birth_date ) AND
-    b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) ) )
-  AND s.patient_id IS NOT NULL AND b.inf_hospnum IS NOT NULL
+	YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+	AND ( ( b.bth_date = s.birth_date ) OR ( ( b.mom_dob = s.mom_birth_date ) AND
+		b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) ) )
+	AND s.patient_id IS NOT NULL AND b.inf_hospnum IS NOT NULL
 --> 2449
 
 -- OR joining on extracted column values from the patient id
 SELECT COUNT(DISTINCT cert_year_num) FROM vital.births b
 JOIN health_lab.newborn_screenings s
-  ON b.inf_hospnum = s.patient_id
-  OR b.inf_hospnum = s.patient_id_pre
-  OR b.inf_hospnum = s.patient_id_suf
-  OR b.inf_hospnum = s.patient_id_prex
-  OR b.inf_hospnum = s.patient_id_sufx
-  OR b.inf_hospnum = s.patient_id_prexi
-  OR b.inf_hospnum = s.patient_id_sufxi
+	ON b.inf_hospnum = s.patient_id
+	OR b.inf_hospnum = s.patient_id_pre
+	OR b.inf_hospnum = s.patient_id_suf
+	OR b.inf_hospnum = s.patient_id_prex
+	OR b.inf_hospnum = s.patient_id_sufx
+	OR b.inf_hospnum = s.patient_id_prexi
+	OR b.inf_hospnum = s.patient_id_sufxi
 WHERE
-  YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
-  AND ( ( b.bth_date = s.birth_date ) OR ( ( b.mom_dob = s.mom_birth_date ) AND
-    b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) ) )
-  AND s.patient_id IS NOT NULL AND b.inf_hospnum IS NOT NULL
+	YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+	AND ( ( b.bth_date = s.birth_date ) OR ( ( b.mom_dob = s.mom_birth_date ) AND
+		b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) ) )
+	AND s.patient_id IS NOT NULL AND b.inf_hospnum IS NOT NULL
 
 --> 2564 in 2:03
 ```
@@ -1177,14 +1177,30 @@ All results from the current data set that contain a space also contain a dash o
 
 
 
+
+
+
+
+
+
+
+
+
+TODO
+
+
+
+
+
+
 #### Non matches
 
 Let's investigate the other fields and see what else matches on the matches so we can see why some didn't.
 
 
 ```SQL
-IF OBJECT_ID('tempdb..#meddling', 'U') IS NOT NULL 
-	DROP TABLE #meddling;
+IF OBJECT_ID('health_lab.linked_records', 'U') IS NOT NULL 
+	DROP TABLE health_lab.linked_records;
 SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	s.birth_date, b.bth_date,
 	s.mom_birth_date, b.mom_dob,
@@ -1197,28 +1213,28 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	s.zip_code, b.mom_rzip,
 	s.address, b.mom_address,
 	s.city, bin.decode('vital','births','mom_rci',b.mom_rci) AS mom_rci
-INTO #meddling
+INTO health_lab.linked_records
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
-  ON b.inf_hospnum = s.patient_id
-  OR b.inf_hospnum = s.patient_id_pre
-  OR b.inf_hospnum = s.patient_id_suf
-  OR b.inf_hospnum = s.patient_id_prex
-  OR b.inf_hospnum = s.patient_id_sufx
-  OR b.inf_hospnum = s.patient_id_prexi
-  OR b.inf_hospnum = s.patient_id_sufxi
+	ON b.inf_hospnum = s.patient_id
+	OR b.inf_hospnum = s.patient_id_pre
+	OR b.inf_hospnum = s.patient_id_suf
+	OR b.inf_hospnum = s.patient_id_prex
+	OR b.inf_hospnum = s.patient_id_sufx
+	OR b.inf_hospnum = s.patient_id_prexi
+	OR b.inf_hospnum = s.patient_id_sufxi
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 
---> 14335
+--> 14335 in 5:00
 ```
 
 ```SQL
-SELECT COUNT(DISTINCT cert_year_num) FROM #meddling
-  WHERE ( ( bth_date = birth_date ) OR ( ( mom_dob = mom_birth_date ) AND
-    bth_date BETWEEN DATEADD(day,-8,birth_date) AND DATEADD(day,8,birth_date) ) )
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+	WHERE ( ( bth_date = birth_date ) OR ( ( mom_dob = mom_birth_date ) AND
+		bth_date BETWEEN DATEADD(day,-8,birth_date) AND DATEADD(day,8,birth_date) ) )
 --> 2564
 
-SELECT * FROM #meddling
+SELECT * FROM health_lab.linked_records
 	WHERE ( ( bth_date = birth_date ) OR ( ( mom_dob = mom_birth_date ) AND
 		bth_date BETWEEN DATEADD(day,-8,birth_date) AND DATEADD(day,8,birth_date) ) )
 ```
@@ -1246,9 +1262,36 @@ This makes it not terribly helpful.
 
 
 
+
+
+
 #### Fuzzy Matching On Names
 
 So the other 226 of the 2790 birth records must be matched an other way.
+
+Let's look at those unlinked records.
+
+```SQL
+SELECT cert_year_num, b.inf_hospnum,
+	b.bth_date,
+	b.mom_dob,
+	b.name_fir,
+	b.name_sur,
+	b.mom_fnam,
+	b.mom_snam,
+	b.maiden_n,
+	bin.decode('vital','births','facility',b.facility) AS facility,
+	b.mom_rzip,
+	b.mom_address,
+	bin.decode('vital','births','mom_rci',b.mom_rci) AS mom_rci
+FROM vital.births b WHERE cert_year_num NOT IN (
+	SELECT DISTINCT cert_year_num FROM health_lab.linked_records
+		WHERE ( ( bth_date = birth_date ) OR ( ( mom_dob = mom_birth_date ) AND
+			bth_date BETWEEN DATEADD(day,-8,birth_date) AND DATEADD(day,8,birth_date) ) )
+) AND YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+
+--> 226
+```
 
 The current screening data set only has these fields that could be useful in linking.
 
@@ -1275,6 +1318,9 @@ and likely with the SQL function DIFFERENCE, which uses SOUNDEX.
 I did some previous meddling.
 My function bin.strip removes spaces, dashes, and apostrophes.
 
+City and facility will likely be unhelpful as they are simply not distinctive.
+
+
 ```SQL
 IF OBJECT_ID ( 'bin.strip', 'FN' ) IS NOT NULL
 	DROP FUNCTION bin.strip;
@@ -1282,10 +1328,10 @@ GO
 CREATE FUNCTION bin.strip( @str VARCHAR(255) )
 	RETURNS VARCHAR(255)
 BEGIN
-	SET @str = REPLACE(@str,'''','')
-	SET @str = REPLACE(@str, ' ','')
-	SET @str = REPLACE(@str, '-','')
-	RETURN @str
+	RETURN REPLACE( REPLACE( REPLACE( @str
+		, '-','')
+		, ' ','')
+		,'''','')
 END
 GO
 ```
