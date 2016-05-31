@@ -90,6 +90,18 @@ WHERE YEAR(bth_date) = 2015 and MONTH(bth_date) >= 7
 --> 2790
 ```
 
+Some of the birth records have NULL for the hospital number.
+
+```SQL
+SELECT COUNT(1) FROM vital.births
+WHERE YEAR(bth_date) = 2015 and MONTH(bth_date) >= 7
+	AND inf_hospnum IS NOT NULL
+
+--> 2760
+```
+
+
+
 
 ```SQL
 SELECT COUNT(1) FROM health_lab.newborn_screenings
@@ -492,7 +504,7 @@ OR s.patient_id LIKE 'M00' + b.inf_hospnum + '[ /]%'
 
 This yielded 244 matches to kit numbers.
 
-It should be noted that some inf_hospnums do start with an M.  Also D, JS, and oe.
+It should be noted that some hospital numbers do start with an M.  Also D, JS, and oe.
 
 I've also noticed the same, but just with leading zeroes.
 Perhaps look for and strip leading characters, then cast as integer to remove leading zeroes?
@@ -980,7 +992,6 @@ WHERE
 
 2564 or ~92% of 2790 birth records linked to newborn screening data.
 
-
 Having seen where these real column value computations have gone,
 let's revisit the computed columns declaration.
 
@@ -1056,6 +1067,70 @@ however, this method requires specifying the variable 3 times and when doing as 
 
 
 
+```SQL
+INSERT INTO health_lab.newborn_screenings (kit_number,patient_id) VALUES
+	('test','  M000123456 M000987654  '),
+	('test','  M000123456   /  M000987654  '),
+	('test','  M000123456 -  M000987654  '),
+	('test','  M000123456/M000987654  '),
+	('test','  M000123456-M000987654  ')
+SELECT patient_id, patient_id_pre, patient_id_prex, patient_id_prexi,
+	patient_id_suf, patient_id_sufx, patient_id_sufxi
+FROM health_lab.newborn_screenings s
+WHERE s.kit_number = 'test'
+DELETE FROM health_lab.newborn_screenings
+WHERE health_lab.newborn_screenings.kit_number = 'test'
+```
+
+It should be noted that the above logic does not properly split the patient id if it is separated by just white space.
+It needs optimized. I also noticed what appears to be an unnecessary LTRIM lingering in the code.
+Does it matter?
+
+```SQL
+SELECT DISTINCT( LTRIM( RTRIM( REPLACE( REPLACE( REPLACE( REPLACE( REPLACE( 
+	REPLACE( REPLACE( REPLACE( REPLACE( REPLACE( patient_id
+		,'0','x') ,'1','x') ,'2','x') ,'3','x') ,'4','x')
+		,'5','x') ,'6','x') ,'7','x') ,'8','x') ,'9','x')
+	) ) )
+FROM health_lab.newborn_screenings
+WHERE zip_code IN ( '89402', '89405', '89412', '89424', '89431', '89432', '89433', '89434', '89435', '89436', '89439', '89441', '89442', '89450', '89451', '89452', '89501', '89502', '89503', '89504', '89505', '89506', '89507', '89508', '89509', '89510', '89511', '89512', '89513', '89515', '89519', '89520', '89521', '89523', '89533', '89555', '89557', '89570', '89595', '89599', '89704' )
+AND patient_id LIKE '% %'
+```
+
+| patient id format
+| -----------------
+| M xxxxxxx/ Vxxxxxxx
+| MR xxxxxxx
+| MR xxxxxxx/Vxxxxxxx
+| MR xxxxxxx/xxxxxxx
+| MR xxxxxxxxx
+| MR xxxxxxxxx/Vxxxxxxx
+| Mxxxxxx / xxxxxxx
+| Mxxxxxxx / Vxxxxxxx
+| Mxxxxxxx / xxxxxxx
+| Mxxxxxxxxx / Vxxxxxxx
+| Mxxxxxxxxx / xxxxxxx
+| Mxxxxxxxxx/ Vxxxxxxx
+| xxxxxx / xxxxxxx
+| xxxxxx/ xxxxxxx
+| xxxxxxx
+| xxxxxxx - xxxxxxx
+| xxxxxxx / Vxxxxxxx
+| xxxxxxx / xxxxxxx
+| xxxxxxx / xxxxxxxx
+| xxxxxxx/ Dxxxxxxxxx
+| xxxxxxx/ M xxxxxxx
+| xxxxxxx/ Vxxxxxxx
+| xxxxxxx/ xxxxxxx
+| xxxxxxx/xxxxxxx
+| xxxxxxx/xxxxxxx -xxxxxxxxx
+| xxxxxxxx / xxxxxxx
+| xxxxxxxxx / xxxxxxx
+| xxxxxxxxx / xxxxxxxxxx
+| xxxxxxxxx/ xxxxxxx
+| xxxxxxxxxx / xxxxxxx
+
+Observation, says No. All results that contain a space also contain a dash or slash.
 
 
 
@@ -1072,6 +1147,35 @@ however, this method requires specifying the variable 3 times and when doing as 
 
 
 
+
+
+
+```SQL
+SELECT cert_year_num, b.inf_hospnum, s.patient_id,
+	s.birth_date, b.bth_date, 
+	s.mom_birth_date, b.mom_dob, 
+	s.first_name, b.name_fir,
+	s.last_name, b.name_sur,
+	s.address, b.mom_address,
+	s.city, bin.decode('vital','births','mom_rci',b.mom_rci),
+	s.zip_code, b.mom_rzip,
+	s.mom_first_name, b.mom_fnam,
+	s.mom_surname, b.mom_snam,
+	s.mom_maiden_name, b.maiden_n,
+	s.contact_facility, bin.decode('vital','births','facility',b.facility)
+INTO #meddling
+FROM vital.births b
+JOIN health_lab.newborn_screenings s
+  ON b.inf_hospnum = s.patient_id
+  OR b.inf_hospnum = s.patient_id_pre
+  OR b.inf_hospnum = s.patient_id_suf
+  OR b.inf_hospnum = s.patient_id_prex
+  OR b.inf_hospnum = s.patient_id_sufx
+  OR b.inf_hospnum = s.patient_id_prexi
+  OR b.inf_hospnum = s.patient_id_sufxi
+
+--> 16263
+```
 
 
 
@@ -1093,7 +1197,6 @@ however, this method requires specifying the variable 3 times and when doing as 
 
 
 #### Fuzzy Matching On Names
-
 
 So the other 226 of the 2790 birth records must be matched an other way.
 
