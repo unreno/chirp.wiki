@@ -1190,13 +1190,13 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir,
 	s.last_name, b.name_sur,
-	s.address, b.mom_address,
-	s.city, bin.decode('vital','births','mom_rci',b.mom_rci) AS mom_rci,
-	s.zip_code, b.mom_rzip,
 	s.mom_first_name, b.mom_fnam,
 	s.mom_surname, b.mom_snam,
 	s.mom_maiden_name, b.maiden_n,
-	s.contact_facility, bin.decode('vital','births','facility',b.facility) AS facility
+	s.contact_facility, bin.decode('vital','births','facility',b.facility) AS facility,
+	s.zip_code, b.mom_rzip,
+	s.address, b.mom_address,
+	s.city, bin.decode('vital','births','mom_rci',b.mom_rci) AS mom_rci
 INTO #meddling
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
@@ -1211,6 +1211,21 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 
 --> 14335
 ```
+
+```SQL
+SELECT COUNT(DISTINCT cert_year_num) FROM #meddling
+  WHERE ( ( bth_date = birth_date ) OR ( ( mom_dob = mom_birth_date ) AND
+    bth_date BETWEEN DATEADD(day,-8,birth_date) AND DATEADD(day,8,birth_date) ) )
+--> 2564
+
+SELECT * FROM #meddling
+	WHERE ( ( bth_date = birth_date ) OR ( ( mom_dob = mom_birth_date ) AND
+		bth_date BETWEEN DATEADD(day,-8,birth_date) AND DATEADD(day,8,birth_date) ) )
+```
+
+The contact facility is not always the same for each child.
+This makes it not terribly helpful.
+
 
 
 
