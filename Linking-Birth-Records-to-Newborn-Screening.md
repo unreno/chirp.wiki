@@ -1490,7 +1490,7 @@ JOIN health_lab.newborn_screenings s
 
 
 
-#### Final Solution
+#### Nearing the Final Solution
 
 These complex OR JOINs are resulting in many matches for the same birth records that are muddying the water.
 Its surprising how many children are born on the same day to mother's also born on the same day in the same zip code.
@@ -1500,32 +1500,32 @@ Ultimately, I think that it may be best to, rather than one large query, do a se
 
 Here, I am simply inserting them into a temp table but ultimately these would be modified and inserted into the identifiers table.
 
-0. Match all of ...
+1. Match all of ...
 	0. hospital number / patient id (sub ids)
 	0. birth dates match
 	0. mother's birth dates match
 	0. zip codes match
-0. Match all of ...
+2. Match all of ...
 	0. hospital number / patient id (sub ids)
 	0. birth dates ( within 8 days )
 	0. mother's birth dates match
 	0. zip codes match
-0. Match all of ...
+3. Match all of ...
 	0. hospital number / patient id (sub ids)
 	0. birth dates ( within 8 days )
 	0. mother's birth dates match
-0. Match all of ...
+4. Match all of ...
 	0. hospital number / patient id (sub ids)
 	0. birth dates ( within 8 days )
 	0. zip codes match
-0. Match all of ...
+5. Match all of ...
 	0. hospital number / patient id (sub ids)
 	0. birth dates match
-0. Match all of ...
+6. Match all of ...
 	0. birth dates match
 	0. mother's birth dates match
 	0. zip codes match
-0. Match all of ...
+7. Match all of ...
 	0. mother's birth dates match
 	0. birth dates ( within 8 days )
 	0. zip codes match
@@ -1536,15 +1536,12 @@ IF OBJECT_ID('health_lab.linked_records', 'U') IS NOT NULL
 	DROP TABLE health_lab.linked_records;
 SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	s.accession_kit_number, b.plurality,
-	s.birth_date, b.bth_date,
-	s.mom_birth_date, b.mom_dob,
-	s.first_name, b.name_fir,
-	s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam,
-	s.mom_surname, b.mom_snam,
+	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
+	s.first_name, b.name_fir, s.last_name, b.name_sur,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
 	s.mom_maiden_name, b.maiden_n,
-	s.zip_code, b.mom_rzip,
-	s.address, b.mom_address
+	s.zip_code, b.mom_rzip, s.address, b.mom_address,
+	CAST('hospnum, dob, mom dob, zip' AS VARCHAR(255)) AS match_method
 INTO health_lab.linked_records
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
@@ -1566,15 +1563,12 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 INSERT INTO health_lab.linked_records
 SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	s.accession_kit_number, b.plurality,
-	s.birth_date, b.bth_date,
-	s.mom_birth_date, b.mom_dob,
-	s.first_name, b.name_fir,
-	s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam,
-	s.mom_surname, b.mom_snam,
+	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
+	s.first_name, b.name_fir, s.last_name, b.name_sur,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
 	s.mom_maiden_name, b.maiden_n,
-	s.zip_code, b.mom_rzip,
-	s.address, b.mom_address
+	s.zip_code, b.mom_rzip, s.address, b.mom_address,
+	'hospnum, dob+/-8, mom dob, zip' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
 	ON ( b.inf_hospnum = s.patient_id
@@ -1588,8 +1582,8 @@ JOIN health_lab.newborn_screenings s
 	AND b.mom_dob = s.mom_birth_date
 	AND CAST(b.mom_rzip AS VARCHAR) = s.zip_code
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
---	AND cert_year_num NOT IN (SELECT DISTINCT cert_year_num FROM health_lab.linked_records)
-	AND accession_kit_number NOT IN (SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
+	AND accession_kit_number NOT IN (
+		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
 --> 53 in 0:30
 -- 2233 DISTINCT cert_year_num (10 more)
@@ -1597,15 +1591,12 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 INSERT INTO health_lab.linked_records
 SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	s.accession_kit_number, b.plurality,
-	s.birth_date, b.bth_date,
-	s.mom_birth_date, b.mom_dob,
-	s.first_name, b.name_fir,
-	s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam,
-	s.mom_surname, b.mom_snam,
+	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
+	s.first_name, b.name_fir, s.last_name, b.name_sur,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
 	s.mom_maiden_name, b.maiden_n,
-	s.zip_code, b.mom_rzip,
-	s.address, b.mom_address
+	s.zip_code, b.mom_rzip, s.address, b.mom_address,
+	'hospnum, dob+/-8, mom dob' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
 	ON ( b.inf_hospnum = s.patient_id
@@ -1618,8 +1609,8 @@ JOIN health_lab.newborn_screenings s
 	AND b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date)
 	AND b.mom_dob = s.mom_birth_date
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
---	AND cert_year_num NOT IN (SELECT DISTINCT cert_year_num FROM health_lab.linked_records)
-	AND accession_kit_number NOT IN (SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
+	AND accession_kit_number NOT IN (
+		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
 --> 1299 in 0:30
 -- 2480 DISTINCT cert_year_num (247 more)
@@ -1627,15 +1618,12 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 INSERT INTO health_lab.linked_records
 SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	s.accession_kit_number, b.plurality,
-	s.birth_date, b.bth_date,
-	s.mom_birth_date, b.mom_dob,
-	s.first_name, b.name_fir,
-	s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam,
-	s.mom_surname, b.mom_snam,
+	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
+	s.first_name, b.name_fir, s.last_name, b.name_sur,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
 	s.mom_maiden_name, b.maiden_n,
-	s.zip_code, b.mom_rzip,
-	s.address, b.mom_address
+	s.zip_code, b.mom_rzip, s.address, b.mom_address,
+	'hospnum, dob+/-8, zip' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
 	ON ( b.inf_hospnum = s.patient_id
@@ -1648,8 +1636,8 @@ JOIN health_lab.newborn_screenings s
 	AND b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date)
 	AND CAST(b.mom_rzip AS VARCHAR) = s.zip_code
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
---	AND cert_year_num NOT IN (SELECT DISTINCT cert_year_num FROM health_lab.linked_records)
-	AND accession_kit_number NOT IN (SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
+	AND accession_kit_number NOT IN (
+		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
 --> 458 in 0:14
 -- 2554 DISTINCT cert_year_num (174 more)
@@ -1657,15 +1645,12 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 INSERT INTO health_lab.linked_records
 SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	s.accession_kit_number, b.plurality,
-	s.birth_date, b.bth_date,
-	s.mom_birth_date, b.mom_dob,
-	s.first_name, b.name_fir,
-	s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam,
-	s.mom_surname, b.mom_snam,
+	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
+	s.first_name, b.name_fir, s.last_name, b.name_sur,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
 	s.mom_maiden_name, b.maiden_n,
-	s.zip_code, b.mom_rzip,
-	s.address, b.mom_address
+	s.zip_code, b.mom_rzip, s.address, b.mom_address,
+	'hospnum, dob' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
 	ON ( b.inf_hospnum = s.patient_id
@@ -1677,8 +1662,8 @@ JOIN health_lab.newborn_screenings s
 		OR b.inf_hospnum = s.patient_id_sufxi )
 	AND b.bth_date = s.birth_date
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
---	AND cert_year_num NOT IN (SELECT DISTINCT cert_year_num FROM health_lab.linked_records)
-	AND accession_kit_number NOT IN (SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
+	AND accession_kit_number NOT IN (
+		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
 --> 108 in 0:10
 --  2564 DISTINCT cert_year_num (10 more)
@@ -1686,23 +1671,20 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 INSERT INTO health_lab.linked_records
 SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	s.accession_kit_number, b.plurality,
-	s.birth_date, b.bth_date,
-	s.mom_birth_date, b.mom_dob,
-	s.first_name, b.name_fir,
-	s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam,
-	s.mom_surname, b.mom_snam,
+	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
+	s.first_name, b.name_fir, s.last_name, b.name_sur,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
 	s.mom_maiden_name, b.maiden_n,
-	s.zip_code, b.mom_rzip,
-	s.address, b.mom_address
+	s.zip_code, b.mom_rzip, s.address, b.mom_address,
+	'dob, mom dob, zip' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
 	ON  b.bth_date = s.birth_date
 	AND b.mom_dob = s.mom_birth_date
 	AND CAST(b.mom_rzip AS VARCHAR) = s.zip_code
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
---	AND cert_year_num NOT IN (SELECT DISTINCT cert_year_num FROM health_lab.linked_records)
-	AND accession_kit_number NOT IN (SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
+	AND accession_kit_number NOT IN (
+		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
 --> 1008 in 0:40
 --  2740 DISTINCT cert_year_num (179 more)
@@ -1710,31 +1692,121 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 INSERT INTO health_lab.linked_records
 SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	s.accession_kit_number, b.plurality,
-	s.birth_date, b.bth_date,
-	s.mom_birth_date, b.mom_dob,
-	s.first_name, b.name_fir,
-	s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam,
-	s.mom_surname, b.mom_snam,
+	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
+	s.first_name, b.name_fir, s.last_name, b.name_sur,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
 	s.mom_maiden_name, b.maiden_n,
-	s.zip_code, b.mom_rzip,
-	s.address, b.mom_address
+	s.zip_code, b.mom_rzip, s.address, b.mom_address,
+	'mom dob, dob+/-8, zip' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
 	ON  b.mom_dob = s.mom_birth_date
 	AND b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date)
 	AND CAST(b.mom_rzip AS VARCHAR) = s.zip_code
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
---	AND cert_year_num NOT IN (SELECT DISTINCT cert_year_num FROM health_lab.linked_records)
-	AND accession_kit_number NOT IN (SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
+	AND accession_kit_number NOT IN (
+		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
 --> 3 in 0:11
 --  2741 DISTINCT cert_year_num (1 more)
+
+-- Running this entire section of code takes ... 2:00 linking 2741 of the 2790 birth records.
 ```
 
 
 This seems to be progressing nicely.
 Next I think that I'll begin to include name comparisons as well as attempt to compare normalized address.
+
+
+
+
+
+
+
+#### Adding address comparison to the mix
+
 The address lines contain a lot of abbreviations for things like North, South, Street, Drive, Court, etc.
+To compare, it'd be a good idea to "normalize" both versions by making an array of modification ...
+* Replace all punctuation with a space
+* Expand all abbreviations
+* Remove all road types (Drive, Street, Way, Court, Circle, ...) as both addresses don't include
+* Convert 1st to First, 2nd to Second, etc.
+
+I've seen some transpositions, 2500 vs 5200.
+I've also seen some extra zeros, 2001 vs 20001.
+No real convenient way to compare those.
+Perhaps trim off the first "word" in the address line to remove the number and then just compare the street name?
+
+
+
+This ~~could~~ will be tricky.
+
+
+
+* `address = mom_address` looks like it would include quite a few
+* `address LIKE mom_address + '%'` would catch St for Street, Dr for Drive, etc. or those that don't include that part of the line (123 Main). It would miss common abbreviations for Lane, Boulevard, Road, Court, etc. though. mom_address seems to be more verbose containing the full names, not abbreviations.
+
+
+
+
+
+#### Adding name comparison to the mix
+
+
+Comparing the stripped (no spaces, dashes, apostrophes or other non-alphanumerics) names.
+The screening data's Mom's Maiden Name field is usually NULL, so skipping.
+I'm also going to skip the child's last name as it is usually one of the others.
+
+* `bin.strip(b.mom_snam) = bin.strip(s.mom_surname)`
+* `bin.strip(b.maiden_n) = bin.strip(s.mom_surname)`
+* `bin.strip(b.maiden_n+b.name_sur) = bin.strip(s.mom_surname)`
+* `bin.strip(b.maiden_n+b.mom_snam) = bin.strip(s.mom_surname)`
+
+
+Based on observation of the matches and missed matches, further comparison may consider doing other things to compare the names like ...
+* Converting Zs to Ss
+* Singling double letters
+* Perhaps converting all vowels to a single character
+* Using a LIKE regular expression rather than an equality
+* Remove trailing Ss
+
+
+
+
+
+#### All In
+
+Let's have another go at this sequential matching using subsets from the following list.
+
+* hospital / id numbers
+	* `ON ( b.inf_hospnum = s.patient_id`
+	* `OR b.inf_hospnum = s.patient_id_pre`
+	* `OR b.inf_hospnum = s.patient_id_suf`
+	* `OR b.inf_hospnum = s.patient_id_prex`
+	* `OR b.inf_hospnum = s.patient_id_sufx`
+	* `OR b.inf_hospnum = s.patient_id_prexi`
+	* `OR b.inf_hospnum = s.patient_id_sufxi )`
+* birth date
+	* `ON b.bth_date = s.birth_date`
+* birth date ( +/- 8 days )
+	* `ON b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date)`
+* mom's birth date
+	* `ON  b.mom_dob = s.mom_birth_date`
+* zip code
+	* `ON CAST(b.mom_rzip AS VARCHAR) = s.zip_code`
+* address
+	* `ON s.address LIKE b.mom_address + '%'`
+* last / sur / maiden names, stripped, of course
+	* `ON ( bin.strip(b.mom_snam) = bin.strip(s.mom_surname)`
+	* `OR bin.strip(b.maiden_n) = bin.strip(s.mom_surname)`
+	* `OR bin.strip(b.maiden_n+b.name_sur) = bin.strip(s.mom_surname)`
+	* `OR bin.strip(b.maiden_n+b.mom_snam) = bin.strip(s.mom_surname) )`
+
+
+
+
+
+
+
 
 
