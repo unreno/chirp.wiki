@@ -1758,13 +1758,6 @@ This ~~could~~ will be tricky.
 
 Comparing the stripped (no spaces, dashes, apostrophes or other non-alphanumerics) names.
 The screening data's Mom's Maiden Name field is usually NULL, so skipping.
-I'm also going to skip the child's last name as it is usually one of the others.
-
-* `bin.strip(b.mom_snam) = bin.strip(s.mom_surname)`
-* `bin.strip(b.maiden_n) = bin.strip(s.mom_surname)`
-* `bin.strip(b.maiden_n+b.name_sur) = bin.strip(s.mom_surname)`
-* `bin.strip(b.maiden_n+b.mom_snam) = bin.strip(s.mom_surname)`
-
 
 Based on observation of the matches and missed matches, further comparison may consider doing other things to compare the names like ...
 * Converting Zs to Ss
@@ -1782,28 +1775,13 @@ Based on observation of the matches and missed matches, further comparison may c
 Let's have another go at this sequential matching using subsets from the following list.
 
 * hospital / id numbers
-	* `ON ( b.inf_hospnum = s.patient_id`
-	* `OR b.inf_hospnum = s.patient_id_pre`
-	* `OR b.inf_hospnum = s.patient_id_suf`
-	* `OR b.inf_hospnum = s.patient_id_prex`
-	* `OR b.inf_hospnum = s.patient_id_sufx`
-	* `OR b.inf_hospnum = s.patient_id_prexi`
-	* `OR b.inf_hospnum = s.patient_id_sufxi )`
 * birth date
-	* `ON b.bth_date = s.birth_date`
 * birth date ( +/- 8 days )
-	* `ON b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date)`
-* mom's birth date
-	* `ON  b.mom_dob = s.mom_birth_date`
+* mother's birth date
 * zip code
-	* `ON CAST(b.mom_rzip AS VARCHAR) = s.zip_code`
 * address
-	* `ON s.address LIKE b.mom_address + '%'`
-* last / sur / maiden names, stripped, of course (add comparison to s.last_name too)
-	* `ON ( bin.strip(b.mom_snam) = bin.strip(s.mom_surname)`
-	* `OR bin.strip(b.maiden_n) = bin.strip(s.mom_surname)`
-	* `OR bin.strip(b.maiden_n+b.name_sur) = bin.strip(s.mom_surname)`
-	* `OR bin.strip(b.maiden_n+b.mom_snam) = bin.strip(s.mom_surname) )`
+* last / sur / maiden names, stripped, of course
+* mother's first name?
 
 
 
@@ -1913,11 +1891,17 @@ Let's have another go at this sequential matching using subsets from the followi
 	0. birth dates match
 	0. last names
 	0. mother's first name
+0. Match all of ...
+	0. birth dates match
+	0. zip codes match
+	0. addresses match
+	0. last names match
+1. Match all of ...
+	0. hospital number / patient id
+	0. birth dates match
+	0. mother's birth dates match
+	0. mothers's first names
 
-
-
-Hospnum, dob, last, zip and address
-Hospnum, dob, last, zip and moms first
 
 May want to stop using Child's First Name.
 While it works sometimes, half of the screening data don't have a child's first name.
@@ -1927,11 +1911,6 @@ Perhaps can match newborn screening data to other newborn screening data?
 
 
 
-6. Match all of ...
-	0. birth dates match
-	0. mother's birth dates match
-	0. zip codes match
-	0. names match
 7. Match all of ...
 	0. birth dates +/- 8 days
 	0. mother's birth dates match
@@ -1992,19 +1971,15 @@ JOIN health_lab.newborn_screenings s
 	AND b.bth_date = s.birth_date
 	AND b.mom_dob = s.mom_birth_date
 	AND b._mom_rzip = s.zip_code
-	AND ( s.address LIKE b.mom_address + '%' OR b.mom_address LIKE s.address + '%' )
-
--- Use this from now on. More matches!
---	AND s._address = b._mom_address
-
+	AND s._address = b._mom_address
 	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
 			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
 		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
 			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) )
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 
---> 8183 in 0:00 (yes, 0:00)
---  1487 DISTINCT cert_year_num
+--> 9290 in 0:00 (yes, 0:00)
+--  1697 DISTINCT cert_year_num
 
 
 
@@ -2023,7 +1998,7 @@ JOIN health_lab.newborn_screenings s
 		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
 	AND b.bth_date = s.birth_date
 	AND b.mom_dob = s.mom_birth_date
-	AND ( s.address LIKE b.mom_address + '%' OR b.mom_address LIKE s.address + '%' )
+	AND s._address = b._mom_address
 	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
 			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
 		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
@@ -2032,8 +2007,10 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> 294 in 0:06
--- 1540 DISTINCT cert_year_num
+--> 333 in 0:36
+-- 1758 DISTINCT cert_year_num
+
+
 
 
 INSERT INTO health_lab.linked_records
@@ -2060,8 +2037,10 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> 3237 in 0:09
---  2134 DISTINCT cert_year_num
+--> 2130 in 0:09
+--  2142 DISTINCT cert_year_num
+
+
 
 
 INSERT INTO health_lab.linked_records
@@ -2080,7 +2059,7 @@ JOIN health_lab.newborn_screenings s
 	AND b.bth_date = s.birth_date
 	AND b.mom_dob = s.mom_birth_date
 	AND ( b._mom_rzip = s.zip_code
-		OR s.address LIKE b.mom_address + '%'
+		OR s._address = b._mom_address
 		OR ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
 				b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
 			OR  s._last_name IN ( b._mom_snam, b._maiden_n,
@@ -2089,8 +2068,9 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> 1945 in 0:12
---  2468 DISTINCT cert_year_num
+--> 1912 in 0:12
+--  2470 DISTINCT cert_year_num
+
 
 
 
@@ -2110,7 +2090,7 @@ JOIN health_lab.newborn_screenings s
 	AND b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date)
 	AND b.mom_dob = s.mom_birth_date
 	AND b._mom_rzip = s.zip_code
-	AND ( s.address LIKE b.mom_address + '%' OR b.mom_address LIKE s.address + '%' )
+	AND s._address = b._mom_address
 	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
 			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
 		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
@@ -2119,8 +2099,13 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
--->  35 in 0:06
--- 2475 DISTINCT cert_year_num
+-->  35 in 0:29
+-- 2477 DISTINCT cert_year_num
+
+
+
+
+
 
 
 
@@ -2139,7 +2124,7 @@ JOIN health_lab.newborn_screenings s
 		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
 	AND b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date)
 	AND b.mom_dob = s.mom_birth_date
-	AND ( s.address LIKE b.mom_address + '%' OR b.mom_address LIKE s.address + '%' )
+	AND s._address = b._mom_address
 	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
 			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
 		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
@@ -2148,8 +2133,11 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
--->   3 in 0:05
--- 2476 DISTINCT cert_year_num
+-->   3 in 0:35
+-- 2478 DISTINCT cert_year_num
+
+
+
 
 
 INSERT INTO health_lab.linked_records
@@ -2177,7 +2165,7 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
 -->  12 in 0:10
--- 2478 DISTINCT cert_year_num
+-- 2480 DISTINCT cert_year_num
 
 
 INSERT INTO health_lab.linked_records
@@ -2196,7 +2184,7 @@ JOIN health_lab.newborn_screenings s
 	AND b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date)
 	AND b.mom_dob = s.mom_birth_date
 	AND ( b._mom_rzip = s.zip_code
-		OR s.address LIKE b.mom_address + '%'
+		OR s._address = b._mom_address
 		OR ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
 				b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
 			OR  s._last_name IN ( b._mom_snam, b._maiden_n,
@@ -2206,7 +2194,7 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
 -->   6 in 0:09
--- 2479 DISTINCT cert_year_num
+-- 2481 DISTINCT cert_year_num
 
 
 
@@ -2223,7 +2211,7 @@ FROM vital.births b
 JOIN health_lab.newborn_screenings s
 	ON  b.bth_date = s.birth_date
 	AND b.mom_dob = s.mom_birth_date
-	AND ( s.address LIKE b.mom_address + '%' OR b.mom_address LIKE s.address + '%' )
+	AND s._address = b._mom_address
 	AND b._mom_rzip = s.zip_code
 	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
 			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
@@ -2233,8 +2221,8 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> 633 in 0:09
--- 2592 DISTINCT cert_year_num
+--> 693 in 0:43
+-- 2606 DISTINCT cert_year_num
 
 
 
@@ -2251,7 +2239,7 @@ FROM vital.births b
 JOIN health_lab.newborn_screenings s
 	ON  b.bth_date = s.birth_date
 	AND b.mom_dob = s.mom_birth_date
-	AND ( s.address LIKE b.mom_address + '%' OR b.mom_address LIKE s.address + '%' )
+	AND s._address = b._mom_address
 	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
 			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
 		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
@@ -2260,8 +2248,10 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
--->  42 in 0:07
--- 2597 DISTINCT cert_year_num
+-->  48 in 0:41
+-- 2612 DISTINCT cert_year_num
+
+
 
 
 INSERT INTO health_lab.linked_records
@@ -2277,7 +2267,7 @@ FROM vital.births b
 JOIN health_lab.newborn_screenings s
 	ON  b.bth_date = s.birth_date
 	AND b.mom_dob = s.mom_birth_date
-	AND b._mom_fnam) = s._mom_first_name
+	AND b._mom_fnam = s._mom_first_name
 	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
 			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
 		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
@@ -2286,8 +2276,8 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> 273 in 0:33
--- 2649 DISTINCT cert_year_num
+--> 210 in 0:56
+-- 2651 DISTINCT cert_year_num
 
 
 
@@ -2315,8 +2305,11 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> 105 in 0:13
--- 2663 DISTINCT cert_year_num
+--> 102 in 0:13
+-- 2665 DISTINCT cert_year_num
+
+
+
 
 
 
@@ -2334,14 +2327,14 @@ JOIN health_lab.newborn_screenings s
 	ON  b.bth_date = s.birth_date
 	AND b.mom_dob = s.mom_birth_date
 	AND b._mom_rzip = s.zip_code
-	AND ( s.address LIKE b.mom_address + '%' OR b.mom_address LIKE s.address + '%' )
+	AND s._address = b._mom_address
 	AND b._name_fir = s._first_name
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
--->   3 in 0:07
--- 2664 DISTINCT cert_year_num
+-->   3 in 0:14
+-- 2666 DISTINCT cert_year_num
 
 
 
@@ -2369,7 +2362,9 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
 -->  15 in 0:12
--- 2669 DISTINCT cert_year_num
+-- 2671 DISTINCT cert_year_num
+
+
 
 
 
@@ -2393,7 +2388,10 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
 -->   3 in 0:26
--- 2670 DISTINCT cert_year_num
+-- 2672 DISTINCT cert_year_num
+
+
+
 
 
 INSERT INTO health_lab.linked_records
@@ -2410,7 +2408,7 @@ JOIN health_lab.newborn_screenings s
 	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
 		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
 	AND b.bth_date = s.birth_date
-	AND ( s.address LIKE b.mom_address + '%' OR b.mom_address LIKE s.address + '%' )
+	AND s._address = b._mom_address
 	AND b._mom_rzip = s.zip_code
 	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
 			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
@@ -2420,8 +2418,8 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> 263 in 0:08
--- 2713 DISTINCT cert_year_num
+--> 290 in 0:32
+-- 2719 DISTINCT cert_year_num
 
 
 INSERT INTO health_lab.linked_records
@@ -2447,8 +2445,10 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> 144 in 0:11
--- 2737 DISTINCT cert_year_num
+--> 117 in 0:11
+-- 2739 DISTINCT cert_year_num
+
+
 
 
 
@@ -2466,14 +2466,14 @@ JOIN health_lab.newborn_screenings s
 	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
 		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
 	AND b.bth_date = s.birth_date
-	AND ( s.address LIKE b.mom_address + '%' OR b.mom_address LIKE s.address + '%' )
+	AND s._address = b._mom_address
 	AND b._mom_rzip = s.zip_code
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
--->  36 in 0:20
--- 2742 DISTINCT cert_year_num
+-->  39 in 0:22
+-- 2744 DISTINCT cert_year_num
 
 
 
@@ -2500,27 +2500,34 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
--->  49 in 0:29
--- 2747 DISTINCT cert_year_num
+-->  48 in 0:29
+-- 2749 DISTINCT cert_year_num (98.5%)
 
 
+INSERT INTO health_lab.linked_records
+SELECT cert_year_num, b.inf_hospnum, s.patient_id,
+	s.accession_kit_number, b.plurality,
+	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
+	s.first_name, b.name_fir, s.last_name, b.name_sur,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
+	s.mom_maiden_name, b.maiden_n,
+	s.zip_code, b.mom_rzip, s.address, b.mom_address,
+	'20 dob, address, zip, last name' AS match_method
+FROM vital.births b
+JOIN health_lab.newborn_screenings s
+	ON  b.bth_date = s.birth_date
+	AND s._address = b._mom_address
+	AND b._mom_rzip = s.zip_code
+	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
+		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) )
+WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+	AND accession_kit_number NOT IN (
+		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+-->  15 in 0:41
+-- 2752 DISTINCT cert_year_num (98.6%)
 
 
 
@@ -2533,22 +2540,43 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
 	s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
-	'dob, mothers dob, zip, names' AS match_method
+	'21 hospnum, dob, mothers dob, mothers first name' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
-	ON  b.bth_date = s.birth_date
+	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
+	AND b.bth_date = s.birth_date
 	AND b.mom_dob = s.mom_birth_date
-	AND b._mom_rzip = s.zip_code
-	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
-			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
-		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
-			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) )
+	AND b._mom_fnam = s._mom_first_name
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> xxx in 0:28
--- xxx DISTINCT cert_year_num
+-->  48 in 0:30
+-- 2760 DISTINCT cert_year_num (98.9%)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+-- Other possible matching techniques with fewer contact points.
 
 
 INSERT INTO health_lab.linked_records
