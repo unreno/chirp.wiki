@@ -1967,6 +1967,12 @@ Perhaps can match newborn screening data to other newborn screening data?
 	0. names match
 
 
+I've been copying and pasting so much, I've neglected to optimize some of my JOINing.
+I'm changing the syntax of the hospital number to be IN the patient id list.
+I'm also going to create some computed columns for the stripping of the name columns.
+I'll also change that comparison to be IN a list as well.
+As we've seen before, using UDF carry some performance cost.
+
 ```SQL
 IF OBJECT_ID('health_lab.linked_records', 'U') IS NOT NULL
 	DROP TABLE health_lab.linked_records;
@@ -1981,31 +1987,25 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 INTO health_lab.linked_records
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
-	ON ( b.inf_hospnum = s.patient_id
-		OR b.inf_hospnum = s.patient_id_pre
-		OR b.inf_hospnum = s.patient_id_suf
-		OR b.inf_hospnum = s.patient_id_prex
-		OR b.inf_hospnum = s.patient_id_sufx
-		OR b.inf_hospnum = s.patient_id_prexi
-		OR b.inf_hospnum = s.patient_id_sufxi )
+	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
 	AND b.bth_date = s.birth_date
 	AND b.mom_dob = s.mom_birth_date
-	AND CAST(b.mom_rzip AS VARCHAR) = s.zip_code
+	AND b._mom_rzip = s.zip_code
 	AND ( s.address LIKE b.mom_address + '%' OR b.mom_address LIKE s.address + '%' )
-	AND ( bin.strip(s.last_name) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.last_name) = bin.strip(b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.mom_snam) )
+
+-- Use this from now on. More matches!
+--	AND s._address = b._mom_address
+
+	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
+		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) )
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 
---> xxx in 0:00 (yes, 0:00)
--- xxx DISTINCT cert_year_num
+--> 8183 in 0:00 (yes, 0:00)
+--  1487 DISTINCT cert_year_num
+
 
 
 INSERT INTO health_lab.linked_records
@@ -2019,32 +2019,21 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	'2 hospnum, dob, mothers dob, address, last name' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
-	ON ( b.inf_hospnum = s.patient_id
-		OR b.inf_hospnum = s.patient_id_pre
-		OR b.inf_hospnum = s.patient_id_suf
-		OR b.inf_hospnum = s.patient_id_prex
-		OR b.inf_hospnum = s.patient_id_sufx
-		OR b.inf_hospnum = s.patient_id_prexi
-		OR b.inf_hospnum = s.patient_id_sufxi )
+	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
 	AND b.bth_date = s.birth_date
 	AND b.mom_dob = s.mom_birth_date
 	AND ( s.address LIKE b.mom_address + '%' OR b.mom_address LIKE s.address + '%' )
-	AND ( bin.strip(s.last_name) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.last_name) = bin.strip(b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.mom_snam) )
+	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
+		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) )
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> xxx in 0:27
--- xxx DISTINCT cert_year_num
+--> 294 in 0:06
+-- 1540 DISTINCT cert_year_num
 
 
 INSERT INTO health_lab.linked_records
@@ -2058,32 +2047,21 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	'3 hospnum, dob, mothers dob, zip, last name' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
-	ON ( b.inf_hospnum = s.patient_id
-		OR b.inf_hospnum = s.patient_id_pre
-		OR b.inf_hospnum = s.patient_id_suf
-		OR b.inf_hospnum = s.patient_id_prex
-		OR b.inf_hospnum = s.patient_id_sufx
-		OR b.inf_hospnum = s.patient_id_prexi
-		OR b.inf_hospnum = s.patient_id_sufxi )
+	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
 	AND b.bth_date = s.birth_date
 	AND b.mom_dob = s.mom_birth_date
-	AND CAST(b.mom_rzip AS VARCHAR) = s.zip_code
-	AND ( bin.strip(s.last_name) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.last_name) = bin.strip(b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.mom_snam) )
+	AND b._mom_rzip = s.zip_code
+	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
+		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) )
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> xxx in 0:28
--- xxx DISTINCT cert_year_num
+--> 3237 in 0:09
+--  2134 DISTINCT cert_year_num
 
 
 INSERT INTO health_lab.linked_records
@@ -2097,34 +2075,22 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	'4 hospnum, dob, mothers dob, (last name, address or zip)' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
-	ON ( b.inf_hospnum = s.patient_id
-		OR b.inf_hospnum = s.patient_id_pre
-		OR b.inf_hospnum = s.patient_id_suf
-		OR b.inf_hospnum = s.patient_id_prex
-		OR b.inf_hospnum = s.patient_id_sufx
-		OR b.inf_hospnum = s.patient_id_prexi
-		OR b.inf_hospnum = s.patient_id_sufxi )
+	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
 	AND b.bth_date = s.birth_date
 	AND b.mom_dob = s.mom_birth_date
-	AND ( ( bin.strip(s.last_name) = bin.strip(b.mom_snam)
-			OR  bin.strip(s.last_name) = bin.strip(b.maiden_n)
-			OR  bin.strip(s.last_name) = bin.strip(b.name_sur)
-			OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.name_sur)
-			OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.mom_snam)
-			OR  bin.strip(s.mom_surname) = bin.strip(b.mom_snam)
-			OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n)
-			OR  bin.strip(s.mom_surname) = bin.strip(b.name_sur)
-			OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.name_sur)
-			OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.mom_snam) )
-			OR bin.strip(b.mom_fnam) = bin.strip(s.mom_first_name) )
-		OR CAST(b.mom_rzip AS VARCHAR) = s.zip_code
-		OR s.address LIKE b.mom_address + '%' )
+	AND ( b._mom_rzip = s.zip_code
+		OR s.address LIKE b.mom_address + '%'
+		OR ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
+				b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
+			OR  s._last_name IN ( b._mom_snam, b._maiden_n,
+				b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) ) )
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> xxx in 0:28
--- xxx DISTINCT cert_year_num
+--> 1945 in 0:12
+--  2468 DISTINCT cert_year_num
 
 
 
@@ -2139,33 +2105,24 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	'5 hospnum, dob+/-8, mothers dob, last name, address, zip' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
-	ON ( b.inf_hospnum = s.patient_id
-		OR b.inf_hospnum = s.patient_id_pre
-		OR b.inf_hospnum = s.patient_id_suf
-		OR b.inf_hospnum = s.patient_id_prex
-		OR b.inf_hospnum = s.patient_id_sufx
-		OR b.inf_hospnum = s.patient_id_prexi
-		OR b.inf_hospnum = s.patient_id_sufxi )
+	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
 	AND b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date)
 	AND b.mom_dob = s.mom_birth_date
-	AND CAST(b.mom_rzip AS VARCHAR) = s.zip_code
+	AND b._mom_rzip = s.zip_code
 	AND ( s.address LIKE b.mom_address + '%' OR b.mom_address LIKE s.address + '%' )
-	AND ( bin.strip(s.last_name) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.last_name) = bin.strip(b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.mom_snam) )
+	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
+		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) )
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> xxx in 0:27
--- xxx DISTINCT cert_year_num
+-->  35 in 0:06
+-- 2475 DISTINCT cert_year_num
+
+
 
 INSERT INTO health_lab.linked_records
 SELECT cert_year_num, b.inf_hospnum, s.patient_id,
@@ -2178,32 +2135,21 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	'6 hospnum, dob+/-8, mothers dob, address, name' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
-	ON ( b.inf_hospnum = s.patient_id
-		OR b.inf_hospnum = s.patient_id_pre
-		OR b.inf_hospnum = s.patient_id_suf
-		OR b.inf_hospnum = s.patient_id_prex
-		OR b.inf_hospnum = s.patient_id_sufx
-		OR b.inf_hospnum = s.patient_id_prexi
-		OR b.inf_hospnum = s.patient_id_sufxi )
+	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
 	AND b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date)
 	AND b.mom_dob = s.mom_birth_date
 	AND ( s.address LIKE b.mom_address + '%' OR b.mom_address LIKE s.address + '%' )
-	AND ( bin.strip(s.last_name) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.last_name) = bin.strip(b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.mom_snam) )
+	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
+		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) )
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> xxx in 0:13
--- xxx DISTINCT cert_year_num
+-->   3 in 0:05
+-- 2476 DISTINCT cert_year_num
 
 
 INSERT INTO health_lab.linked_records
@@ -2217,32 +2163,21 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	'7 hospnum, dob+/-8, mothers dob, zip, last name' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
-	ON ( b.inf_hospnum = s.patient_id
-		OR b.inf_hospnum = s.patient_id_pre
-		OR b.inf_hospnum = s.patient_id_suf
-		OR b.inf_hospnum = s.patient_id_prex
-		OR b.inf_hospnum = s.patient_id_sufx
-		OR b.inf_hospnum = s.patient_id_prexi
-		OR b.inf_hospnum = s.patient_id_sufxi )
+	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
 	AND b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date)
 	AND b.mom_dob = s.mom_birth_date
-	AND CAST(b.mom_rzip AS VARCHAR) = s.zip_code
-	AND ( bin.strip(s.last_name) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.last_name) = bin.strip(b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.mom_snam) )
+	AND b._mom_rzip = s.zip_code
+	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
+		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) )
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> xxx in 0:13
--- xxx DISTINCT cert_year_num
+-->  12 in 0:10
+-- 2478 DISTINCT cert_year_num
 
 
 INSERT INTO health_lab.linked_records
@@ -2256,33 +2191,22 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	'8 hospnum, dob, mothers dob, (last name, address or zip)' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
-	ON ( b.inf_hospnum = s.patient_id
-		OR b.inf_hospnum = s.patient_id_pre
-		OR b.inf_hospnum = s.patient_id_suf
-		OR b.inf_hospnum = s.patient_id_prex
-		OR b.inf_hospnum = s.patient_id_sufx
-		OR b.inf_hospnum = s.patient_id_prexi
-		OR b.inf_hospnum = s.patient_id_sufxi )
+	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
 	AND b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date)
 	AND b.mom_dob = s.mom_birth_date
-	AND ( ( bin.strip(s.last_name) = bin.strip(b.mom_snam)
-			OR  bin.strip(s.last_name) = bin.strip(b.maiden_n)
-			OR  bin.strip(s.last_name) = bin.strip(b.name_sur)
-			OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.name_sur)
-			OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.mom_snam)
-			OR  bin.strip(s.mom_surname) = bin.strip(b.mom_snam)
-			OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n)
-			OR  bin.strip(s.mom_surname) = bin.strip(b.name_sur)
-			OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.name_sur)
-			OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.mom_snam) )
-		OR CAST(b.mom_rzip AS VARCHAR) = s.zip_code
-		OR s.address LIKE b.mom_address + '%' ) )
+	AND ( b._mom_rzip = s.zip_code
+		OR s.address LIKE b.mom_address + '%'
+		OR ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
+				b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
+			OR  s._last_name IN ( b._mom_snam, b._maiden_n,
+				b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) ) )
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> xxx in 0:28
--- xxx DISTINCT cert_year_num
+-->   6 in 0:09
+-- 2479 DISTINCT cert_year_num
 
 
 
@@ -2300,23 +2224,18 @@ JOIN health_lab.newborn_screenings s
 	ON  b.bth_date = s.birth_date
 	AND b.mom_dob = s.mom_birth_date
 	AND ( s.address LIKE b.mom_address + '%' OR b.mom_address LIKE s.address + '%' )
-	AND CAST(b.mom_rzip AS VARCHAR) = s.zip_code
-	AND ( bin.strip(s.last_name) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.last_name) = bin.strip(b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.mom_snam) )
+	AND b._mom_rzip = s.zip_code
+	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
+		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) )
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> xxx in 0:27
--- xxx DISTINCT cert_year_num
+--> 633 in 0:09
+-- 2592 DISTINCT cert_year_num
+
 
 
 INSERT INTO health_lab.linked_records
@@ -2333,22 +2252,16 @@ JOIN health_lab.newborn_screenings s
 	ON  b.bth_date = s.birth_date
 	AND b.mom_dob = s.mom_birth_date
 	AND ( s.address LIKE b.mom_address + '%' OR b.mom_address LIKE s.address + '%' )
-	AND ( bin.strip(s.last_name) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.last_name) = bin.strip(b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.mom_snam) )
+	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
+		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) )
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> xxx in 0:27
--- 2546 DISTINCT cert_year_num
+-->  42 in 0:07
+-- 2597 DISTINCT cert_year_num
 
 
 INSERT INTO health_lab.linked_records
@@ -2364,23 +2277,19 @@ FROM vital.births b
 JOIN health_lab.newborn_screenings s
 	ON  b.bth_date = s.birth_date
 	AND b.mom_dob = s.mom_birth_date
-	AND bin.strip(b.mom_fnam) = bin.strip(s.mom_first_name)
-	AND ( bin.strip(s.last_name) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.last_name) = bin.strip(b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.mom_snam) )
+	AND b._mom_fnam) = s._mom_first_name
+	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
+		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) )
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> 435 in 0:12
--- 2627 DISTINCT cert_year_num
+--> 273 in 0:33
+-- 2649 DISTINCT cert_year_num
+
+
 
 
 INSERT INTO health_lab.linked_records
@@ -2396,24 +2305,19 @@ FROM vital.births b
 JOIN health_lab.newborn_screenings s
 	ON  b.bth_date = s.birth_date
 	AND b.mom_dob = s.mom_birth_date
-	AND CAST(b.mom_rzip AS VARCHAR) = s.zip_code
-	AND ( bin.strip(b.mom_fnam) = bin.strip(s.mom_first_name)
-		OR ( bin.strip(s.last_name) = bin.strip(b.mom_snam)
-			OR  bin.strip(s.last_name) = bin.strip(b.maiden_n)
-			OR  bin.strip(s.last_name) = bin.strip(b.name_sur)
-			OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.name_sur)
-			OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.mom_snam)
-			OR  bin.strip(s.mom_surname) = bin.strip(b.mom_snam)
-			OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n)
-			OR  bin.strip(s.mom_surname) = bin.strip(b.name_sur)
-			OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.name_sur)
-			OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.mom_snam) ) )
+	AND b._mom_rzip = s.zip_code
+	AND ( b._mom_fnam = s._mom_first_name
+		OR ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
+				b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
+			OR  s._last_name IN ( b._mom_snam, b._maiden_n,
+				b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) ) )
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> xxx in 0:12
--- xxx DISTINCT cert_year_num
+--> 105 in 0:13
+-- 2663 DISTINCT cert_year_num
+
 
 
 INSERT INTO health_lab.linked_records
@@ -2429,15 +2333,15 @@ FROM vital.births b
 JOIN health_lab.newborn_screenings s
 	ON  b.bth_date = s.birth_date
 	AND b.mom_dob = s.mom_birth_date
-	AND CAST(b.mom_rzip AS VARCHAR) = s.zip_code
+	AND b._mom_rzip = s.zip_code
 	AND ( s.address LIKE b.mom_address + '%' OR b.mom_address LIKE s.address + '%' )
-	AND bin.strip(b.name_fir) = bin.strip(s.first_name)
+	AND b._name_fir = s._first_name
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> xxx in 0:12
--- xxx DISTINCT cert_year_num
+-->   3 in 0:07
+-- 2664 DISTINCT cert_year_num
 
 
 
@@ -2455,22 +2359,17 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	'14 hospnum, dob, mothers dob, childs first name' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
-	ON ( b.inf_hospnum = s.patient_id
-		OR b.inf_hospnum = s.patient_id_pre
-		OR b.inf_hospnum = s.patient_id_suf
-		OR b.inf_hospnum = s.patient_id_prex
-		OR b.inf_hospnum = s.patient_id_sufx
-		OR b.inf_hospnum = s.patient_id_prexi
-		OR b.inf_hospnum = s.patient_id_sufxi )
+	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
 	AND b.bth_date = s.birth_date
 	AND b.mom_dob = s.mom_birth_date
-	AND bin.strip(b.name_fir) = bin.strip(s.first_name)
+	AND b._name_fir = s._first_name
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> xxx in 0:12
--- xxx DISTINCT cert_year_num
+-->  15 in 0:12
+-- 2669 DISTINCT cert_year_num
 
 
 
@@ -2487,14 +2386,14 @@ FROM vital.births b
 JOIN health_lab.newborn_screenings s
 	ON  b.bth_date = s.birth_date
 	AND b.mom_dob = s.mom_birth_date
-	AND bin.strip(b.name_fir) = bin.strip(s.first_name)
-	AND bin.strip(b.mom_fnam) = bin.strip(s.mom_first_name)
+	AND b._name_fir = s._first_name
+	AND b._mom_fnam = s._mom_first_name
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> xxx in 0:12
--- xxx DISTINCT cert_year_num
+-->   3 in 0:26
+-- 2670 DISTINCT cert_year_num
 
 
 INSERT INTO health_lab.linked_records
@@ -2508,32 +2407,21 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	'16 hospnum, dob, last name, address, zip' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
-	ON ( b.inf_hospnum = s.patient_id
-		OR b.inf_hospnum = s.patient_id_pre
-		OR b.inf_hospnum = s.patient_id_suf
-		OR b.inf_hospnum = s.patient_id_prex
-		OR b.inf_hospnum = s.patient_id_sufx
-		OR b.inf_hospnum = s.patient_id_prexi
-		OR b.inf_hospnum = s.patient_id_sufxi )
+	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
 	AND b.bth_date = s.birth_date
 	AND ( s.address LIKE b.mom_address + '%' OR b.mom_address LIKE s.address + '%' )
-	AND CAST(b.mom_rzip AS VARCHAR) = s.zip_code
-	AND ( bin.strip(s.last_name) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.last_name) = bin.strip(b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.mom_snam) )
+	AND b._mom_rzip = s.zip_code
+	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
+		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) )
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> xxx in 0:12
--- xxx DISTINCT cert_year_num
+--> 263 in 0:08
+-- 2713 DISTINCT cert_year_num
 
 
 INSERT INTO health_lab.linked_records
@@ -2547,31 +2435,21 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	'17 hospnum, dob, last name, zip' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
-	ON ( b.inf_hospnum = s.patient_id
-		OR b.inf_hospnum = s.patient_id_pre
-		OR b.inf_hospnum = s.patient_id_suf
-		OR b.inf_hospnum = s.patient_id_prex
-		OR b.inf_hospnum = s.patient_id_sufx
-		OR b.inf_hospnum = s.patient_id_prexi
-		OR b.inf_hospnum = s.patient_id_sufxi )
+	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
 	AND b.bth_date = s.birth_date
-	AND CAST(b.mom_rzip AS VARCHAR) = s.zip_code
-	AND ( bin.strip(s.last_name) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.last_name) = bin.strip(b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.mom_snam) )
+	AND b._mom_rzip = s.zip_code
+	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
+		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) )
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> xxx in 0:12
--- xxx DISTINCT cert_year_num
+--> 144 in 0:11
+-- 2737 DISTINCT cert_year_num
+
 
 
 INSERT INTO health_lab.linked_records
@@ -2585,22 +2463,18 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	'18 hospnum, dob, address, zip' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
-	ON ( b.inf_hospnum = s.patient_id
-		OR b.inf_hospnum = s.patient_id_pre
-		OR b.inf_hospnum = s.patient_id_suf
-		OR b.inf_hospnum = s.patient_id_prex
-		OR b.inf_hospnum = s.patient_id_sufx
-		OR b.inf_hospnum = s.patient_id_prexi
-		OR b.inf_hospnum = s.patient_id_sufxi )
+	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
 	AND b.bth_date = s.birth_date
 	AND ( s.address LIKE b.mom_address + '%' OR b.mom_address LIKE s.address + '%' )
-	AND CAST(b.mom_rzip AS VARCHAR) = s.zip_code
+	AND b._mom_rzip = s.zip_code
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> xxx in 0:12
--- xxx DISTINCT cert_year_num
+-->  36 in 0:20
+-- 2742 DISTINCT cert_year_num
+
 
 
 INSERT INTO health_lab.linked_records
@@ -2614,31 +2488,20 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	'19 hospnum, dob, last name, mothers first name' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
-	ON ( b.inf_hospnum = s.patient_id
-		OR b.inf_hospnum = s.patient_id_pre
-		OR b.inf_hospnum = s.patient_id_suf
-		OR b.inf_hospnum = s.patient_id_prex
-		OR b.inf_hospnum = s.patient_id_sufx
-		OR b.inf_hospnum = s.patient_id_prexi
-		OR b.inf_hospnum = s.patient_id_sufxi )
+	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
 	AND b.bth_date = s.birth_date
-	AND bin.strip(b.mom_fnam) = bin.strip(s.mom_first_name)
-	AND ( bin.strip(s.last_name) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.last_name) = bin.strip(b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.mom_snam) )
+	AND b._mom_fnam = s._mom_first_name
+	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
+		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) )
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> xxx in 0:12
--- xxx DISTINCT cert_year_num
+-->  49 in 0:29
+-- 2747 DISTINCT cert_year_num
 
 
 
@@ -2675,17 +2538,11 @@ FROM vital.births b
 JOIN health_lab.newborn_screenings s
 	ON  b.bth_date = s.birth_date
 	AND b.mom_dob = s.mom_birth_date
-	AND CAST(b.mom_rzip AS VARCHAR) = s.zip_code
-	AND ( bin.strip(s.last_name) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.last_name) = bin.strip(b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.mom_snam) )
+	AND b._mom_rzip = s.zip_code
+	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
+		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) )
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
@@ -2707,17 +2564,11 @@ FROM vital.births b
 JOIN health_lab.newborn_screenings s
 	ON  b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date)
 	AND b.mom_dob = s.mom_birth_date
-	AND CAST(b.mom_rzip AS VARCHAR) = s.zip_code
-	AND ( bin.strip(s.last_name) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.last_name) = bin.strip(b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.mom_snam) )
+	AND b._mom_rzip = s.zip_code
+	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
+		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) )
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
@@ -2737,16 +2588,11 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	'hospnum, dob, mothers dob, zip' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
-	ON ( b.inf_hospnum = s.patient_id
-		OR b.inf_hospnum = s.patient_id_pre
-		OR b.inf_hospnum = s.patient_id_suf
-		OR b.inf_hospnum = s.patient_id_prex
-		OR b.inf_hospnum = s.patient_id_sufx
-		OR b.inf_hospnum = s.patient_id_prexi
-		OR b.inf_hospnum = s.patient_id_sufxi )
+	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
 	AND b.bth_date = s.birth_date
 	AND b.mom_dob = s.mom_birth_date
-	AND CAST(b.mom_rzip AS VARCHAR) = s.zip_code
+	AND b._mom_rzip = s.zip_code
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
@@ -2767,16 +2613,11 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	'hospnum, dob +/- 8, mothers dob, zip' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
-	ON ( b.inf_hospnum = s.patient_id
-		OR b.inf_hospnum = s.patient_id_pre
-		OR b.inf_hospnum = s.patient_id_suf
-		OR b.inf_hospnum = s.patient_id_prex
-		OR b.inf_hospnum = s.patient_id_sufx
-		OR b.inf_hospnum = s.patient_id_prexi
-		OR b.inf_hospnum = s.patient_id_sufxi )
+	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
 	AND b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date)
 	AND b.mom_dob = s.mom_birth_date
-	AND CAST(b.mom_rzip AS VARCHAR) = s.zip_code
+	AND b._mom_rzip = s.zip_code
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
@@ -2796,13 +2637,8 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	'hospnum, dob +/- 8, mothers dob' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
-	ON ( b.inf_hospnum = s.patient_id
-		OR b.inf_hospnum = s.patient_id_pre
-		OR b.inf_hospnum = s.patient_id_suf
-		OR b.inf_hospnum = s.patient_id_prex
-		OR b.inf_hospnum = s.patient_id_sufx
-		OR b.inf_hospnum = s.patient_id_prexi
-		OR b.inf_hospnum = s.patient_id_sufxi )
+	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
 	AND b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date)
 	AND b.mom_dob = s.mom_birth_date
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
@@ -2826,7 +2662,7 @@ FROM vital.births b
 JOIN health_lab.newborn_screenings s
 	ON  b.bth_date = s.birth_date
 	AND b.mom_dob = s.mom_birth_date
-	AND CAST(b.mom_rzip AS VARCHAR) = s.zip_code
+	AND b._mom_rzip = s.zip_code
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
@@ -2848,7 +2684,7 @@ FROM vital.births b
 JOIN health_lab.newborn_screenings s
 	ON  b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date)
 	AND b.mom_dob = s.mom_birth_date
-	AND CAST(b.mom_rzip AS VARCHAR) = s.zip_code
+	AND b._mom_rzip = s.zip_code
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
@@ -2869,15 +2705,10 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	'hospnum, dob +/- 8, zip' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
-	ON ( b.inf_hospnum = s.patient_id
-		OR b.inf_hospnum = s.patient_id_pre
-		OR b.inf_hospnum = s.patient_id_suf
-		OR b.inf_hospnum = s.patient_id_prex
-		OR b.inf_hospnum = s.patient_id_sufx
-		OR b.inf_hospnum = s.patient_id_prexi
-		OR b.inf_hospnum = s.patient_id_sufxi )
+	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
 	AND b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date)
-	AND CAST(b.mom_rzip AS VARCHAR) = s.zip_code
+	AND b._mom_rzip = s.zip_code
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
@@ -2897,24 +2728,13 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	'hospnum, dob, names' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
-	ON ( b.inf_hospnum = s.patient_id
-		OR b.inf_hospnum = s.patient_id_pre
-		OR b.inf_hospnum = s.patient_id_suf
-		OR b.inf_hospnum = s.patient_id_prex
-		OR b.inf_hospnum = s.patient_id_sufx
-		OR b.inf_hospnum = s.patient_id_prexi
-		OR b.inf_hospnum = s.patient_id_sufxi )
+	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
 	AND b.bth_date = s.birth_date
-	AND ( bin.strip(s.last_name) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.last_name) = bin.strip(b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.mom_snam) )
+	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
+		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) )
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
@@ -2934,24 +2754,13 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	'hospnum, dob +/- 8, names' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
-	ON ( b.inf_hospnum = s.patient_id
-		OR b.inf_hospnum = s.patient_id_pre
-		OR b.inf_hospnum = s.patient_id_suf
-		OR b.inf_hospnum = s.patient_id_prex
-		OR b.inf_hospnum = s.patient_id_sufx
-		OR b.inf_hospnum = s.patient_id_prexi
-		OR b.inf_hospnum = s.patient_id_sufxi )
+	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
 	AND b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date)
-	AND ( bin.strip(s.last_name) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.last_name) = bin.strip(b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.last_name) = bin.strip(b.maiden_n+b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.mom_snam)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.name_sur)
-		OR  bin.strip(s.mom_surname) = bin.strip(b.maiden_n+b.mom_snam) )
+	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
+		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) )
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
