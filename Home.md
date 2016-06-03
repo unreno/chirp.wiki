@@ -8,14 +8,14 @@ This health intelligence platform will store all of its data securely at the Uni
 
 
 ### Table of Contents
-* [[1-SAS-to-SQL-Server-Demonstration]]
-    * [Database Preparation](1-SAS-to-SQL-Server-Demonstration#database-preparation)
-    * [Check SAS' Ability to Use ODBC Connection](1-SAS-to-SQL-Server-Demonstration#check-sas-ability-to-use-odbc-connection)
-    * [Prepare an ODBC Database Connection](1-SAS-to-SQL-Server-Demonstration#prepare-an-odbc-database-connection)
-    * [Database Connection](1-SAS-to-SQL-Server-Demonstration#database-connection)
-    * [Reading a Table Into SAS](1-SAS-to-SQL-Server-Demonstration#reading-a-table-into-sas)
-    * [Combining Data From Multiple Tables](1-SAS-to-SQL-Server-Demonstration#combining-data-from-multiple-tables)
-    * [The VIEW](1-SAS-to-SQL-Server-Demonstration#the-view)
+* [[01-SAS-to-SQL-Server-Demonstration]]
+    * [Database Preparation](01-SAS-to-SQL-Server-Demonstration#database-preparation)
+    * [Check SAS' Ability to Use ODBC Connection](01-SAS-to-SQL-Server-Demonstration#check-sas-ability-to-use-odbc-connection)
+    * [Prepare an ODBC Database Connection](01-SAS-to-SQL-Server-Demonstration#prepare-an-odbc-database-connection)
+    * [Database Connection](01-SAS-to-SQL-Server-Demonstration#database-connection)
+    * [Reading a Table Into SAS](01-SAS-to-SQL-Server-Demonstration#reading-a-table-into-sas)
+    * [Combining Data From Multiple Tables](01-SAS-to-SQL-Server-Demonstration#combining-data-from-multiple-tables)
+    * [The VIEW](01-SAS-to-SQL-Server-Demonstration#the-view)
 * [[10-CHIRP-Production]]
     * [General IT Requirements to This Project for Production](10-CHIRP-Production#general-it-requirements-to-this-project-for-production)
       * [Production Server Setup](10-CHIRP-Production#production-server-setup)
