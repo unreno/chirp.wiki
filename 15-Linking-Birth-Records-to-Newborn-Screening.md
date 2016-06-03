@@ -1801,158 +1801,34 @@ AND s1.zip_code IN ( '89402', '89405', '89412', '89424', '89431', '89432', '8943
 ```
 This takes quite a while, BTW, so I don't recommend it.
 
-match                        | 1 | 2 | 3 | 4 | 5 |
------------------------------|---|---|---|---|---|
-hospital number / patient id | x |   |   |   |   |
-birth dates                  | x |   |   |   |   |
-birth dates +/- 8 days       |   |   |   |   |   |
-mother's birth dates         | x |   |   |   |   |
-zip codes                    | x |   |   |   |   |
-addresses                    | x |   |   |   |   |
-last names                   | x |   |   |   |   |
-mother's first names         |   |   |   |   |   |
 
-no. | number/id | dob | dob+-8 | mom dob | zip | address | last | mom first 
-:--:|:---------:|:---:|:------:|:-------:|:---:|:-------:|:----:|:---------:
- 1  |     x     |  x  |        |    x    |  x  |    x    |  x   |           
- 2  |     x     |     |        |         |     |         |      |           
- 3  |           |     |        |         |     |         |      |           
- 4  |           |     |        |         |     |         |      |           
- 5  |           |     |        |         |     |         |      |           
+ no. | number/id | dob | dob+-8 | mom dob | zip | address | last | mom first | notes 
+:---:|:---------:|:---:|:------:|:-------:|:---:|:-------:|:----:|:---------:|-------
+  1  |     x     |  x  |        |    x    |  x  |    x    |  x   |           |
+  2  |     x     |  x  |        |    x    |     |    x    |  x   |           |
+  3  |     x     |  x  |        |    x    |  x  |         |  x   |           |
+  4  |     x     |  x  |        |    x    |  o1 |    o1   |  o1  |   o1      |
+  5  |     x     |     |    x   |    x    |  x  |    x    |  x   |           |
+  6  |     x     |     |    x   |    x    |     |    x    |  x   |           |
+  7  |     x     |     |    x   |    x    |  x  |         |  x   |           |
+  8  |     x     |     |    x   |    x    |  o1 |    o1   |  o1  |           |
+  9  |           |  x  |        |    x    |  x  |    x    |  x   |           |
+ 10  |           |  x  |        |    x    |     |    x    |  x   |           |
+ 11  |           |  x  |        |    x    |     |         |  x   |     x     |
+ 12  |           |  x  |        |    x    |  x  |         |  o1  |     o1    |
+ 13  |           |  x  |        |    x    |  x  |    x    |      |           | child's first (don't)
+ 14  |     x     |  x  |        |    x    |     |         |      |           | child's first (don't)
+ 15  |           |  x  |        |    x    |     |         |      |     x     | child's first (don't)
+ 16  |     x     |  x  |        |         |  x  |    x    |  x   |           |
+ 17  |     x     |  x  |        |         |  x  |         |  x   |           |
+ 18  |     x     |  x  |        |         |  x  |    x    |      |           |
+ 19  |     x     |  x  |        |         |     |         |  x   |     x     |
+ 20  |           |  x  |        |         |  x  |    x    |  x   |           |
+ 21  |     x     |  x  |        |    x    |     |         |      |     x     |
+ 22  |     x     |  x  |        |         |  x  |         |      |     x     |
+ 23  |           |     |    x   |    x    |  x  |    x    |  x   |     x     |
+ 24  |           |  x  |        |         |  o1 |    o1   |  x   |     x     |
 
-1. Match all of ...
-	0. hospital number / patient id
-	0. birth dates match
-	0. mother's birth dates match
-	0. zip codes match
-	0. addresses match
-	0. last names match
-2. Match all of ...
-	0. hospital number / patient id
-	0. birth dates match
-	0. mother's birth dates match
-	0. addresses match
-	0. last names match
-3. Match all of ...
-	0. hospital number / patient id
-	0. birth dates match
-	0. mother's birth dates match
-	0. zip codes match
-	0. last names match
-4. Match all of ...
-	0. hospital number / patient id
-	0. birth dates match
-	0. mother's birth dates match
-	0. mother's first names, last names, zip codes, or addresses match
-5. Match all of ...
-	0. hospital number / patient id
-	0. birth dates +/- 8 days
-	0. mother's birth dates match
-	0. zip codes match
-	0. addresses match
-	0. last names match
-6. Match all of ...
-	0. hospital number / patient id
-	0. birth dates +/- 8 days
-	0. mother's birth dates match
-	0. addresses match
-	0. last names match
-7. Match all of ...
-	0. hospital number / patient id
-	0. birth dates +/- 8 days
-	0. mother's birth dates match
-	0. zip codes match
-	0. last names match
-8. Match all of ...
-	0. hospital number / patient id
-	0. birth dates +/- 8 days
-	0. mother's birth dates match
-	0. zip codes, addresses or last names match
-9. Match all of ...
-	0. birth dates match
-	0. mother's birth dates match
-	0. zip codes match
-	0. addresses match
-	0. last names match
-0. Match all of ...
-	0. birth dates match
-	0. mother's birth dates match
-	0. addresses match
-	0. last names match
-1. Match all of ...
-	0. birth dates match
-	0. mother's birth dates match
-	0. last names match
-	0. mother's first names match
-2. Match all of ...
-	0. birth dates match
-	0. mother's birth dates match
-	0. zip codes match
-	0. mother's first names or last names match
-3. Match all of ...
-	0. birth dates match
-	0. mother's birth dates match
-	0. zip codes match
-	0. addresses match
-	0. child's first names
-4. Match all of ...
-	0. hospital number / patient id
-	0. birth dates match
-	0. mother's birth dates match
-	0. child's first names
-5. Match all of ...
-	0. birth dates match
-	0. mother's birth dates match
-	0. child's first names
-	0. mothers's first names
-6. Match all of ...
-	0. hospital number / patient id
-	0. birth dates match
-	0. last names
-	0. address
-	0. zip
-7. Match all of ...
-	0. hospital number / patient id
-	0. birth dates match
-	0. last names
-	0. zip
-8. Match all of ...
-	0. hospital number / patient id
-	0. birth dates match
-	0. address
-	0. zip
-9. Match all of ...
-	0. hospital number / patient id
-	0. birth dates match
-	0. last names
-	0. mother's first name
-0. Match all of ...
-	0. birth dates match
-	0. zip codes match
-	0. addresses match
-	0. last names match
-1. Match all of ...
-	0. hospital number / patient id
-	0. birth dates match
-	0. mother's birth dates match
-	0. mothers's first names
-2. Match all of ...
-	0. hospital number / patient id
-	0. birth dates match
-	0. zip codes match
-	0. mother's first names match
-3. Match all of ...
-	0. birth dates +/- 8 days
-	0. mother's birth dates match
-	0. addresses match
-	0. zips match
-	0. last names match
-	0. mother's first names match
-0. Match all of ...
-	0. birth dates match
-	0. last names match
-	0. mother's first names match
-	0. zip codes or addresses match
 
 May want to stop using Child's First Name.
 While it works sometimes, half of the screening data don't have a child's first name.
@@ -2621,7 +2497,7 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
 	s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
-	'21 hospnum, dob, zip, mothers first name' AS match_method
+	'22 hospnum, dob, zip, mothers first name' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
 	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
@@ -2645,7 +2521,7 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
 	s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
-	'22 dob+/-8, mothers dob, last name, mothers first name, address, zip' AS match_method
+	'23 dob+/-8, mothers dob, last name, mothers first name, address, zip' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
 	ON  b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date)
@@ -2678,7 +2554,7 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
 	s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
-	'23 dob, last name, mothers first name, (address or zip)' AS match_method
+	'24 dob, last name, mothers first name, (address or zip)' AS match_method
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
 	ON  b.bth_date = s.birth_date
