@@ -8,7 +8,7 @@ This health intelligence platform will store all of its data securely at the Uni
 
 
 ### Table of Contents
-* [[01-SAS-to-SQL-Server-Demonstration]]
+* [[SAS-to-SQL-Server-Demonstration](01-SAS-to-SQL-Server-Demonstration)]
     * [Database Preparation](01-SAS-to-SQL-Server-Demonstration#database-preparation)
     * [Check SAS' Ability to Use ODBC Connection](01-SAS-to-SQL-Server-Demonstration#check-sas-ability-to-use-odbc-connection)
     * [Prepare an ODBC Database Connection](01-SAS-to-SQL-Server-Demonstration#prepare-an-odbc-database-connection)
