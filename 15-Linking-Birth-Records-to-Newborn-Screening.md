@@ -1801,16 +1801,16 @@ AND s1.zip_code IN ( '89402', '89405', '89412', '89424', '89431', '89432', '8943
 ```
 This takes quite a while, BTW, so I don't recommend it.
 
-| match                        | 1 | 2 | 3 | 4 | 5 |
-| -----------------------------|---|---|---|---|---|
-| hospital number / patient id | x |   |   |   |   |
-| birth dates                  | x |   |   |   |   |
-| birth dates +/- 8 days       |   |   |   |   |   |
-| mother's birth dates         | x |   |   |   |   |
-| zip codes                    | x |   |   |   |   |
-| addresses                    | x |   |   |   |   |
-| last names                   | x |   |   |   |   |
-| mother's first names         |   |   |   |   |   |
+match                        | 1 | 2 | 3 | 4 | 5 |
+-----------------------------|---|---|---|---|---|
+hospital number / patient id | x |   |   |   |   |
+birth dates                  | x |   |   |   |   |
+birth dates +/- 8 days       |   |   |   |   |   |
+mother's birth dates         | x |   |   |   |   |
+zip codes                    | x |   |   |   |   |
+addresses                    | x |   |   |   |   |
+last names                   | x |   |   |   |   |
+mother's first names         |   |   |   |   |   |
 
 1. Match all of ...
 	0. hospital number / patient id
