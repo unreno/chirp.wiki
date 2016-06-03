@@ -8,7 +8,7 @@ This health intelligence platform will store all of its data securely at the Uni
 
 
 ### Table of Contents
-* [[SAS-to-SQL-Server-Demonstration](01-SAS-to-SQL-Server-Demonstration)]
+* [SAS-to-SQL-Server-Demonstration](01-SAS-to-SQL-Server-Demonstration)
     * [Database Preparation](01-SAS-to-SQL-Server-Demonstration#database-preparation)
     * [Check SAS' Ability to Use ODBC Connection](01-SAS-to-SQL-Server-Demonstration#check-sas-ability-to-use-odbc-connection)
     * [Prepare an ODBC Database Connection](01-SAS-to-SQL-Server-Demonstration#prepare-an-odbc-database-connection)
@@ -16,7 +16,7 @@ This health intelligence platform will store all of its data securely at the Uni
     * [Reading a Table Into SAS](01-SAS-to-SQL-Server-Demonstration#reading-a-table-into-sas)
     * [Combining Data From Multiple Tables](01-SAS-to-SQL-Server-Demonstration#combining-data-from-multiple-tables)
     * [The VIEW](01-SAS-to-SQL-Server-Demonstration#the-view)
-* [[10-CHIRP-Production]]
+* [CHIRP-Production](10-CHIRP-Production)
     * [General IT Requirements to This Project for Production](10-CHIRP-Production#general-it-requirements-to-this-project-for-production)
       * [Production Server Setup](10-CHIRP-Production#production-server-setup)
     * [SQL Schemas / Namespaces](10-CHIRP-Production#sql-schemas--namespaces)
@@ -40,11 +40,11 @@ This health intelligence platform will store all of its data securely at the Uni
       * [Updated Proposed CHIRP Observation Fact Table](10-CHIRP-Production#updated-proposed-chirp-observation-fact-table)
       * [Updated Example Observations](10-CHIRP-Production#updated-example-observations)
     * [Anticipated Problems](10-CHIRP-Production#anticipated-problems)
-* [[97-Miscellaneous]]
+* [Miscellaneous](97-Miscellaneous)
     * [Future Testing](97-Miscellaneous#future-testing)
     * [Other Random Thoughts](97-Miscellaneous#other-random-thoughts)
     * [SQL Indexes](97-Miscellaneous#sql-indexes)
     * [SQL Server Notes](97-Miscellaneous#sql-server-notes)
-* [[95-Concept-Code-Sources]]
-* [[98-References-and-Resources]]
+* [Concept-Code-Sources](Concept-Code-Sources)
+* [References-and-Resources](References-and-Resources)
 
