@@ -1332,6 +1332,7 @@ mom_birth_date | mom_dob
 contact_facility | facility
 
 City and facility will likely be unhelpful as they are simply not distinctive.
+The child's first name is "BABY" or the like in half, so don't count on it.
 
 
 ```SQL
@@ -1774,16 +1775,17 @@ Based on observation of the matches and missed matches, further comparison may c
 
 Let's have another go at this sequential matching using subsets from the following list.
 
-* hospital / id numbers
+* hospital / id numbers (in whole and in part)
 * birth date
 * birth date ( +/- 8 days )
 * mother's birth date
 * zip code
-* address
-* last / sur / maiden names, stripped, of course
-* mother's first name?
+* address (normalized)
+* all last / sur / maiden names, stripped, of course
+* mother's first name, stripped
+* NOT child's first name. First screening usually doesn't have it so don't use it.
 
-Probably want to avoid using child's name as a point of contact unless going
+Probably want to avoid using child's name as a contact point unless going
 to match screening records to screening records to get a better match when don't have it.
 ```SQL
 SELECT * FROM health_lab.newborn_screenings s1
@@ -1799,6 +1801,16 @@ AND s1.zip_code IN ( '89402', '89405', '89412', '89424', '89431', '89432', '8943
 ```
 This takes quite a while, BTW, so I don't recommend it.
 
+match                        | 1 | 2 | 3 | 4 | 5 |
+---------------------------- | - | - | - | - | - |
+hospital number / patient id | x |   |   |   |   |
+birth dates                  | x |   |   |   |   |
+birth dates +/- 8 days       |   |   |   |   |   |
+mother's birth dates         | x |   |   |   |   |
+zip codes                    | x |   |   |   |   |
+addresses                    | x |   |   |   |   |
+last names                   | x |   |   |   |   |
+mother's first names         |   |   |   |   |   |
 
 1. Match all of ...
 	0. hospital number / patient id
