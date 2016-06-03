@@ -1812,6 +1812,14 @@ addresses                    | x |   |   |   |   |
 last names                   | x |   |   |   |   |
 mother's first names         |   |   |   |   |   |
 
+no. | number/id | dob | dob+-8 | mom dob | zip | address | last | mom first 
+----|-----------|-----|--------|---------|-----|---------|------|-----------
+ 1  |     x     |  x  |        |    x    |  x  |    x    |  x   |           
+ 2  |     x     |     |        |         |     |         |      |           
+ 3  |           |     |        |         |     |         |      |           
+ 4  |           |     |        |         |     |         |      |           
+ 5  |           |     |        |         |     |         |      |           
+
 1. Match all of ...
 	0. hospital number / patient id
 	0. birth dates match
