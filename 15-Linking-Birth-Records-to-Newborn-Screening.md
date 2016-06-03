@@ -1808,18 +1808,18 @@ This takes quite a while, BTW, so I don't recommend it.
   1  |     x     |  x  |        |    x    |  x  |    x    |  x   |           |
   2  |     x     |  x  |        |    x    |     |    x    |  x   |           |
   3  |     x     |  x  |        |    x    |  x  |         |  x   |           |
-  4  |     x     |  x  |        |    x    |  o1 |    o1   |  o1  |   o1      |
+  4  |     x     |  x  |        |    x    |  or |    or   |  or  |   or      |
   5  |     x     |     |    x   |    x    |  x  |    x    |  x   |           |
   6  |     x     |     |    x   |    x    |     |    x    |  x   |           |
   7  |     x     |     |    x   |    x    |  x  |         |  x   |           |
-  8  |     x     |     |    x   |    x    |  o1 |    o1   |  o1  |           |
+  8  |     x     |     |    x   |    x    |  or |    or   |  or  |           |
   9  |           |  x  |        |    x    |  x  |    x    |  x   |           |
  10  |           |  x  |        |    x    |     |    x    |  x   |           |
  11  |           |  x  |        |    x    |     |         |  x   |     x     |
- 12  |           |  x  |        |    x    |  x  |         |  o1  |     o1    |
- 13  |           |  x  |        |    x    |  x  |    x    |      |           | child's first (don't)
- 14  |     x     |  x  |        |    x    |     |         |      |           | child's first (don't)
- 15  |           |  x  |        |    x    |     |         |      |     x     | child's first (don't)
+ 12  |           |  x  |        |    x    |  x  |         |  or  |     or    |
+ 13  |           |  x  |        |    x    |  x  |    x    |      |           | + child's first (don't)
+ 14  |     x     |  x  |        |    x    |     |         |      |           | + child's first (don't)
+ 15  |           |  x  |        |    x    |     |         |      |     x     | + child's first (don't)
  16  |     x     |  x  |        |         |  x  |    x    |  x   |           |
  17  |     x     |  x  |        |         |  x  |         |  x   |           |
  18  |     x     |  x  |        |         |  x  |    x    |      |           |
@@ -1828,7 +1828,7 @@ This takes quite a while, BTW, so I don't recommend it.
  21  |     x     |  x  |        |    x    |     |         |      |     x     |
  22  |     x     |  x  |        |         |  x  |         |      |     x     |
  23  |           |     |    x   |    x    |  x  |    x    |  x   |     x     |
- 24  |           |  x  |        |         |  o1 |    o1   |  x   |     x     |
+ 24  |           |  x  |        |         |  or |    or   |  x   |     x     |
 
 
 May want to stop using Child's First Name.
