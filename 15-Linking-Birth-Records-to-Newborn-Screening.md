@@ -1783,58 +1783,38 @@ Let's have another go at this sequential matching using subsets from the followi
 * address (normalized)
 * all last / sur / maiden names, stripped, of course
 * mother's first name, stripped
-* NOT child's first name. First screening usually doesn't have it so don't use it.
-
-Probably want to avoid using child's name as a contact point unless going
-to match screening records to screening records to get a better match when don't have it.
-```SQL
-SELECT * FROM health_lab.newborn_screenings s1
-JOIN health_lab.newborn_screenings s2
-ON s1.patient_id = s2.patient_id
-WHERE s1.accession_kit_number IN (SELECT accession_kit_number FROM health_lab.linked_records)
-AND s2.accession_kit_number NOT IN (SELECT accession_kit_number FROM health_lab.linked_records)
-AND s1.zip_code IN ( '89402', '89405', '89412', '89424', '89431', '89432', '89433',
-	'89434', '89435', '89436', '89439', '89441', '89442', '89450', '89451', '89452',
-	'89501', '89502', '89503', '89504', '89505', '89506', '89507', '89508', '89509',
-	'89510', '89511', '89512', '89513', '89515', '89519', '89520', '89521', '89523',
-	'89533', '89555', '89557', '89570', '89595', '89599', '89704' )
-```
-This takes quite a while, BTW, so I don't recommend it.
+* child's first name. First screening usually doesn't have it, though.
 
 
-
- no. | number/id | dob | dob+-8 | mom dob | zip | address | last | mom first | notes 
-:---:|:---------:|:---:|:------:|:-------:|:---:|:-------:|:----:|:---------:|-------
-  0  |     x     |  x  |        |    x    |  x  |    x    |  x   |     x     |
-  1  |     x     |  x  |        |    x    |  x  |    x    |  x   |           |
-  2  |     x     |  x  |        |    x    |     |    x    |  x   |           |
-  3  |     x     |  x  |        |    x    |  x  |         |  x   |           |
-  4  |     x     |  x  |        |    x    |  or |    or   |  or  |   or      |
-  5  |     x     |     |    x   |    x    |  x  |    x    |  x   |           |
-  6  |     x     |     |    x   |    x    |     |    x    |  x   |           |
-  7  |     x     |     |    x   |    x    |  x  |         |  x   |           |
-  8  |     x     |     |    x   |    x    |  or |    or   |  or  |           |
-  9  |           |  x  |        |    x    |  x  |    x    |  x   |           |
- 10  |           |  x  |        |    x    |     |    x    |  x   |           |
- 11  |           |  x  |        |    x    |     |         |  x   |     x     |
- 12  |           |  x  |        |    x    |  x  |         |  or  |     or    |
- 16  |     x     |  x  |        |         |  x  |    x    |  x   |           |
- 17  |     x     |  x  |        |         |  x  |         |  x   |           |
- 18  |     x     |  x  |        |         |  x  |    x    |      |           |
- 19  |     x     |  x  |        |         |     |         |  x   |     x     |
- 20  |           |  x  |        |         |  x  |    x    |  x   |           |
- 21  |     x     |  x  |        |    x    |     |         |      |     x     |
- 22  |     x     |  x  |        |         |  x  |         |      |     x     |
- 23  |           |     |    x   |    x    |  x  |    x    |  x   |     x     |
- 24  |           |  x  |        |         |  or |    or   |  x   |     x     |
-
-
-May want to stop using Child's First Name.
-While it works sometimes, half of the screening data don't have a child's first name.
-
-Perhaps can match newborn screening data to other newborn screening data?
-
-
+ no. | number/id | dob | dob+-8 | mom dob | zip | address | last | mom first | child's first | notes 
+:---:|:---------:|:---:|:------:|:-------:|:---:|:-------:|:----:|:---------:|:-------------:|-------
+  0  |     x     |  x  |        |    x    |  x  |    x    |  x   |     x     |               |
+  1  |     x     |  x  |        |    x    |  x  |    x    |  x   |           |               |
+  2  |     x     |  x  |        |    x    |     |    x    |  x   |           |               |
+  3  |     x     |  x  |        |    x    |  x  |         |  x   |           |               |
+  4  |     x     |  x  |        |    x    |  or |    or   |  or  |           |               |
+  5  |     x     |     |    x   |    x    |  x  |    x    |  x   |           |               |
+  6  |     x     |     |    x   |    x    |     |    x    |  x   |           |               |
+  7  |     x     |     |    x   |    x    |  x  |         |  x   |           |               |
+  8  |     x     |     |    x   |    x    |  or |    or   |  or  |           |               |
+  9  |           |  x  |        |    x    |  x  |    x    |  x   |           |               |
+ 10  |           |  x  |        |    x    |     |    x    |  x   |           |               |
+ 11  |           |  x  |        |    x    |     |         |  x   |     x     |               |
+ 12  |           |  x  |        |    x    |  x  |         |  or  |     or    |               |
+ 16  |     x     |  x  |        |         |  x  |    x    |  x   |           |               |
+ 17  |     x     |  x  |        |         |  x  |         |  x   |           |               |
+ 18  |     x     |  x  |        |         |  x  |    x    |      |           |               |
+ 19  |     x     |  x  |        |         |     |         |  x   |     x     |               |
+ 20  |           |  x  |        |         |  x  |    x    |  x   |           |               |
+ 21  |     x     |  x  |        |    x    |     |         |      |     x     |               |
+ 22  |     x     |  x  |        |         |  x  |         |      |     x     |               |
+ 23  |           |     |    x   |    x    |  x  |    x    |  x   |     x     |               |
+ 24  |           |  x  |        |         |  or |    or   |  x   |     x     |               |
+ 25  |           |  x  |        |    x    |  x  |    x    |      |           |               |
+ x1  |     x     |  x  |        |         |     |         |  x   |           |       x       |
+ x2  |     x     |  x  |        |         |     |   SDX   | SDX  |           |               |
+ x3  |     x     |  x  |        |    x    |     |   SDX   | SDX  |    SDX    |               |
+ x4  |     x     |  x  |        |    x    |     |         | SDX  |    SDX    |       x       |
 
 
 I've been copying and pasting so much, I've neglected to optimize some of my JOINing.
@@ -2130,9 +2110,9 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> 693 in 0:43
+-->  693 in 0:43
 SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
--- 2606 DISTINCT cert_year_num
+--> 2606 DISTINCT cert_year_num
 
 
 
@@ -2481,6 +2461,194 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
 SELECT COUNT(DISTINCT cert_year_num)/2790. FROM health_lab.linked_records
 --> 2764 DISTINCT cert_year_num (99.07%)
+
+
+
+INSERT INTO health_lab.linked_records
+SELECT cert_year_num, b.inf_hospnum, s.patient_id,
+	s.accession_kit_number, b.plurality,
+	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
+	s.first_name, b.name_fir, s.last_name, b.name_sur,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
+	s.mom_maiden_name, b.maiden_n,
+	s.zip_code, b.mom_rzip, s.address, b.mom_address,
+	'25 dob, mothers dob, address, zip' AS match_method
+FROM vital.births b
+JOIN health_lab.newborn_screenings s
+	ON  b.bth_date = s.birth_date
+	AND b.mom_dob = s.mom_birth_date
+	AND s._address = b._mom_address
+	AND b._mom_rzip = s.zip_code
+WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+	AND accession_kit_number NOT IN (
+		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
+
+-->   12 in 0:31
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+SELECT COUNT(DISTINCT cert_year_num)/2790. FROM health_lab.linked_records
+--> 2766 DISTINCT cert_year_num (99.14%)
+
+
+
+
+
+
+INSERT INTO health_lab.linked_records
+SELECT cert_year_num, b.inf_hospnum, s.patient_id,
+	s.accession_kit_number, b.plurality,
+	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
+	s.first_name, b.name_fir, s.last_name, b.name_sur,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
+	s.mom_maiden_name, b.maiden_n,
+	s.zip_code, b.mom_rzip, s.address, b.mom_address,
+	'x1 hospnum, dob, last name, childs first name' AS match_method
+FROM vital.births b
+JOIN health_lab.newborn_screenings s
+	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
+	AND b.bth_date = s.birth_date
+	AND b._name_fir = s._first_name
+	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
+		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) )
+WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+	AND accession_kit_number NOT IN (
+		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
+
+-->    9 in 0:18
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+SELECT COUNT(DISTINCT cert_year_num)/2790. FROM health_lab.linked_records
+--> 2768 DISTINCT cert_year_num (99.21%)
+
+
+
+
+
+
+
+
+INSERT INTO health_lab.linked_records
+SELECT cert_year_num, b.inf_hospnum, s.patient_id,
+	s.accession_kit_number, b.plurality,
+	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
+	s.first_name, b.name_fir, s.last_name, b.name_sur,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
+	s.mom_maiden_name, b.maiden_n,
+	s.zip_code, b.mom_rzip, s.address, b.mom_address,
+	'x2 hospnum, dob, zip, soundex last, soundex address)' AS match_method
+FROM vital.births b
+JOIN health_lab.newborn_screenings s
+	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
+	AND b.bth_date = s.birth_date
+	AND b._mom_rzip = s.zip_code
+	AND DIFFERENCE(s._address,b._mom_address) = 4
+	AND ( DIFFERENCE(s._mom_surname, b._mom_snam) = 4
+		OR  DIFFERENCE(s._mom_surname, b._maiden_n) = 4
+		OR  DIFFERENCE(s._mom_surname, b._name_sur) = 4
+		OR  DIFFERENCE(s._last_name, b._mom_snam) = 4
+		OR  DIFFERENCE(s._last_name, b._maiden_n) = 4
+		OR  DIFFERENCE(s._last_name, b._name_sur) = 4 )
+WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+	AND accession_kit_number NOT IN (
+		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
+
+-->    3 in 0:18
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+SELECT COUNT(DISTINCT cert_year_num)/2790. FROM health_lab.linked_records
+--> 2769 DISTINCT cert_year_num (99.24%)
+
+INSERT INTO health_lab.linked_records
+SELECT cert_year_num, b.inf_hospnum, s.patient_id,
+	s.accession_kit_number, b.plurality,
+	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
+	s.first_name, b.name_fir, s.last_name, b.name_sur,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
+	s.mom_maiden_name, b.maiden_n,
+	s.zip_code, b.mom_rzip, s.address, b.mom_address,
+	'x3 hospnum, dob, mdob, soundex last, soundex mothers first, soundex address)' AS match_method
+FROM vital.births b
+JOIN health_lab.newborn_screenings s
+	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
+	AND b.bth_date = s.birth_date
+	AND b.mom_dob = s.mom_birth_date
+	AND DIFFERENCE(s._address,b._mom_address) = 4
+	AND DIFFERENCE(b._mom_fnam,s._mom_first_name) = 4
+	AND ( DIFFERENCE(s._mom_surname, b._mom_snam) = 4
+		OR  DIFFERENCE(s._mom_surname, b._maiden_n) = 4
+		OR  DIFFERENCE(s._mom_surname, b._name_sur) = 4
+		OR  DIFFERENCE(s._last_name, b._mom_snam) = 4
+		OR  DIFFERENCE(s._last_name, b._maiden_n) = 4
+		OR  DIFFERENCE(s._last_name, b._name_sur) = 4 )
+WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+	AND accession_kit_number NOT IN (
+		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
+
+-->    0 in 0:15
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+SELECT COUNT(DISTINCT cert_year_num)/2790. FROM health_lab.linked_records
+--> 2769 DISTINCT cert_year_num (99.24%)
+
+
+
+INSERT INTO health_lab.linked_records
+SELECT cert_year_num, b.inf_hospnum, s.patient_id,
+	s.accession_kit_number, b.plurality,
+	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
+	s.first_name, b.name_fir, s.last_name, b.name_sur,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
+	s.mom_maiden_name, b.maiden_n,
+	s.zip_code, b.mom_rzip, s.address, b.mom_address,
+	'x4 hospnum, dob, mdob, childs first name, soundex mom first, soundex last' AS match_method
+FROM vital.births b
+JOIN health_lab.newborn_screenings s
+	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
+	AND b.bth_date = s.birth_date
+	AND b.mom_dob = s.mom_birth_date
+	AND b._name_fir = s._first_name
+	AND DIFFERENCE(b.mom_fnam,s.mom_first_name) = 4	-- NOTE, actual, not normalized
+	AND ( DIFFERENCE(s._mom_surname, b._mom_snam) = 4
+		OR  DIFFERENCE(s._mom_surname, b._maiden_n) = 4
+		OR  DIFFERENCE(s._mom_surname, b._name_sur) = 4
+		OR  DIFFERENCE(s._last_name, b._mom_snam) = 4
+		OR  DIFFERENCE(s._last_name, b._maiden_n) = 4
+		OR  DIFFERENCE(s._last_name, b._name_sur) = 4 )
+WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+	AND accession_kit_number NOT IN (
+		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
+
+-->    3 in 0:30
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+SELECT COUNT(DISTINCT cert_year_num)/2790. FROM health_lab.linked_records
+--> 2770 DISTINCT cert_year_num (99.28%)
+
+
+
+
+
+
+
+
+
+SELECT DISTINCT l.*,
+	s1.birth_date, s1.mom_birth_date, s1.last_name, s1.first_name, s1.mom_surname, s1.address,
+	s2.birth_date, s2.mom_birth_date, s2.last_name, s2.first_name, s2.mom_surname, s2.address
+FROM health_lab.linked_records l
+JOIN health_lab.newborn_screenings s1
+ON l.accession_kit_number = s1.accession_kit_number
+JOIN health_lab.newborn_screenings s2
+ON s1.patient_id = s2.patient_id
+WHERE s2.accession_kit_number NOT IN (SELECT accession_kit_number FROM health_lab.linked_records)
+ORDER BY l.cert_year_num
+
+-->   14 rows, 3 seconds
+-- It should be noted that, while this is useful, it won't add to the number of children
+-- as it only links already linked children to other screening results.
+
+
 ```
 
 Observational recommendation that there be at least 4 join values.
