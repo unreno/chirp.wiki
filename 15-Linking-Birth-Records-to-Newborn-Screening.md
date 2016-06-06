@@ -1805,6 +1805,7 @@ This takes quite a while, BTW, so I don't recommend it.
 
  no. | number/id | dob | dob+-8 | mom dob | zip | address | last | mom first | notes 
 :---:|:---------:|:---:|:------:|:-------:|:---:|:-------:|:----:|:---------:|-------
+  0  |     x     |  x  |        |    x    |  x  |    x    |  x   |     x     |
   1  |     x     |  x  |        |    x    |  x  |    x    |  x   |           |
   2  |     x     |  x  |        |    x    |     |    x    |  x   |           |
   3  |     x     |  x  |        |    x    |  x  |         |  x   |           |
@@ -1817,9 +1818,6 @@ This takes quite a while, BTW, so I don't recommend it.
  10  |           |  x  |        |    x    |     |    x    |  x   |           |
  11  |           |  x  |        |    x    |     |         |  x   |     x     |
  12  |           |  x  |        |    x    |  x  |         |  or  |     or    |
- 13  |           |  x  |        |    x    |  x  |    x    |      |           | + child's first (don't)
- 14  |     x     |  x  |        |    x    |     |         |      |           | + child's first (don't)
- 15  |           |  x  |        |    x    |     |         |      |     x     | + child's first (don't)
  16  |     x     |  x  |        |         |  x  |    x    |  x   |           |
  17  |     x     |  x  |        |         |  x  |         |  x   |           |
  18  |     x     |  x  |        |         |  x  |    x    |      |           |
@@ -1855,7 +1853,8 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
 	s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
-	CAST('1 hospnum, dob, mothers dob, zip, address, last name' AS VARCHAR(255)) AS match_method
+	CAST('0 hospnum, dob, mothers dob, zip, address, last name, mothers first name' AS VARCHAR(255)
+		) AS match_method
 INTO health_lab.linked_records
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
@@ -1871,10 +1870,39 @@ JOIN health_lab.newborn_screenings s
 			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) )
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 
---> 9290 in 0:00 (yes, 0:00)
---  1697 DISTINCT cert_year_num
+--> 9353 in 0:00 (yes, 0:00)
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+--> 1710 DISTINCT cert_year_num
 
 
+INSERT INTO health_lab.linked_records
+SELECT cert_year_num, b.inf_hospnum, s.patient_id,
+	s.accession_kit_number, b.plurality,
+	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
+	s.first_name, b.name_fir, s.last_name, b.name_sur,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
+	s.mom_maiden_name, b.maiden_n,
+	s.zip_code, b.mom_rzip, s.address, b.mom_address,
+	CAST('1 hospnum, dob, mothers dob, zip, address, last name' AS VARCHAR(255))
+FROM vital.births b
+JOIN health_lab.newborn_screenings s
+	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
+	AND b.bth_date = s.birth_date
+	AND b.mom_dob = s.mom_birth_date
+	AND b._mom_rzip = s.zip_code
+	AND s._address = b._mom_address
+	AND ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
+		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) )
+WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
+	AND accession_kit_number NOT IN (
+		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
+
+-->    0 in 0:26
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+--> 1710 DISTINCT cert_year_num
 
 INSERT INTO health_lab.linked_records
 SELECT cert_year_num, b.inf_hospnum, s.patient_id,
@@ -1900,10 +1928,9 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> 333 in 0:36
--- 1758 DISTINCT cert_year_num
-
-
+-->  333 in 0:27
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+--> 1771 DISTINCT cert_year_num
 
 
 INSERT INTO health_lab.linked_records
@@ -1930,10 +1957,9 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> 2130 in 0:09
---  2142 DISTINCT cert_year_num
-
-
+--> 2067 in 0:09
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+--> 2142 DISTINCT cert_year_num
 
 
 INSERT INTO health_lab.linked_records
@@ -1962,10 +1988,8 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
 --> 1912 in 0:12
---  2470 DISTINCT cert_year_num
-
-
-
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+--> 2470 DISTINCT cert_year_num
 
 INSERT INTO health_lab.linked_records
 SELECT cert_year_num, b.inf_hospnum, s.patient_id,
@@ -1992,15 +2016,9 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
--->  35 in 0:29
--- 2477 DISTINCT cert_year_num
-
-
-
-
-
-
-
+-->   35 in 0:29
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+--> 2477 DISTINCT cert_year_num
 
 INSERT INTO health_lab.linked_records
 SELECT cert_year_num, b.inf_hospnum, s.patient_id,
@@ -2026,11 +2044,9 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
--->   3 in 0:35
--- 2478 DISTINCT cert_year_num
-
-
-
+-->    3 in 0:35
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+--> 2478 DISTINCT cert_year_num
 
 
 INSERT INTO health_lab.linked_records
@@ -2057,8 +2073,9 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
--->  12 in 0:10
--- 2480 DISTINCT cert_year_num
+-->   12 in 0:10
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+--> 2480 DISTINCT cert_year_num
 
 
 INSERT INTO health_lab.linked_records
@@ -2086,10 +2103,9 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
--->   6 in 0:09
--- 2481 DISTINCT cert_year_num
-
-
+-->    6 in 0:09
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+--> 2481 DISTINCT cert_year_num
 
 INSERT INTO health_lab.linked_records
 SELECT cert_year_num, b.inf_hospnum, s.patient_id,
@@ -2115,6 +2131,7 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
 --> 693 in 0:43
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
 -- 2606 DISTINCT cert_year_num
 
 
@@ -2141,8 +2158,9 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
--->  48 in 0:41
--- 2612 DISTINCT cert_year_num
+-->   48 in 0:41
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+--> 2612 DISTINCT cert_year_num
 
 
 
@@ -2169,8 +2187,9 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> 210 in 0:56
--- 2651 DISTINCT cert_year_num
+-->  210 in 0:56
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+--> 2651 DISTINCT cert_year_num
 
 
 
@@ -2198,92 +2217,9 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> 102 in 0:13
--- 2665 DISTINCT cert_year_num
-
-
-
-
-
-
-INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
-	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
-	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
-	s.zip_code, b.mom_rzip, s.address, b.mom_address,
-	'13 dob, mothers dob, zip, address, childs first name' AS match_method
-FROM vital.births b
-JOIN health_lab.newborn_screenings s
-	ON  b.bth_date = s.birth_date
-	AND b.mom_dob = s.mom_birth_date
-	AND b._mom_rzip = s.zip_code
-	AND s._address = b._mom_address
-	AND b._name_fir = s._first_name
-WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
-	AND accession_kit_number NOT IN (
-		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
-
--->   3 in 0:14
--- 2666 DISTINCT cert_year_num
-
-
-
-
-
-
-INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
-	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
-	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
-	s.zip_code, b.mom_rzip, s.address, b.mom_address,
-	'14 hospnum, dob, mothers dob, childs first name' AS match_method
-FROM vital.births b
-JOIN health_lab.newborn_screenings s
-	ON b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
-		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
-	AND b.bth_date = s.birth_date
-	AND b.mom_dob = s.mom_birth_date
-	AND b._name_fir = s._first_name
-WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
-	AND accession_kit_number NOT IN (
-		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
-
--->  15 in 0:12
--- 2671 DISTINCT cert_year_num
-
-
-
-
-
-INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
-	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
-	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
-	s.zip_code, b.mom_rzip, s.address, b.mom_address,
-	'15 dob, mothers dob, childs first name, mothers first name' AS match_method
-FROM vital.births b
-JOIN health_lab.newborn_screenings s
-	ON  b.bth_date = s.birth_date
-	AND b.mom_dob = s.mom_birth_date
-	AND b._name_fir = s._first_name
-	AND b._mom_fnam = s._mom_first_name
-WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
-	AND accession_kit_number NOT IN (
-		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
-
--->   3 in 0:26
--- 2672 DISTINCT cert_year_num
-
-
+-->  102 in 0:13
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+--> 2665 DISTINCT cert_year_num
 
 
 
@@ -2311,8 +2247,9 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> 290 in 0:32
--- 2719 DISTINCT cert_year_num
+-->  290 in 0:32
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+--> 2712 DISTINCT cert_year_num
 
 
 INSERT INTO health_lab.linked_records
@@ -2338,10 +2275,9 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
---> 117 in 0:11
--- 2739 DISTINCT cert_year_num
-
-
+-->  117 in 0:11
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+--> 2732 DISTINCT cert_year_num
 
 
 
@@ -2365,8 +2301,12 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
--->  45 in 0:22
--- 2745 DISTINCT cert_year_num
+-->   45 in 0:32
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+--> 2738 DISTINCT cert_year_num
+
+
+
 
 
 
@@ -2393,8 +2333,10 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
--->  48 in 0:29
--- 2750 DISTINCT cert_year_num (98.5%)
+-->   48 in 0:29
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+--> 2743 DISTINCT cert_year_num (98.5%)
+
 
 
 INSERT INTO health_lab.linked_records
@@ -2419,8 +2361,9 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
--->  15 in 0:41
--- 2753 DISTINCT cert_year_num (98.6%)
+-->   15 in 0:51
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+--> 2746 DISTINCT cert_year_num
 
 
 
@@ -2445,11 +2388,10 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
--->  48 in 0:30
--- 2761 DISTINCT cert_year_num (98.96%)
-
-
-
+-->   60 in 0:30
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+SELECT COUNT(DISTINCT cert_year_num)/2790. FROM health_lab.linked_records
+--> 2758 DISTINCT cert_year_num (98.85%)
 
 
 
@@ -2476,7 +2418,12 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
 -->   3 in 0:30
--- 2761 DISTINCT cert_year_num (98.96%)
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+SELECT COUNT(DISTINCT cert_year_num)/2790. FROM health_lab.linked_records
+--> 2758 DISTINCT cert_year_num (98.85%)
+
+
+
 
 
 INSERT INTO health_lab.linked_records
@@ -2503,14 +2450,10 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
--->   3 in 0:35
--- 2762 DISTINCT cert_year_num (98.99%)
-
-
-
-
-
-
+-->    3 in 0:35
+SELECT COUNT(DISTINCT cert_year_num)/2790. FROM health_lab.linked_records
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+--> 2759 DISTINCT cert_year_num (98.88%)
 
 INSERT INTO health_lab.linked_records
 SELECT cert_year_num, b.inf_hospnum, s.patient_id,
@@ -2534,11 +2477,13 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
 
--->  27 in 0:30
--- 2767 DISTINCT cert_year_num (99.17%)
+-->   27 in 0:30
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+SELECT COUNT(DISTINCT cert_year_num)/2790. FROM health_lab.linked_records
+--> 2764 DISTINCT cert_year_num (99.07%)
 ```
 
-Observational recommendation that there be at least 3 join values.
+Observational recommendation that there be at least 4 join values.
 Near the end, the hospital number + birth date join just wasn't enough.
 
 So, who's not linked?
@@ -2573,7 +2518,7 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address
 FROM vital.births b
 JOIN health_lab.newborn_screenings s
-	ON b.bth_date = s.birth_date AND b.mom_dob = b.mom_birth_date
+	ON b.bth_date = s.birth_date AND b.mom_dob = s.mom_birth_date
 WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 	AND accession_kit_number NOT IN (
 		SELECT DISTINCT accession_kit_number FROM health_lab.linked_records)
