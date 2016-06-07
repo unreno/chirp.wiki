@@ -1538,12 +1538,10 @@ Here, I am simply inserting them into a temp table but ultimately these would be
 ```SQL
 IF OBJECT_ID('health_lab.linked_records', 'U') IS NOT NULL
 	DROP TABLE health_lab.linked_records;
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	CAST('hospnum, dob, mothers dob, zip' AS VARCHAR(255)) AS match_method
 INTO health_lab.linked_records
@@ -1565,12 +1563,10 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 -- 2223 DISTINCT cert_year_num
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'hospnum, dob+/-8, mothers dob, zip' AS match_method
 FROM vital.births b
@@ -1593,12 +1589,10 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 -- 2233 DISTINCT cert_year_num (10 more)
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'hospnum, dob+/-8, mothers dob' AS match_method
 FROM vital.births b
@@ -1620,12 +1614,10 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 -- 2480 DISTINCT cert_year_num (247 more)
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'hospnum, dob+/-8, zip' AS match_method
 FROM vital.births b
@@ -1647,12 +1639,10 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 -- 2554 DISTINCT cert_year_num (174 more)
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'hospnum, dob' AS match_method
 FROM vital.births b
@@ -1673,12 +1663,10 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 --  2564 DISTINCT cert_year_num (10 more)
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'dob, mothers dob, zip' AS match_method
 FROM vital.births b
@@ -1694,12 +1682,10 @@ WHERE YEAR(b.bth_date) = 2015 and MONTH(b.bth_date) >= 7
 --  2740 DISTINCT cert_year_num (179 more)
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'mothers dob, dob+/-8, zip' AS match_method
 FROM vital.births b
@@ -1826,12 +1812,10 @@ As we've seen before, using UDF carry some performance cost.
 ```SQL
 IF OBJECT_ID('health_lab.linked_records', 'U') IS NOT NULL
 	DROP TABLE health_lab.linked_records;
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	CAST('0 hospnum, dob, mothers dob, zip, address, last name, mothers first name' AS VARCHAR(255)
 		) AS match_method
@@ -1856,12 +1840,10 @@ SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
 
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	CAST('1 hospnum, dob, mothers dob, zip, address, last name' AS VARCHAR(255))
 FROM vital.births b
@@ -1885,12 +1867,10 @@ SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
 --> 1710 DISTINCT cert_year_num
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'2 hospnum, dob, mothers dob, address, last name' AS match_method
 FROM vital.births b
@@ -1914,12 +1894,10 @@ SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
 
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'3 hospnum, dob, mothers dob, zip, last name' AS match_method
 FROM vital.births b
@@ -1943,12 +1921,10 @@ SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
 
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'4 hospnum, dob, mothers dob, (last name, address or zip)' AS match_method
 FROM vital.births b
@@ -1972,12 +1948,10 @@ SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
 --> 2470 DISTINCT cert_year_num
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'5 hospnum, dob+/-8, mothers dob, last name, address, zip' AS match_method
 FROM vital.births b
@@ -2001,12 +1975,10 @@ SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
 --> 2477 DISTINCT cert_year_num
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'6 hospnum, dob+/-8, mothers dob, address, name' AS match_method
 FROM vital.births b
@@ -2030,12 +2002,10 @@ SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
 
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'7 hospnum, dob+/-8, mothers dob, zip, last name' AS match_method
 FROM vital.births b
@@ -2059,12 +2029,10 @@ SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
 
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'8 hospnum, dob, mothers dob, (last name, address or zip)' AS match_method
 FROM vital.births b
@@ -2088,12 +2056,10 @@ SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
 --> 2481 DISTINCT cert_year_num
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'9 dob, mothers dob, address, zip, last name' AS match_method
 FROM vital.births b
@@ -2117,12 +2083,10 @@ SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
 
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'10 dob, mothers dob, address, last name' AS match_method
 FROM vital.births b
@@ -2146,12 +2110,10 @@ SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
 
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'11 dob, mothers dob, last name, mothers first name' AS match_method
 FROM vital.births b
@@ -2175,12 +2137,10 @@ SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
 
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'12 dob, mothers dob, zip, (last name or mothers first name)' AS match_method
 FROM vital.births b
@@ -2204,12 +2164,10 @@ SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
 
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'16 hospnum, dob, last name, address, zip' AS match_method
 FROM vital.births b
@@ -2233,12 +2191,10 @@ SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
 
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'17 hospnum, dob, last name, zip' AS match_method
 FROM vital.births b
@@ -2262,12 +2218,10 @@ SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
 
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'18 hospnum, dob, address, zip' AS match_method
 FROM vital.births b
@@ -2291,12 +2245,10 @@ SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
 
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'19 hospnum, dob, last name, mothers first name' AS match_method
 FROM vital.births b
@@ -2320,12 +2272,10 @@ SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
 
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'20 dob, address, zip, last name' AS match_method
 FROM vital.births b
@@ -2349,12 +2299,10 @@ SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
 
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'21 hospnum, dob, mothers dob, mothers first name' AS match_method
 FROM vital.births b
@@ -2378,12 +2326,10 @@ SELECT COUNT(DISTINCT cert_year_num)/2790. FROM health_lab.linked_records
 
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'22 hospnum, dob, zip, mothers first name' AS match_method
 FROM vital.births b
@@ -2407,12 +2353,10 @@ SELECT COUNT(DISTINCT cert_year_num)/2790. FROM health_lab.linked_records
 
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'23 dob+/-8, mothers dob, last name, mothers first name, address, zip' AS match_method
 FROM vital.births b
@@ -2436,12 +2380,10 @@ SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
 --> 2759 DISTINCT cert_year_num (98.88%)
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'24 dob, last name, mothers first name, (address or zip)' AS match_method
 FROM vital.births b
@@ -2465,12 +2407,10 @@ SELECT COUNT(DISTINCT cert_year_num)/2790. FROM health_lab.linked_records
 
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'25 dob, mothers dob, address, zip' AS match_method
 FROM vital.births b
@@ -2494,12 +2434,10 @@ SELECT COUNT(DISTINCT cert_year_num)/2790. FROM health_lab.linked_records
 
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'x1 hospnum, dob, last name, childs first name' AS match_method
 FROM vital.births b
@@ -2529,12 +2467,10 @@ SELECT COUNT(DISTINCT cert_year_num)/2790. FROM health_lab.linked_records
 
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'x2 hospnum, dob, zip, soundex last, soundex address)' AS match_method
 FROM vital.births b
@@ -2560,12 +2496,10 @@ SELECT COUNT(DISTINCT cert_year_num)/2790. FROM health_lab.linked_records
 --> 2769 DISTINCT cert_year_num (99.24%)
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'x3 hospnum, dob, mdob, soundex last, soundex mothers first, soundex address)' AS match_method
 FROM vital.births b
@@ -2594,12 +2528,10 @@ SELECT COUNT(DISTINCT cert_year_num)/2790. FROM health_lab.linked_records
 
 
 INSERT INTO health_lab.linked_records
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'x4 hospnum, dob, mdob, childs first name, soundex mom first, soundex last' AS match_method
 FROM vital.births b
@@ -2716,22 +2648,18 @@ Or quite possibly a horrific disaster.
 ```SQL
 IF OBJECT_ID('health_lab.linked_records', 'U') IS NOT NULL
 	DROP TABLE health_lab.linked_records;
-SELECT cert_year_num, inf_hospnum, patient_id,
-	accession_kit_number, plurality,
+SELECT cert_year_num, inf_hospnum, patient_id, accession_kit_number, plurality,
 	birth_date, bth_date, mom_birth_date, mom_dob,
 	first_name, name_fir, last_name, name_sur,
-	mom_first_name, mom_fnam, mom_surname, mom_snam,
-	mom_maiden_name, maiden_n,
+	mom_first_name, mom_fnam, mom_surname, mom_snam, mom_maiden_name, maiden_n,
 	zip_code, mom_rzip, address, mom_address,
 	CAST('scoring cross join' AS VARCHAR(255)) AS match_method
 INTO health_lab.linked_records FROM (
 
-SELECT cert_year_num, b.inf_hospnum, s.patient_id,
-	s.accession_kit_number, b.plurality,
+SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
 	s.first_name, b.name_fir, s.last_name, b.name_sur,
-	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
-	s.mom_maiden_name, b.maiden_n,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'scoring cross join' AS match_method,
 	CASE WHEN b.bth_date = s.birth_date    THEN 1
@@ -2775,7 +2703,8 @@ WHERE YEAR(b.bth_date) = 2015   AND MONTH(b.bth_date) >= 7
 		'89533', '89555', '89557', '89570', '89595', '89599', '89704' )
 
 ) AS computing_scores
-WHERE birth_score + mom_birth_score + zip_score + address_score + num_score + last_name_score + first_name_score + mom_first_name_score >= 4
+WHERE birth_score + mom_birth_score + zip_score + address_score + num_score +
+	last_name_score + first_name_score + mom_first_name_score >= 4
 
 --> 2729 in 56 seconds! Fine tuning forthcoming.
 --> 2735 in 2:09! (98.03%) (15896 rows)
