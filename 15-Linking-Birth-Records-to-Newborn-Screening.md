@@ -2705,3 +2705,50 @@ SELECT * FROM health_lab.linked_records WHERE accession_kit_number IN (
 	GROUP BY accession_kit_number
 	HAVING COUNT(1) > 1 )
 ```
+
+#### The Making of the Monster
+
+Let's mush all this together into a giant CROSS JOIN and see what happens.
+We'll create a bunch of scores based on the matches and wrap that SELECT in a SELECT (or INSERT) on a condition of the sum of said scores.
+This is gonna be awesome! Spectacularge!
+Or quite possibly a horrific disaster.
+
+```SQL
+SELECT COUNT(DISTINCT cert_year_num) FROM (
+
+SELECT cert_year_num, b.inf_hospnum, s.patient_id,
+	s.accession_kit_number, b.plurality,
+	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
+	s.first_name, b.name_fir, s.last_name, b.name_sur,
+	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam,
+	s.mom_maiden_name, b.maiden_n,
+	s.zip_code, b.mom_rzip, s.address, b.mom_address,
+	'scoring cross join' AS match_method,
+	CASE WHEN b.bth_date = s.birth_date    THEN 1 ELSE 0 END AS birth_score,
+	CASE WHEN b.mom_dob = s.mom_birth_date THEN 1 ELSE 0 END AS mom_birth_score,
+	CASE WHEN b._mom_rzip = s.zip_code     THEN 1 ELSE 0 END AS zip_score,
+	CASE WHEN b._mom_address = s._address  THEN 1 ELSE 0 END AS address_score,
+	CASE WHEN b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
+		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
+		THEN 1 ELSE 0 END AS num_score,
+	CASE WHEN ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
+		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
+			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) )
+		THEN 1 ELSE 0 END AS last_name_score,
+	CASE WHEN b._name_fir = s._first_name THEN 1 ELSE 0 END AS first_name_score,
+	CASE WHEN b._mom_fnam = s._mom_first_name THEN 1 ELSE 0 END AS mom_first_name_score
+FROM vital.births b CROSS JOIN health_lab.newborn_screenings s
+WHERE YEAR(b.bth_date) = 2015   AND MONTH(b.bth_date) >= 7
+	AND YEAR(s.birth_date) = 2015 AND MONTH(s.birth_date) >= 7
+	AND s.zip_code IN ( '89402', '89405', '89412', '89424', '89431', '89432', '89433',
+		'89434', '89435', '89436', '89439', '89441', '89442', '89450', '89451', '89452',
+		'89501', '89502', '89503', '89504', '89505', '89506', '89507', '89508', '89509',
+		'89510', '89511', '89512', '89513', '89515', '89519', '89520', '89521', '89523',
+		'89533', '89555', '89557', '89570', '89595', '89599', '89704' ) 
+
+) AS computing_scores 
+WHERE birth_score + mom_birth_score + zip_score + address_score + num_score + last_name_score + first_name_score + mom_first_name_score >= 5
+
+--> 2715 in 56 seconds! Fine tuning forthcoming.
+```
