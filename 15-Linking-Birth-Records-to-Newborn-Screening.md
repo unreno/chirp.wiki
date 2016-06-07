@@ -2706,10 +2706,22 @@ WHERE YEAR(b.bth_date) = 2015   AND MONTH(b.bth_date) >= 7
 WHERE birth_score + mom_birth_score + zip_score + address_score + num_score +
 	last_name_score + first_name_score + mom_first_name_score >= 4
 
+SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
+SELECT COUNT(DISTINCT cert_year_num)/2790. FROM health_lab.linked_records
+
 --> 2729 in 56 seconds! Fine tuning forthcoming.
 --> 2735 in 2:09! (98.03%) (15896 rows)
 --> Removing screening WHERE conditions should slightly increase count and substantially increase time.
 --> Indeed 2729 -> 2747 and 0:56 to 8:31
+
+--> More fine tuning.
+--> Without the screening WHERE clause, 16061 records in 1:42:08. Yes, almost 2 hours! 
+--> 2756 matches! (98.78%)
+
+--> More fine tuning. Split address. Split mom's dob.
+--> With the screening WHERE clause, 15929 records in 13:01, 2741 matched, 98.24%
+--> Without the screening WHERE clause, xxxx records in xxxx, xxxx matched, xxxx%
 ```
 
-It should be noted that many obvious previous matches that now don't match are due to the zip code now being outside of Washoe County.
+It should be noted that many obvious previous matches that now don't match are due to the screening zip code now being outside of Washoe County or even NULL.
+
