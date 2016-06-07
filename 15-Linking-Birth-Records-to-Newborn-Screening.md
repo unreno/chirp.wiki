@@ -1786,7 +1786,7 @@ Let's have another go at this sequential matching using subsets from the followi
 * child's first name. First screening usually doesn't have it, though.
 
 
- no. | number/id | dob | dob+-8 | mom dob | zip | address | last | mom first | child's first | notes 
+ no. | number/id | dob | dob+-8 | mom dob | zip | address | last | mom first | child's first | notes
 :---:|:---------:|:---:|:------:|:-------:|:---:|:-------:|:----:|:---------:|:-------------:|-------
   0  |     x     |  x  |        |    x    |  x  |    x    |  x   |     x     |               |
   1  |     x     |  x  |        |    x    |  x  |    x    |  x   |           |               |
@@ -2714,7 +2714,17 @@ This is gonna be awesome! Spectacularge!
 Or quite possibly a horrific disaster.
 
 ```SQL
-SELECT COUNT(DISTINCT cert_year_num) FROM (
+IF OBJECT_ID('health_lab.linked_records', 'U') IS NOT NULL
+	DROP TABLE health_lab.linked_records;
+SELECT cert_year_num, inf_hospnum, patient_id,
+	accession_kit_number, plurality,
+	birth_date, bth_date, mom_birth_date, mom_dob,
+	first_name, name_fir, last_name, name_sur,
+	mom_first_name, mom_fnam, mom_surname, mom_snam,
+	mom_maiden_name, maiden_n,
+	zip_code, mom_rzip, address, mom_address,
+	CAST('scoring cross join' AS VARCHAR(255)) AS match_method
+INTO health_lab.linked_records FROM (
 
 SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	s.accession_kit_number, b.plurality,
@@ -2724,20 +2734,37 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id,
 	s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'scoring cross join' AS match_method,
-	CASE WHEN b.bth_date = s.birth_date    THEN 1 ELSE 0 END AS birth_score,
-	CASE WHEN b.mom_dob = s.mom_birth_date THEN 1 ELSE 0 END AS mom_birth_score,
+	CASE WHEN b.bth_date = s.birth_date    THEN 1
+		WHEN b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) THEN 0.5
+		ELSE 0 END AS birth_score,
+	CASE WHEN b.mom_dob = s.mom_birth_date THEN 1
+		WHEN (YEAR(b.mom_dob) = YEAR(s.mom_birth_date) AND MONTH(b.mom_dob) = MONTH(s.mom_birth_date)) THEN 0.5
+		WHEN (DAY(b.mom_dob) = DAY(s.mom_birth_date) AND MONTH(b.mom_dob) = MONTH(s.mom_birth_date)) THEN 0.5
+		WHEN (YEAR(b.mom_dob) = YEAR(s.mom_birth_date) AND DAY(b.mom_dob) = DAY(s.mom_birth_date)) THEN 0.5
+		ELSE 0 END AS mom_birth_score,
 	CASE WHEN b._mom_rzip = s.zip_code     THEN 1 ELSE 0 END AS zip_score,
-	CASE WHEN b._mom_address = s._address  THEN 1 ELSE 0 END AS address_score,
-	CASE WHEN b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf,
-		s.patient_id_prex, s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi )
-		THEN 1 ELSE 0 END AS num_score,
-	CASE WHEN ( s._mom_surname IN ( b._mom_snam, b._maiden_n,
-			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam )
-		OR  s._last_name IN ( b._mom_snam, b._maiden_n,
-			b._name_sur, b._maiden_n_name_sur, b._maiden_n_mom_snam ) )
-		THEN 1 ELSE 0 END AS last_name_score,
-	CASE WHEN b._name_fir = s._first_name THEN 1 ELSE 0 END AS first_name_score,
-	CASE WHEN b._mom_fnam = s._mom_first_name THEN 1 ELSE 0 END AS mom_first_name_score
+	CASE WHEN b._mom_address = s._address  THEN 1
+		WHEN ( b._mom_address_pre = s._address_pre OR b._mom_address_suf = s._address_suf ) THEN 0.5
+		ELSE 0 END AS address_score,
+	CASE WHEN b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf, s.patient_id_prex,
+			s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi ) THEN 1
+		WHEN s.patient_id LIKE '%' + b.inf_hospnum + '%' THEN 0.5
+		ELSE 0 END AS num_score,
+	CASE WHEN ( s._mom_surname IN ( b._mom_snam, b._mom_snam_pre, b._mom_snam_suf, b._maiden_n,
+			b._maiden_n_pre, b._maiden_n_suf, b._name_sur, b._name_sur_pre, b._name_sur_suf )
+		OR s._mom_surname_pre IN ( b._mom_snam, b._mom_snam_pre, b._mom_snam_suf, b._maiden_n,
+			b._maiden_n_pre, b._maiden_n_suf, b._name_sur, b._name_sur_pre, b._name_sur_suf )
+		OR s._mom_surname_suf IN ( b._mom_snam, b._mom_snam_pre, b._mom_snam_suf, b._maiden_n,
+			b._maiden_n_pre, b._maiden_n_suf, b._name_sur, b._name_sur_pre, b._name_sur_suf )
+		OR s._last_name IN ( b._mom_snam, b._mom_snam_pre, b._mom_snam_suf, b._maiden_n,
+			b._maiden_n_pre, b._maiden_n_suf, b._name_sur, b._name_sur_pre, b._name_sur_suf )
+		OR s._last_name_pre IN ( b._mom_snam, b._mom_snam_pre, b._mom_snam_suf, b._maiden_n,
+			b._maiden_n_pre, b._maiden_n_suf, b._name_sur, b._name_sur_pre, b._name_sur_suf )
+		OR s._last_name_suf IN ( b._mom_snam, b._mom_snam_pre, b._mom_snam_suf, b._maiden_n,
+			b._maiden_n_pre, b._maiden_n_suf, b._name_sur, b._name_sur_pre, b._name_sur_suf )
+		) THEN 1 ELSE 0 END AS last_name_score,
+	CASE WHEN b._name_fir = s._first_name     THEN 0.5 ELSE 0 END AS first_name_score,
+	CASE WHEN b._mom_fnam = s._mom_first_name THEN 0.5 ELSE 0 END AS mom_first_name_score
 FROM vital.births b CROSS JOIN health_lab.newborn_screenings s
 WHERE YEAR(b.bth_date) = 2015   AND MONTH(b.bth_date) >= 7
 	AND YEAR(s.birth_date) = 2015 AND MONTH(s.birth_date) >= 7
@@ -2745,10 +2772,15 @@ WHERE YEAR(b.bth_date) = 2015   AND MONTH(b.bth_date) >= 7
 		'89434', '89435', '89436', '89439', '89441', '89442', '89450', '89451', '89452',
 		'89501', '89502', '89503', '89504', '89505', '89506', '89507', '89508', '89509',
 		'89510', '89511', '89512', '89513', '89515', '89519', '89520', '89521', '89523',
-		'89533', '89555', '89557', '89570', '89595', '89599', '89704' ) 
+		'89533', '89555', '89557', '89570', '89595', '89599', '89704' )
 
-) AS computing_scores 
-WHERE birth_score + mom_birth_score + zip_score + address_score + num_score + last_name_score + first_name_score + mom_first_name_score >= 5
+) AS computing_scores
+WHERE birth_score + mom_birth_score + zip_score + address_score + num_score + last_name_score + first_name_score + mom_first_name_score >= 4
 
---> 2715 in 56 seconds! Fine tuning forthcoming.
+--> 2729 in 56 seconds! Fine tuning forthcoming.
+--> 2735 in 2:09! (98.03%) (15896 rows)
+--> Removing screening WHERE conditions should slightly increase count and substantially increase time.
+--> Indeed 2729 -> 2747 and 0:56 to 8:31
 ```
+
+It should be noted that many obvious previous matches that now don't match are due to the zip code now being outside of Washoe County.
