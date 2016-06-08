@@ -2752,7 +2752,8 @@ SELECT COUNT(DISTINCT cert_year_num)/2790. FROM health_lab.linked_records
 
 --> WithOUT the screening WHERE clause, 15460 records in 26:52, 2770 matched, 99.28%
 --> Added A BUNCH of indexes ...
---> WithOUT the screening WHERE clause, xxxx records in xxxx, xxxx matched, xxxx%
+--> WithOUT the screening WHERE clause, 15460 records in 26:32, 2770 matched, 99.28%
+--> Surprised that the use of a couple more computed columns and all the indexes didn't take time off.
 ```
 
 It should be noted that many obvious previous matches that now don't match are due to the screening zip code now being outside of Washoe County or even NULL.
