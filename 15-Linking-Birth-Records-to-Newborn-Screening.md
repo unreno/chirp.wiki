@@ -2564,6 +2564,7 @@ SELECT COUNT(DISTINCT cert_year_num)/2790. FROM health_lab.linked_records
 
 
 
+-- Try to link linked screening records to unlinked screening records
 
 SELECT DISTINCT l.*,
 	s1.birth_date, s1.mom_birth_date, s1.last_name, s1.first_name, s1.mom_surname, s1.address,
@@ -2573,6 +2574,8 @@ JOIN health_lab.newborn_screenings s1
 ON l.accession_kit_number = s1.accession_kit_number
 JOIN health_lab.newborn_screenings s2
 ON s1.patient_id = s2.patient_id
+	AND s1.birth_date = s2.birth_date
+--	AND s1.mom_surname = s2.mom_surname -- for some reason makes MUCH slower
 WHERE s2.accession_kit_number NOT IN (SELECT accession_kit_number FROM health_lab.linked_records)
 ORDER BY l.cert_year_num
 
@@ -2648,17 +2651,18 @@ Or quite possibly a horrific disaster.
 ```SQL
 IF OBJECT_ID('health_lab.linked_records', 'U') IS NOT NULL
 	DROP TABLE health_lab.linked_records;
-SELECT cert_year_num, inf_hospnum, patient_id, accession_kit_number, plurality,
-	birth_date, bth_date, mom_birth_date, mom_dob,
-	first_name, name_fir, last_name, name_sur,
-	mom_first_name, mom_fnam, mom_surname, mom_snam, mom_maiden_name, maiden_n,
-	zip_code, mom_rzip, address, mom_address,
-	CAST('scoring cross join' AS VARCHAR(255)) AS match_method,
-	birth_score, mom_birth_score, zip_score, address_score, num_score,
-	last_name_score, first_name_score, mom_first_name_score,
-	birth_score + mom_birth_score + zip_score + address_score + num_score +
-		last_name_score + first_name_score + mom_first_name_score AS score
+
+-- Don't NEED this outside wrapper, but when actually using, will need to subselect this select.
+SELECT *
 INTO health_lab.linked_records FROM (
+
+SELECT *,
+	birth_score + mom_birth_score + zip_score + address_score + num_score +
+		last_name_score + first_name_score + mom_first_name_score AS score,
+	RANK() OVER( PARTITION BY accession_kit_number ORDER BY
+		birth_score + mom_birth_score + zip_score + address_score + num_score +
+			last_name_score + first_name_score + mom_first_name_score DESC ) AS rank
+FROM (
 
 SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
 	s.birth_date, b.bth_date, s.mom_birth_date, b.mom_dob,
@@ -2670,9 +2674,12 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plu
 		WHEN b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) THEN 0.5
 		ELSE 0.0 END AS birth_score,
 	CASE WHEN b.mom_dob = s.mom_birth_date THEN 1.0
-		WHEN (YEAR(b.mom_dob) = YEAR(s.mom_birth_date) AND MONTH(b.mom_dob) = MONTH(s.mom_birth_date)) THEN 0.5
-		WHEN (DAY(b.mom_dob) = DAY(s.mom_birth_date) AND MONTH(b.mom_dob) = MONTH(s.mom_birth_date)) THEN 0.5
-		WHEN (YEAR(b.mom_dob) = YEAR(s.mom_birth_date) AND DAY(b.mom_dob) = DAY(s.mom_birth_date)) THEN 0.5
+		WHEN (b.mom_dob_year = s.mom_birth_date_year AND b.mom_dob_month = s.mom_birth_date_month) THEN 0.5
+		WHEN (b.mom_dob_day  = s.mom_birth_date_day  AND b.mom_dob_month = s.mom_birth_date_month) THEN 0.5
+		WHEN (b.mom_dob_year = s.mom_birth_date_year AND b.mom_dob_day   = s.mom_birth_date_day)   THEN 0.5
+--		WHEN (YEAR(b.mom_dob) = YEAR(s.mom_birth_date) AND MONTH(b.mom_dob) = MONTH(s.mom_birth_date)) THEN 0.5
+--		WHEN (DAY(b.mom_dob) = DAY(s.mom_birth_date) AND MONTH(b.mom_dob) = MONTH(s.mom_birth_date)) THEN 0.5
+--		WHEN (YEAR(b.mom_dob) = YEAR(s.mom_birth_date) AND DAY(b.mom_dob) = DAY(s.mom_birth_date)) THEN 0.5
 		ELSE 0.0 END AS mom_birth_score,
 	CASE WHEN b._mom_rzip = s.zip_code     THEN 1.0 ELSE 0.0 END AS zip_score,
 	CASE WHEN b._mom_address = s._address  THEN 1.0
@@ -2700,8 +2707,10 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plu
 	CASE WHEN b._name_fir = s._first_name     THEN 0.5 ELSE 0.0 END AS first_name_score,
 	CASE WHEN b._mom_fnam = s._mom_first_name THEN 1.0   ELSE 0.0 END AS mom_first_name_score
 FROM vital.births b CROSS JOIN health_lab.newborn_screenings s
-WHERE YEAR(b.bth_date) = 2015   AND MONTH(b.bth_date) >= 7
-	AND YEAR(s.birth_date) = 2015 AND MONTH(s.birth_date) >= 7
+--WHERE YEAR(b.bth_date) = 2015   AND MONTH(b.bth_date) >= 7
+--	AND YEAR(s.birth_date) = 2015 AND MONTH(s.birth_date) >= 7
+WHERE b.bth_date_year = 2015   AND b.bth_date_month >= 7
+	AND s.birth_date_year = 2015 AND s.birth_date_month >= 7
 	AND s.zip_code IN ( '89402', '89405', '89412', '89424', '89431', '89432', '89433',
 		'89434', '89435', '89436', '89439', '89441', '89442', '89450', '89451', '89452',
 		'89501', '89502', '89503', '89504', '89505', '89506', '89507', '89508', '89509',
@@ -2712,6 +2721,9 @@ WHERE YEAR(b.bth_date) = 2015   AND MONTH(b.bth_date) >= 7
 WHERE birth_score + mom_birth_score + zip_score + address_score + num_score +
 	last_name_score + first_name_score + mom_first_name_score >= 4
 
+) AS ranked
+WHERE rank = 1
+
 SELECT COUNT(DISTINCT cert_year_num) FROM health_lab.linked_records
 SELECT COUNT(DISTINCT cert_year_num)/2790. FROM health_lab.linked_records
 
@@ -2721,7 +2733,7 @@ SELECT COUNT(DISTINCT cert_year_num)/2790. FROM health_lab.linked_records
 --> Indeed 2729 -> 2747 and 0:56 to 8:31
 
 --> More fine tuning.
---> Without the screening WHERE clause, 16061 records in 1:42:08. Yes, almost 2 hours! 
+--> Without the screening WHERE clause, 16061 records in 1:42:08. Yes, almost 2 hours!
 --> 2756 matches! (98.78%)
 
 --> More fine tuning. Split address. Split mom's dob.
@@ -2731,11 +2743,19 @@ SELECT COUNT(DISTINCT cert_year_num)/2790. FROM health_lab.linked_records
 --> More tuning.
 --> With the screening WHERE clause, 16502 records in 12:59, 2746 matched, 98.42%
 --> Without the screening WHERE clause, NOT DOING IN TESTING AS TAKES TOO LONG. Adds ~0.75%
+
+--> Added select by rank. This dropped the total count or records as there were ~1300 duplicates.
+--> Will still have a couple twins to don't have distinguishing numbers or scores claim duplicate record.
+--> Also noticed that some twins or triplets, all screening use one hospital number for all.
+--> Like this, we just can't determine correct owner.
+--> With the screening WHERE clause, 15271 records in 3:00, 2746 matched, 98.42%
+
+--> WithOUT the screening WHERE clause, 15460 records in 26:52, 2770 matched, 99.28%
+--> Added A BUNCH of indexes ...
+--> WithOUT the screening WHERE clause, xxxx records in xxxx, xxxx matched, xxxx%
 ```
 
 It should be noted that many obvious previous matches that now don't match are due to the screening zip code now being outside of Washoe County or even NULL.
-Sadly, this technique results in quite a number of duplicately claimed screening records.
-But if we treat this as a buffer, which is really is, and include these matching scores we can add multiple selects from this that start with a high score and then decrease excluding already claimed accession kit numbers.
 
 
 
