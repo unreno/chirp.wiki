@@ -2653,7 +2653,11 @@ SELECT cert_year_num, inf_hospnum, patient_id, accession_kit_number, plurality,
 	first_name, name_fir, last_name, name_sur,
 	mom_first_name, mom_fnam, mom_surname, mom_snam, mom_maiden_name, maiden_n,
 	zip_code, mom_rzip, address, mom_address,
-	CAST('scoring cross join' AS VARCHAR(255)) AS match_method
+	CAST('scoring cross join' AS VARCHAR(255)) AS match_method,
+	birth_score, mom_birth_score, zip_score, address_score, num_score,
+	last_name_score, first_name_score, mom_first_name_score,
+	birth_score + mom_birth_score + zip_score + address_score + num_score +
+		last_name_score + first_name_score + mom_first_name_score AS score
 INTO health_lab.linked_records FROM (
 
 SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plurality,
@@ -2662,22 +2666,24 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plu
 	s.mom_first_name, b.mom_fnam, s.mom_surname, b.mom_snam, s.mom_maiden_name, b.maiden_n,
 	s.zip_code, b.mom_rzip, s.address, b.mom_address,
 	'scoring cross join' AS match_method,
-	CASE WHEN b.bth_date = s.birth_date    THEN 1
+	CASE WHEN b.bth_date = s.birth_date    THEN 1.0
 		WHEN b.bth_date BETWEEN DATEADD(day,-8,s.birth_date) AND DATEADD(day,8,s.birth_date) THEN 0.5
-		ELSE 0 END AS birth_score,
-	CASE WHEN b.mom_dob = s.mom_birth_date THEN 1
+		ELSE 0.0 END AS birth_score,
+	CASE WHEN b.mom_dob = s.mom_birth_date THEN 1.0
 		WHEN (YEAR(b.mom_dob) = YEAR(s.mom_birth_date) AND MONTH(b.mom_dob) = MONTH(s.mom_birth_date)) THEN 0.5
 		WHEN (DAY(b.mom_dob) = DAY(s.mom_birth_date) AND MONTH(b.mom_dob) = MONTH(s.mom_birth_date)) THEN 0.5
 		WHEN (YEAR(b.mom_dob) = YEAR(s.mom_birth_date) AND DAY(b.mom_dob) = DAY(s.mom_birth_date)) THEN 0.5
-		ELSE 0 END AS mom_birth_score,
-	CASE WHEN b._mom_rzip = s.zip_code     THEN 1 ELSE 0 END AS zip_score,
-	CASE WHEN b._mom_address = s._address  THEN 1
-		WHEN ( b._mom_address_pre = s._address_pre OR b._mom_address_suf = s._address_suf ) THEN 0.5
-		ELSE 0 END AS address_score,
+		ELSE 0.0 END AS mom_birth_score,
+	CASE WHEN b._mom_rzip = s.zip_code     THEN 1.0 ELSE 0.0 END AS zip_score,
+	CASE WHEN b._mom_address = s._address  THEN 1.0
+		WHEN b._mom_address_pre = s._address_pre THEN 0.5
+		WHEN b._mom_address_suf = s._address_suf THEN 0.5
+		ELSE 0.0 END AS address_score,
 	CASE WHEN b.inf_hospnum IN ( s.patient_id, s.patient_id_pre, s.patient_id_suf, s.patient_id_prex,
-			s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi ) THEN 1
+			s.patient_id_sufx, s.patient_id_prexi, s.patient_id_sufxi ) THEN 1.0
 		WHEN s.patient_id LIKE '%' + b.inf_hospnum + '%' THEN 0.5
-		ELSE 0 END AS num_score,
+		WHEN b.inf_hospnum LIKE '%' + s.patient_id + '%' THEN 0.5
+		ELSE 0.0 END AS num_score,
 	CASE WHEN ( s._mom_surname IN ( b._mom_snam, b._mom_snam_pre, b._mom_snam_suf, b._maiden_n,
 			b._maiden_n_pre, b._maiden_n_suf, b._name_sur, b._name_sur_pre, b._name_sur_suf )
 		OR s._mom_surname_pre IN ( b._mom_snam, b._mom_snam_pre, b._mom_snam_suf, b._maiden_n,
@@ -2690,9 +2696,9 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plu
 			b._maiden_n_pre, b._maiden_n_suf, b._name_sur, b._name_sur_pre, b._name_sur_suf )
 		OR s._last_name_suf IN ( b._mom_snam, b._mom_snam_pre, b._mom_snam_suf, b._maiden_n,
 			b._maiden_n_pre, b._maiden_n_suf, b._name_sur, b._name_sur_pre, b._name_sur_suf )
-		) THEN 1 ELSE 0 END AS last_name_score,
-	CASE WHEN b._name_fir = s._first_name     THEN 0.5 ELSE 0 END AS first_name_score,
-	CASE WHEN b._mom_fnam = s._mom_first_name THEN 0.5 ELSE 0 END AS mom_first_name_score
+		) THEN 1.0 ELSE 0.0 END AS last_name_score,
+	CASE WHEN b._name_fir = s._first_name     THEN 0.5 ELSE 0.0 END AS first_name_score,
+	CASE WHEN b._mom_fnam = s._mom_first_name THEN 1.0   ELSE 0.0 END AS mom_first_name_score
 FROM vital.births b CROSS JOIN health_lab.newborn_screenings s
 WHERE YEAR(b.bth_date) = 2015   AND MONTH(b.bth_date) >= 7
 	AND YEAR(s.birth_date) = 2015 AND MONTH(s.birth_date) >= 7
@@ -2721,7 +2727,15 @@ SELECT COUNT(DISTINCT cert_year_num)/2790. FROM health_lab.linked_records
 --> More fine tuning. Split address. Split mom's dob.
 --> With the screening WHERE clause, 15929 records in 13:01, 2741 matched, 98.24%
 --> Without the screening WHERE clause, 16091 records in 2:14:12, 2761 matched, 98.96%
+
+--> More tuning.
+--> With the screening WHERE clause, 16502 records in 12:59, 2746 matched, 98.42%
+--> Without the screening WHERE clause, NOT DOING IN TESTING AS TAKES TOO LONG. Adds ~0.75%
 ```
 
 It should be noted that many obvious previous matches that now don't match are due to the screening zip code now being outside of Washoe County or even NULL.
+Sadly, this technique results in quite a number of duplicately claimed screening records.
+But if we treat this as a buffer, which is really is, and include these matching scores we can add multiple selects from this that start with a high score and then decrease excluding already claimed accession kit numbers.
+
+
 
