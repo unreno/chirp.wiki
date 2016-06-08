@@ -2720,7 +2720,7 @@ SELECT COUNT(DISTINCT cert_year_num)/2790. FROM health_lab.linked_records
 
 --> More fine tuning. Split address. Split mom's dob.
 --> With the screening WHERE clause, 15929 records in 13:01, 2741 matched, 98.24%
---> Without the screening WHERE clause, xxxx records in xxxx, xxxx matched, xxxx%
+--> Without the screening WHERE clause, 16091 records in 2:14:12, 2761 matched, 98.96%
 ```
 
 It should be noted that many obvious previous matches that now don't match are due to the screening zip code now being outside of Washoe County or even NULL.
