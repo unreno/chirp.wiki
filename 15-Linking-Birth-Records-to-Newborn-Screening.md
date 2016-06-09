@@ -2677,9 +2677,6 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plu
 		WHEN (b.mom_dob_year = s.mom_birth_date_year AND b.mom_dob_month = s.mom_birth_date_month) THEN 0.5
 		WHEN (b.mom_dob_day  = s.mom_birth_date_day  AND b.mom_dob_month = s.mom_birth_date_month) THEN 0.5
 		WHEN (b.mom_dob_year = s.mom_birth_date_year AND b.mom_dob_day   = s.mom_birth_date_day)   THEN 0.5
---		WHEN (YEAR(b.mom_dob) = YEAR(s.mom_birth_date) AND MONTH(b.mom_dob) = MONTH(s.mom_birth_date)) THEN 0.5
---		WHEN (DAY(b.mom_dob) = DAY(s.mom_birth_date) AND MONTH(b.mom_dob) = MONTH(s.mom_birth_date)) THEN 0.5
---		WHEN (YEAR(b.mom_dob) = YEAR(s.mom_birth_date) AND DAY(b.mom_dob) = DAY(s.mom_birth_date)) THEN 0.5
 		ELSE 0.0 END AS mom_birth_score,
 	CASE WHEN b._mom_rzip = s.zip_code     THEN 1.0 ELSE 0.0 END AS zip_score,
 	CASE WHEN b._mom_address = s._address  THEN 1.0
@@ -2707,8 +2704,6 @@ SELECT cert_year_num, b.inf_hospnum, s.patient_id, s.accession_kit_number, b.plu
 	CASE WHEN b._name_fir = s._first_name     THEN 0.5 ELSE 0.0 END AS first_name_score,
 	CASE WHEN b._mom_fnam = s._mom_first_name THEN 1.0   ELSE 0.0 END AS mom_first_name_score
 FROM vital.births b CROSS JOIN health_lab.newborn_screenings s
---WHERE YEAR(b.bth_date) = 2015   AND MONTH(b.bth_date) >= 7
---	AND YEAR(s.birth_date) = 2015 AND MONTH(s.birth_date) >= 7
 WHERE b.bth_date_year = 2015   AND b.bth_date_month >= 7
 	AND s.birth_date_year = 2015 AND s.birth_date_month >= 7
 	AND s.zip_code IN ( '89402', '89405', '89412', '89424', '89431', '89432', '89433',
