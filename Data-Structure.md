@@ -14,17 +14,16 @@ All of this newly available chirp data will have its non-identifiable data field
 
 
 
-Proposed CHIRP Observation Fact Table (bold are required)
+Proposed CHIRP Observation Fact Table (**bold** are required)
 
-CHIRP ID | INTEGER, VARCHAR(10) | Our generated chirp_id
--------- | -------------------- | ----------------------
+**CHIRP ID** | INTEGER, VARCHAR(10) | Our generated chirp_id
 Encounter ID | INTEGER | Foreign Key to Encounters Table (to group observations)
 Provider ID | VARCHAR | Descriptive, actual
 Location ID | VARCHAR | Descriptive, actual
-Concept | VARCHAR(50) | ICD, CPT, HCPCS, NDC, LOINC, DEM Codes with prefixes ( ICD10CM:H44.521 )
+**Concept** | VARCHAR(50) | ICD, CPT, HCPCS, NDC, LOINC, DEM Codes with prefixes ( ICD10CM:H44.521 )
 Started at | DATETIME | 
 Ended at | DATETIME | 
-Value | VARCHAR(255) | Concept’s Value
+**Value** | VARCHAR(255) | Concept’s Value
 Units | VARCHAR(20) | mm Hg, lb, inch, %, etc.
 Downloaded at | DATETIME | 
 Downloaded from | VARCHAR(50) | Source schema, table, id ?
