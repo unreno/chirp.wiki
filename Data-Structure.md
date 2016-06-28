@@ -1,22 +1,17 @@
-Jake, could you write down the process you talked about today? How data comes in and how you sort it and create the identifier table etc. to be compliant with HIPPA. Also that the data is not lost, just “floating”.
-
-
-### CHIRP Data Structure
-
-#### Summary
+#### CHIRP Data Structure Summary
 
 On a daily, weekly or monthly basis, data contributors will create data sets and make them accessible to us.
 Other data sources may provide near real-time HL7 feeds.
 Each of these data sets will be securely copied or fed onto our local server and its contents appended to an existing table or tables in our database in its raw form.
 No modifications or transformations will be made.
-However, there will be 3 or 5 additional columns added: the source file name, the source file row number, a record number, a timestamp at the time of creation and a flag denoting that the record has been parsed and data extracted into the de-identifierd data warehouse.
+However, there will be 3 or 5 additional columns added: the source file name, the source file row number, a record number, a timestamp at the time of creation and a flag denoting that the record has been parsed and data extracted into the de-identified data warehouse.
 Obviously, an HL7 feed will not have a source file name or source file row numbers.
 Each data source will be maintained in its own schema to ensure that there are no table naming collisions.
 
 New records for children born since last import in a yet-to-be-determined table, preferably the birth records, will trigger the creation of a new record in the identifiers table, shown below, along with our random unique identifier, the "chirp_id", currently a 10-digit number between 1e9 and ~2.1e9.
 This table will contain this chirp_id along with identifiers used to select data from the previously mentioned raw data tables.
 
-##### CHIRP’s identifiers table
+##### CHIRP's identifiers table
 
 chirp_id   | source_schema | source_name | source_column | source_id
 ---------- | ------------- | ----------- | ------------- | ----------
@@ -46,14 +41,14 @@ CHIRP ID      | INTEGER      | Our generated chirp_id
 Provider ID   | INTEGER      | Descriptive, actual, foreign key?
 Concept       | VARCHAR(255) | ICD, CPT, HCPCS, NDC, LOINC,
               |              | DEM Codes with prefixes ( ICD10CM:H44.521 ), columns, etc.
-Started at    | DATETIME     |
-Ended at      | DATETIME     |
-Value         | VARCHAR(255) | Concept’s Value
+Started at    | DATETIME     | Time and date of start of observation
+Ended at      | DATETIME     | Time and date of end of observation (if extended duration)
+Value         | VARCHAR(255) | Concept's Value
 Units         | VARCHAR(20)  | mm Hg, lb, inch, %, etc.
 Downloaded at | DATETIME     | Time and date the source data was downloaded
-Source Schema | VARCHAR(50)  |
-Source Table  | VARCHAR(50)  |
-Source Id     | INTEGER      |
+Source Schema | VARCHAR(50)  | Source data namespace (Vital,HealthLab,Renown,...)
+Source Table  | VARCHAR(50)  | Source table name
+Source ID     | INTEGER      | Source table record ID
 Imported at   | DATETIME     | Time and date this record was created
 
 
@@ -70,4 +65,12 @@ chirp_id   | provider | concept      | value | units | source schema | source ta
 1987654321 | 789      | LOINC:8302-2 | 59.4  | inch  | renown        | emr          | 345
 1987654321 | 789      | LOINC:3141-9 | 125.7 | lbs   | renown        | emr          | 345
 1987654321 | 789      | NDC:1234567  |       |       | renown        | emr          | 345
+
+
+
+##### Redesign and Reimport
+
+Given that the above design keeps all of the raw data and that the observations table is derivative, the contents or layout of the observations table can be redesigned and reimported for the entire data collection relatively easily.
+Quite frankly, there's no computational reason why there couldn't be multiple warehouses with different focuses if that makes life simpler for researchers.
+
 
