@@ -12,7 +12,7 @@ Install with `pip`.
 And then call it on the markdown file. 
 
 ```BASH
-> grip CHIRP-Production.md
+> grip Production-Notes.md
  * Running on http://localhost:6419/ (Press CTRL+C to quit)
 ```
 
@@ -20,7 +20,7 @@ And then call it on the markdown file.
 Add the `--title=""` option to make it go away.
 
 ```BASH
-> grip --title="" CHIRP-Production.md
+> grip --title="" Production-Notes.md
  * Running on http://localhost:6419/ (Press CTRL+C to quit)
 ```
 
@@ -30,7 +30,7 @@ Or add the `--browser` or `-b` option to open automatically
 in a new tab of your default browser.
 
 ```BASH
-> grip --title="" --browser CHIRP-Production.md
+> grip --title="" --browser Production-Notes.md
  * Running on http://localhost:6419/ (Press CTRL+C to quit)
 ```
 
