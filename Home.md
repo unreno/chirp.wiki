@@ -8,7 +8,7 @@ This health intelligence platform will store all of its data securely at the Uni
 
 
 ### Table of Contents
-* [[SAS-to-SQL-Server-Demonstration]]
+* [SAS to SQL Server Demonstration](SAS-to-SQL-Server-Demonstration)
     * [Database Preparation](SAS-to-SQL-Server-Demonstration#database-preparation)
     * [Check SAS' Ability to Use ODBC Connection](SAS-to-SQL-Server-Demonstration#check-sas-ability-to-use-odbc-connection)
     * [Prepare an ODBC Database Connection](SAS-to-SQL-Server-Demonstration#prepare-an-odbc-database-connection)
@@ -16,7 +16,7 @@ This health intelligence platform will store all of its data securely at the Uni
     * [Reading a Table Into SAS](SAS-to-SQL-Server-Demonstration#reading-a-table-into-sas)
     * [Combining Data From Multiple Tables](SAS-to-SQL-Server-Demonstration#combining-data-from-multiple-tables)
     * [The VIEW](SAS-to-SQL-Server-Demonstration#the-view)
-* [[Production-Notes]]
+* [Production Notes](Production-Notes)
     * [General IT Requirements to This Project for Production](Production-Notes#general-it-requirements-to-this-project-for-production)
       * [Production Server Setup](Production-Notes#production-server-setup)
     * [SQL Schemas / Namespaces](Production-Notes#sql-schemas--namespaces)
@@ -45,6 +45,6 @@ This health intelligence platform will store all of its data securely at the Uni
     * [Other Random Thoughts](Miscellaneous#other-random-thoughts)
     * [SQL Indexes](Miscellaneous#sql-indexes)
     * [SQL Server Notes](Miscellaneous#sql-server-notes)
-* [[Concept-Code-Sources]]
-* [[References-and-Resources]]
+* [Concept Code Sources](Concept-Code-Sources)
+* [References and Resources](References-and-Resources)
 
