@@ -18,6 +18,20 @@ WHERE o1.concept = 'birth_qtr'
 GROUP BY o1.value, o2.value, o3.value
 ```
 
+Uglier, but only 1 JOIN.
+
+```SQL
+SELECT
+  'Qtr ' + CAST(DATEPART(qq,o1.value) AS VARCHAR(1)) + ' ' + 
+		CAST(DATEPART(yy,o1.value) AS VARCHAR(4)) AS quarter,
+  o2.value AS sex, COUNT(*) AS count
+FROM dbo.observations o1
+JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+  AND o2.concept = 'Sex'
+GROUP BY DATEPART(q,o1.value), DATEPART(yy,o1.value), o2.value
+```
+
 
 ##### Event Count by Facility
 
@@ -29,7 +43,7 @@ SELECT
 FROM dbo.observations
 WHERE concept = 'gest_wks'
 GROUP BY value
-ORDER BY CAST(value AS INT) 
+ORDER BY CAST(value AS INT)
 ```
 
 ##### Event Count by Facility
@@ -122,14 +136,14 @@ ORDER BY count DESC
 ##### Birth Count by APGAR 5 Score
 
 ```SQL
-SELECT 
+SELECT
 	CASE WHEN (GROUPING(value) = 1) THEN 'Total'
 		ELSE ISNULL(value, 'Name If Null')
 	END AS value, COUNT(*) AS count
 FROM dbo.observations
 WHERE concept = 'apgar_5'
 	AND chirp_id IN (
-		SELECT chirp_id FROM dbo.observations 
+		SELECT chirp_id FROM dbo.observations
 		WHERE concept = 'inf_liv' AND value = 'Yes' )
 GROUP BY value
 ORDER BY CAST(value AS INT)
@@ -177,13 +191,13 @@ SELECT
 	END AS weight_group, COUNT(*) AS count
 FROM (
 	SELECT CASE
-			WHEN CAST(value AS INT) > 6000 THEN '6000 - .... g'
+			WHEN CAST(value AS INT) > 6000 THEN '> 6000 g'
 			WHEN CAST(value AS INT) > 5000 THEN '5001 - 6000 g'
 			WHEN CAST(value AS INT) > 4000 THEN '4001 - 5000 g'
 			WHEN CAST(value AS INT) > 3000 THEN '3001 - 4000 g'
 			WHEN CAST(value AS INT) > 2000 THEN '2001 - 3000 g'
 			WHEN CAST(value AS INT) > 1000 THEN '1001 - 2000 g'
-			WHEN CAST(value AS INT)<= 1000 THEN '0 - 1000 g'
+			WHEN CAST(value AS INT)<= 1000 THEN '<= 1000 g'
 			ELSE 'UNKNOWN'
 		END AS weight_group
 	FROM dbo.observations o1
@@ -193,5 +207,103 @@ FROM (
 		AND units = 'grams'
 	) temp
 GROUP BY weight_group
+ORDER BY CASE
+	WHEN weight_group = '> 6000 g' THEN 7
+	WHEN weight_group = '5001 - 6000 g' THEN 6
+	WHEN weight_group = '4001 - 5000 g' THEN 5
+	WHEN weight_group = '3001 - 4000 g' THEN 4
+	WHEN weight_group = '2001 - 3000 g' THEN 3
+	WHEN weight_group = '1001 - 2000 g' THEN 2
+	WHEN weight_group = '<= 1000 g' THEN 1
+	ELSE 8
+END
 ```
+
+The manual sort at the end is needed as Microsoft tries to help by sorting alphabetically.
+
+
+
+
+##### Birth Count by Zip
+
+```SQL
+SELECT
+	CASE WHEN (GROUPING(value) = 1) THEN 'Total'
+		ELSE ISNULL(value, 'Name If Null')
+	END AS value, COUNT(*) AS count
+FROM dbo.observations
+WHERE concept = 'DEM:ZIP'
+	AND source_schema = 'vital'
+	AND source_table = 'births'
+GROUP BY value
+ORDER BY CAST(value AS INT)
+```
+
+There are enough zip codes that this is icky.
+
+
+
+
+##### Birth Count by SourcePay
+
+```SQL
+SELECT
+	CASE WHEN (GROUPING(value) = 1) THEN 'Total'
+		ELSE ISNULL(value, 'Name If Null')
+	END AS value, COUNT(*) AS count
+FROM dbo.observations
+WHERE concept = 'source_pay'
+	AND source_schema = 'vital'
+	AND source_table = 'births'
+GROUP BY value
+ORDER BY count DESC
+```
+
+
+
+
+
+##### Birth Count by Birth Route
+
+```SQL
+SELECT
+	CASE WHEN (GROUPING(value) = 1) THEN 'Total'
+		ELSE ISNULL(value, 'Name If Null')
+	END AS value, COUNT(*) AS count
+FROM dbo.observations
+WHERE concept = 'bth_route'
+	AND source_schema = 'vital'
+	AND source_table = 'births'
+GROUP BY value
+ORDER BY count DESC
+```
+
+
+##### Average Birth Weight Grouped by Tobacco Use
+
+```SQL
+SELECT
+	o1.value AS tobacco_use,
+	AVG(CAST(o2.value AS INT)) AS birth_weight
+FROM dbo.observations o1
+JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+WHERE o1.concept = 'tobacco'
+		AND o1.source_schema = 'vital'
+		AND o1.source_table = 'births'
+	AND o2.concept = 'DEM:Weight'
+		AND o2.source_schema = 'vital'
+		AND o2.source_table = 'births'
+		AND o2.units = 'grams'
+GROUP BY o1.value
+ORDER BY CASE
+	WHEN o1.value = 'Yes' THEN 1
+	WHEN o1.value = 'No'  THEN 2
+	WHEN o1.value = 'Unknown' THEN 3
+	ELSE 4
+END
+```
+
+
+
+
 
