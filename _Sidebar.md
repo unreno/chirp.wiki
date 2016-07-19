@@ -6,6 +6,7 @@
 * [Proof of Concept Metrics 1](Proof-of-Concept-Metrics-1)
 * [Proof of Concept Metrics 2](Proof-of-Concept-Metrics-2)
 * [Linking Birth Records to Newborn Screening](Linking-Birth-Records-to-Newborn-Screening)
+* [SQL Server Reports Queries](SSRS-Queries)
 * [Concept Code Sources](Concept-Code-Sources)
 * [[Miscellaneous]]
 * [References and Resources](References-and-Resources)
