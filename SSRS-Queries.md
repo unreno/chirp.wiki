@@ -144,25 +144,24 @@ SELECT
 	END AS weight_group, COUNT(*) AS count
 FROM (
 	SELECT CASE
-			WHEN CAST(value AS FLOAT) > 6000 THEN '> 6000 g'
-			WHEN CAST(value AS FLOAT) > 5500 THEN '5501 - 6000 g'
-			WHEN CAST(value AS FLOAT) > 5000 THEN '5001 - 5500 g'
-			WHEN CAST(value AS FLOAT) > 4500 THEN '4501 - 5000 g'
-			WHEN CAST(value AS FLOAT) > 4000 THEN '4001 - 4500 g'
-			WHEN CAST(value AS FLOAT) > 3500 THEN '3501 - 4000 g'
-			WHEN CAST(value AS FLOAT) > 3000 THEN '3001 - 3500 g'
-			WHEN CAST(value AS FLOAT) > 2500 THEN '2501 - 3000 g'
-			WHEN CAST(value AS FLOAT) > 2000 THEN '2001 - 2500 g'
-			WHEN CAST(value AS FLOAT) > 1500 THEN '1501 - 2000 g'
-			WHEN CAST(value AS FLOAT) > 1000 THEN '1001 - 1500 g'
-			WHEN CAST(value AS FLOAT) >  500 THEN '501 - 1000 g'
-			WHEN CAST(value AS FLOAT) <= 500 THEN '0 - 500 g'
+			WHEN CAST(value AS INT) > 6000 THEN '> 6000 g'
+			WHEN CAST(value AS INT) > 5500 THEN '5501 - 6000 g'
+			WHEN CAST(value AS INT) > 5000 THEN '5001 - 5500 g'
+			WHEN CAST(value AS INT) > 4500 THEN '4501 - 5000 g'
+			WHEN CAST(value AS INT) > 4000 THEN '4001 - 4500 g'
+			WHEN CAST(value AS INT) > 3500 THEN '3501 - 4000 g'
+			WHEN CAST(value AS INT) > 3000 THEN '3001 - 3500 g'
+			WHEN CAST(value AS INT) > 2500 THEN '2501 - 3000 g'
+			WHEN CAST(value AS INT) > 2000 THEN '2001 - 2500 g'
+			WHEN CAST(value AS INT) > 1500 THEN '1501 - 2000 g'
+			WHEN CAST(value AS INT) > 1000 THEN '1001 - 1500 g'
+			WHEN CAST(value AS INT) >  500 THEN '501 - 1000 g'
+			WHEN CAST(value AS INT) <= 500 THEN '0 - 500 g'
 			ELSE 'UNKNOWN'
 		END AS weight_group
 	FROM dbo.observations o1
 	WHERE concept = 'DEM:Weight'
 		AND source_schema = 'vital'
-		AND source_table = 'births'
 		AND source_table = 'births'
 		AND units = 'grams'
 	) temp
@@ -178,19 +177,18 @@ SELECT
 	END AS weight_group, COUNT(*) AS count
 FROM (
 	SELECT CASE
-			WHEN CAST(value AS FLOAT) > 6000 THEN '6000 - .... g'
-			WHEN CAST(value AS FLOAT) > 5000 THEN '5001 - 6000 g'
-			WHEN CAST(value AS FLOAT) > 4000 THEN '4001 - 5000 g'
-			WHEN CAST(value AS FLOAT) > 3000 THEN '3001 - 4000 g'
-			WHEN CAST(value AS FLOAT) > 2000 THEN '2001 - 3000 g'
-			WHEN CAST(value AS FLOAT) > 1000 THEN '1001 - 2000 g'
-			WHEN CAST(value AS FLOAT)<= 1000 THEN '0 - 1000 g'
+			WHEN CAST(value AS INT) > 6000 THEN '6000 - .... g'
+			WHEN CAST(value AS INT) > 5000 THEN '5001 - 6000 g'
+			WHEN CAST(value AS INT) > 4000 THEN '4001 - 5000 g'
+			WHEN CAST(value AS INT) > 3000 THEN '3001 - 4000 g'
+			WHEN CAST(value AS INT) > 2000 THEN '2001 - 3000 g'
+			WHEN CAST(value AS INT) > 1000 THEN '1001 - 2000 g'
+			WHEN CAST(value AS INT)<= 1000 THEN '0 - 1000 g'
 			ELSE 'UNKNOWN'
 		END AS weight_group
 	FROM dbo.observations o1
 	WHERE concept = 'DEM:Weight'
 		AND source_schema = 'vital'
-		AND source_table = 'births'
 		AND source_table = 'births'
 		AND units = 'grams'
 	) temp
