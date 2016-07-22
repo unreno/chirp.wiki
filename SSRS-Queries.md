@@ -283,18 +283,18 @@ ORDER BY count DESC
 
 ```SQL
 SELECT
-	o1.value AS tobacco_use,
-	AVG(CAST(o2.value AS INT)) AS birth_weight
+	AVG(CAST(o1.value AS INT)) AS birth_weight,
+	o2.value AS tobacco_use
 FROM dbo.observations o1
 JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
-WHERE o1.concept = 'tobacco'
+WHERE o1.concept = 'DEM:Weight'
 		AND o1.source_schema = 'vital'
 		AND o1.source_table = 'births'
-	AND o2.concept = 'DEM:Weight'
+		AND o1.units = 'grams'
+	AND o2.concept = 'tobacco'
 		AND o2.source_schema = 'vital'
 		AND o2.source_table = 'births'
-		AND o2.units = 'grams'
-GROUP BY o1.value
+GROUP BY o2.value
 ORDER BY CASE
 	WHEN o1.value = 'Yes' THEN 1
 	WHEN o1.value = 'No'  THEN 2
@@ -303,7 +303,62 @@ ORDER BY CASE
 END
 ```
 
+##### Average Birth Weight Grouped by Tobacco, Alcohol and Drug Use
 
+```SQL
+SELECT * FROM (
+SELECT
+	o2.value AS usage,
+	'tobacco' AS substance,
+	AVG(CAST(o1.value AS INT)) AS birth_weight
+FROM dbo.observations o1
+JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+WHERE o1.concept = 'DEM:Weight'
+		AND o1.source_schema = 'vital'
+		AND o1.source_table = 'births'
+		AND o1.units = 'grams'
+	AND o2.concept = 'tobacco'
+		AND o2.source_schema = 'vital'
+		AND o2.source_table = 'births'
+GROUP BY o2.value
+	UNION
+SELECT
+	o2.value AS usage,
+	'alcohol' AS substance,
+	AVG(CAST(o1.value AS INT)) AS birth_weight
+FROM dbo.observations o1
+JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+WHERE o1.concept = 'DEM:Weight'
+		AND o1.source_schema = 'vital'
+		AND o1.source_table = 'births'
+		AND o1.units = 'grams'
+	AND o2.concept = 'alcohol'
+		AND o2.source_schema = 'vital'
+		AND o2.source_table = 'births'
+GROUP BY o2.value
+	UNION
+SELECT
+	o2.value AS usage,
+	'drugs' AS substance,
+	AVG(CAST(o1.value AS INT)) AS birth_weight
+FROM dbo.observations o1
+JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+WHERE o1.concept = 'DEM:Weight'
+		AND o1.source_schema = 'vital'
+		AND o1.source_table = 'births'
+		AND o1.units = 'grams'
+	AND o2.concept = 'drug_use'
+		AND o2.source_schema = 'vital'
+		AND o2.source_table = 'births'
+GROUP BY o2.value
 
+) a
+ORDER BY CASE
+	WHEN usage = 'Yes' THEN 1
+	WHEN usage = 'No'  THEN 2
+	WHEN usage = 'Unknown' THEN 3
+	ELSE 4
+END
+```
 
 
