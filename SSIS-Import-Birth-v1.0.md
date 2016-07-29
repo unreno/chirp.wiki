@@ -8,6 +8,7 @@ Description of notable modifications to tasks in creation of package.
 
 TSV Birth Data
 *	Properties
+	*	ConnectionString: BLANK (SSIS will repopulate it)
 	*	Expressions
 		*	ConnectionString: @[User::filename]
 
@@ -20,8 +21,16 @@ RESEARCHSQL.chirp
 
 Name        | Scope   | Data Type | Value
 ----------- | ------- | --------- | -----
-filename    | Package | String    | Some initial value
+source_dir  | Package | String    | C:\Users\gwendt\Desktop\Data\NSBR\
 archive_dir | Package | String    | C:\Users\gwendt\Desktop\Data\NSBR\archive\
+filename    | Package | String    | Some initial value
+fileandpath | Package | String    | 
+
+fileandpath 
+*	Properties
+	*	EvaluateAsExpresssion: True
+	*	Expression: @[User::source_dir] + @[User::filename]
+
 
 Set filename's value to something otherwise the package will fail validation.
 
@@ -31,15 +40,26 @@ Set filename's value to something otherwise the package will fail validation.
 Foreach Loop
 *	Edit ...
 	*	Collection
-		*	Folder: C:\Users\gwendt\Desktop\Data\NSBR
+		*	Folder: C:\Users\gwendt\Desktop\Data\NSBR\
 		*	Files: *.tsv
-		*	Retrieve file name: Fully qualified
+		*	Retrieve file name: Name and extension
 	*	Variable Mappings
 		*	Variable: User::filename
 		*	Index: 0
+*	Execute SQL Task
+	*	SQL Statement: DBCC CHECKIDENT( 'vital.births_buffer', RESEED, 0);
 *	Data Flow Task
 	*	Edit ...
 		*	Flat File Source
+		*	Derived Column
+			*	Edit ...
+				*	Derived Column Name: source_filename
+				*	Expression: @[User::filename]
+			*	Show Advanced Editor ...
+				*	Input and Output Properties
+					*	Derived Column Output -> Output Columns -> source_filename
+						*	DataType: string [DT_STR]
+						*	Length: 255
 		*	OLE DB Destination
 			*	Name of the table or view: vital:births_buffer
 *	File System Task
@@ -49,7 +69,7 @@ Foreach Loop
 			*	DestinationVariable: User::archive_dir
 			*	Operation: Move file
 			*	IsSourcePathVariable: True
-			*	SourceVariable: User::filename
+			*	SourceVariable: User::filewithpath
 
 
 
@@ -60,9 +80,9 @@ Error handling
 
 SFTP File Acquisition
 
-Reseed ident
-
-Set source_filename default value
-
 Move from births_buffer to births
+
+
+
+
 
