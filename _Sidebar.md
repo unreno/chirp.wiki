@@ -7,6 +7,7 @@
 * [Proof of Concept Metrics 2](Proof-of-Concept-Metrics-2)
 * [Linking Birth Records to Newborn Screening](Linking-Birth-Records-to-Newborn-Screening)
 * [SQL Server Reports Queries](SSRS-Queries)
+* [Import Birth Data 1.0](SSIS-Import-Birth-v1.0)
 * [Concept Code Sources](Concept-Code-Sources)
 * [[Miscellaneous]]
 * [References and Resources](References-and-Resources)
