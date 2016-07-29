@@ -1,4 +1,4 @@
-#### CHIRP Data Structure Summary
+### CHIRP Data Structure Summary
 
 On a daily, weekly or monthly basis, data contributors will create data sets and make them accessible to us.
 Other data sources may provide near real-time HL7 feeds.
@@ -12,7 +12,7 @@ In addition, each source may have computed columns created to assist in uniquely
 New records for children born since last import in a yet-to-be-determined table, preferably the birth records, will trigger the creation of a new record in the identifiers table, shown below, along with our random unique identifier, the "chirp_id", currently a 10-digit number between 1e9 and ~2.1e9.
 This table will contain this chirp_id along with identifiers used to select data from the previously mentioned raw data tables as well as text describing how the match was made.
 
-##### CHIRP's identifiers table
+#### CHIRP's identifiers table
 
 chirp_id   | source_schema | source_name | source_column | source_id  | match method
 ---------- | ------------- | ----------- | ------------- | ---------- | ------------
@@ -31,7 +31,7 @@ This simplicity allows it the flexibility to contain all types of data without h
 By itself, this table is de-identified and can be used for research.
 However, the identifiers table created during import can easily be used to reidentify the child and, if permitted by a "consented" table, for providing feedback to the appropriate physician.
 
-##### CHIRP's observations table
+#### CHIRP's observations table
 
 Column        | Data type    | Description
 ------------- | ------------ | -----------
@@ -55,7 +55,7 @@ In addition to the actual data, an observations record contains the foreign keys
 
 
 
-##### Example Observations (select columns)
+#### Example Observations (select columns)
 
 chirp_id   | provider | concept      | value | units | source schema | source table | source id
 ---------- | -------- | ------------ | ----- | ----- | ------------- | ------------ | ---------
@@ -67,13 +67,13 @@ chirp_id   | provider | concept      | value | units | source schema | source ta
 
 
 
-##### Redesign and Reimport
+#### Redesign and Reimport
 
 Given that the above design keeps all of the raw data and that the observations table is derivative, the contents or layout of the observations table can be redesigned and reimported for the entire data collection relatively easily.
 Quite frankly, there's no computational reason why there couldn't be multiple warehouses with different focuses if that makes life simpler for researchers.
 
 
-##### Sample Code and Data Extraction
+#### Sample Code and Data Extraction
 
 Approximately 340 fields from the birth records are imported as follows in "single" SQL command.
 

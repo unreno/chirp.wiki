@@ -1,9 +1,9 @@
-#### SQL Server Reports Queries
+### SQL Server Reports Queries
 
 
 
 
-##### Birth Count by Sex and Quarter
+#### Birth Count by Sex and Quarter
 
 ```SQL
 SELECT
@@ -33,7 +33,7 @@ GROUP BY DATEPART(q,o1.value), DATEPART(yy,o1.value), o2.value
 ```
 
 
-##### Event Count by Facility
+#### Event Count by Facility
 
 ```SQL
 SELECT
@@ -46,7 +46,7 @@ GROUP BY value
 ORDER BY CAST(value AS INT)
 ```
 
-##### Event Count by Facility
+#### Event Count by Facility
 
 ```SQL
 SELECT facility, event, count FROM (
@@ -133,7 +133,7 @@ UNION
 ORDER BY count DESC
 ```
 
-##### Birth Count by APGAR 5 Score
+#### Birth Count by APGAR 5 Score
 
 ```SQL
 SELECT
@@ -149,7 +149,7 @@ GROUP BY value
 ORDER BY CAST(value AS INT)
 ```
 
-##### Birth Count by 500 gram Weight Grouping
+#### Birth Count by 500 gram Weight Grouping
 
 ```SQL
 SELECT
@@ -182,7 +182,7 @@ FROM (
 GROUP BY weight_group
 ```
 
-##### Birth Count by 1000 gram Weight Grouping
+#### Birth Count by 1000 gram Weight Grouping
 
 ```SQL
 SELECT
@@ -224,7 +224,7 @@ The manual sort at the end is needed as Microsoft tries to help by sorting alpha
 
 
 
-##### Birth Count by Zip
+#### Birth Count by Zip
 
 ```SQL
 SELECT
@@ -244,7 +244,7 @@ There are enough zip codes that this is icky.
 
 
 
-##### Birth Count by SourcePay
+#### Birth Count by SourcePay
 
 ```SQL
 SELECT
@@ -263,7 +263,7 @@ ORDER BY count DESC
 
 
 
-##### Birth Count by Birth Route
+#### Birth Count by Birth Route
 
 ```SQL
 SELECT
@@ -279,7 +279,7 @@ ORDER BY count DESC
 ```
 
 
-##### Average Birth Weight Grouped by Tobacco Use
+#### Average Birth Weight Grouped by Tobacco Use
 
 ```SQL
 SELECT
@@ -303,7 +303,7 @@ ORDER BY CASE
 END
 ```
 
-##### Average Birth Weight Grouped by Tobacco, Alcohol and Drug Use
+#### Average Birth Weight Grouped by Tobacco, Alcohol and Drug Use
 
 ```SQL
 SELECT * FROM (
