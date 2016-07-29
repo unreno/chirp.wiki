@@ -8,6 +8,8 @@
 * [Linking Birth Records to Newborn Screening](Linking-Birth-Records-to-Newborn-Screening)
 * [SQL Server Reports Queries](SSRS-Queries)
 * [Import Birth Data 1.0](SSIS-Import-Birth-v1.0)
+* [Import Birth Data 1.2](SSIS-Import-Birth-v1.2)
+* [Import Death Data 1.1](SSIS-Import-Death-v1.1)
 * [Concept Code Sources](Concept-Code-Sources)
 * [[Miscellaneous]]
 * [References and Resources](References-and-Resources)

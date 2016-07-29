@@ -1,11 +1,19 @@
 ### SSIS Import Birth Data v1.0
 
 
-#### Connection Manager
+Description of notable modifications to tasks in creation of package.
+
+
+#### Connection Managers
 
 TSV Birth Data
+*	Properties
+	*	Expressions
+		*	ConnectionString: @[User::filename]
 
 RESEARCHSQL.chirp
+*	Server name: RESEARCHSQL
+*	Database name: chirp
 
 
 #### Variables
@@ -21,25 +29,40 @@ Set filename's value to something otherwise the package will fail validation.
 #### Control Flow
 
 Foreach Loop
-*	Collection
-	* Folder: C:\Users\gwendt\Desktop\Data\NSBR
-	* Files: *.*
-	* Retrieve file name: Fully qualified
-*	Variable Mappings
-	* Variable: User::filename
-	* Index: 0
+*	Edit ...
+	*	Collection
+		*	Folder: C:\Users\gwendt\Desktop\Data\NSBR
+		*	Files: *.tsv
+		*	Retrieve file name: Fully qualified
+	*	Variable Mappings
+		*	Variable: User::filename
+		*	Index: 0
+*	Data Flow Task
+	*	Edit ...
+		*	Flat File Source
+		*	OLE DB Destination
+			*	Name of the table or view: vital:births_buffer
+*	File System Task
+	*	Edit ...
+		*	General
+			*	IsDestinationPathVariable: True
+			*	DestinationVariable: User::archive_dir
+			*	Operation: Move file
+			*	IsSourcePathVariable: True
+			*	SourceVariable: User::filename
 
-Data Flow Task
-
-File System Task
 
 
-#### Data Flow
 
+#### Future Additions ( this is an old version, so none really )
 
-Flat File Source
+Error handling
 
-OLE DB Destination
+SFTP File Acquisition
 
+Reseed ident
 
+Set source_filename default value
+
+Move from births_buffer to births
 
