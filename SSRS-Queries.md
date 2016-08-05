@@ -13,6 +13,7 @@
 *	[Average Birth Weight Grouped by Tobacco, Alcohol and Drug Use](#average-birth-weight-grouped-by-tobacco-alcohol-and-drug-use)
 *	[Birth Weight to Weeks Gestation](#birth-weight-to-weeks-gestation)
 *	[Birth Weight to Days Gestation](#birth-weight-to-days-gestation)
+*	[Birth Count by Abnormal Condition Status](#birth-count-by-abnormal-condition-status)
 
 
 #### Birth Count by Sex and Quarter
@@ -423,6 +424,35 @@ WHERE o1.concept = 'DEM:Weight'
 	AND o2.concept = 'gest_days'
 ORDER BY CAST(o2.value AS INTEGER) ASC
 ```
+
+
+
+
+
+
+#### Birth Count by Abnormal Condition Status
+
+```SQL
+SELECT value, COUNT(*) AS count
+FROM dbo.observations
+WHERE concept = @condition
+	AND source_schema = 'vital'
+	AND source_table = 'births'
+GROUP BY value
+ORDER BY count DESC
+```
+
+```SQL
+SELECT DISTINCT o.concept, d.label
+FROM observations o
+JOIN dbo.dictionary d
+	ON  o.concept = d.field
+	AND d._schema = o.source_schema
+	AND d._table = o.source_table
+WHERE o.concept LIKE 'acn_%'
+	AND o.concept NOT LIKE '%lit'
+```
+
 
 
 
