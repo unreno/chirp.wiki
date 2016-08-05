@@ -500,6 +500,7 @@ WHERE o.value = 'Yes'
 		OR o.concept LIKE 'mm_%'
 		OR o.concept LIKE 'mrf_%'
 ) GROUP BY d.label
+ORDER BY COUNT(*) DESC
 ```
 
 
