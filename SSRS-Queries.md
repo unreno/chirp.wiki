@@ -14,6 +14,7 @@
 *	[Birth Weight to Weeks Gestation](#birth-weight-to-weeks-gestation)
 *	[Birth Weight to Days Gestation](#birth-weight-to-days-gestation)
 *	[Birth Count by Abnormal Condition Status](#birth-count-by-abnormal-condition-status)
+*	[Birth Count By Abnormal Condition](#birth-count-by-abnormal-condition)
 
 
 #### Birth Count by Sex and Quarter
@@ -457,6 +458,23 @@ WHERE o.concept LIKE 'acn_%'
 ```
 
 
+#### Birth Count By Abnormal Condition
+
+
+
+```SQL
+SELECT d.label AS concept, COUNT(*) AS count
+FROM dbo.observations o
+JOIN dbo.dictionary d
+	ON  o.concept = d.field
+	AND d._schema = o.source_schema
+	AND d._table = o.source_table
+WHERE o.concept LIKE 'acn_%'
+	AND o.concept NOT LIKE '%lit'
+	AND o.concept NOT LIKE '%_none'
+	AND o.value = 'Yes'
+GROUP BY d.label
+```
 
 
 
