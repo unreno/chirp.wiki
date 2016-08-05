@@ -492,7 +492,7 @@ JOIN dbo.dictionary d
 WHERE o.value = 'Yes'
 	AND o.concept NOT LIKE '%lit'
 	AND o.concept NOT LIKE '%_none'
-	AND o.concept LIKE 'an_%'
+	AND o.concept LIKE 'ac_%'
 GROUP BY d.label
 ORDER BY COUNT(*) DESC
 ```
