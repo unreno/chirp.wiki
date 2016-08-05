@@ -1,6 +1,18 @@
 ### SQL Server Reports Queries
 
-
+*	[Birth Count by Sex and Quarter](#birth-count-by-sex-and-quarter)
+*	[Gestation Weeks](#gestation-weeks)
+*	[Event Count by Facility](#event-count-by-facility)
+*	[Birth Count by APGAR 5 Score](#birth-count-by-apgar-5-score)
+*	[Birth Count by 500 gram Weight Grouping](#birth-count-by-500-gram-weight-grouping)
+*	[Birth Count by 1000 gram Weight Grouping](#birth-count-by-1000-gram-weight-grouping)
+*	[Birth Count by Zip](#birth-count-by-zip)
+*	[Birth Count by SourcePay](#birth-count-by-sourcepay)
+*	[Birth Count by Birth Route](#birth-count-by-birth-route)
+*	[Average Birth Weight Grouped by Tobacco Use](#average-birth-weight-grouped-by-tobacco-use)
+*	[Average Birth Weight Grouped by Tobacco, Alcohol and Drug Use](#average-birth-weight-grouped-by-tobacco,-alcohol-and-drug-use)
+*	[Birth Weight to Weeks Gestation](#birth-weight-to-weeks-gestation)
+*	[Birth Weight to Days Gestation](#birth-weight-to-days-gestation)
 
 
 #### Birth Count by Sex and Quarter
@@ -33,7 +45,7 @@ GROUP BY DATEPART(q,o1.value), DATEPART(yy,o1.value), o2.value
 ```
 
 
-#### Gestation Weeks (not done)
+#### Gestation Weeks
 
 ```SQL
 SELECT
@@ -133,7 +145,7 @@ UNION
 ORDER BY count DESC
 ```
 
-#### Birth Count by APGAR 5 Score (not done)
+#### Birth Count by APGAR 5 Score
 
 ```SQL
 SELECT
@@ -364,7 +376,7 @@ END
 
 
 
-#### Birth Weight to Weeks Gestation (scatter plot test)
+#### Birth Weight to Weeks Gestation
 
 Put chirp_id as the category and Sum(Weight) as the data field.
 Then Right Click Sum(Weight), choose Series Properties and add Weeks as the Category Field.
@@ -384,6 +396,31 @@ WHERE o1.concept = 'DEM:Weight'
   AND o2.source_table = 'births'
   AND o2.concept = 'gest_wks'
   AND o2.value <> 99
+ORDER BY CAST(o2.value AS INTEGER) ASC
+```
+
+
+
+
+#### Birth Weight to Days Gestation
+
+Put chirp_id as the category and Sum(Weight) as the data field.
+Then Right Click Sum(Weight), choose Series Properties and add Days as the Category Field.
+
+https://blogs.msdn.microsoft.com/seanboon/2009/06/03/working-with-xy-scatter-charts-in-reporting-services-2008/
+
+
+```SQL
+SELECT o1.chirp_id, CAST(o1.value AS INT) AS weight, CAST(o2.value AS INT) AS days
+FROM dbo.observations o1
+JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+WHERE o1.concept = 'DEM:Weight'
+  AND o1.source_schema = 'vital'
+  AND o1.source_table = 'births'
+  AND o1.units = 'grams'
+  AND o2.source_schema = 'vital'
+  AND o2.source_table = 'births'
+  AND o2.concept = 'gest_days'
 ORDER BY CAST(o2.value AS INTEGER) ASC
 ```
 
