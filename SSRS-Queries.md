@@ -432,6 +432,9 @@ ORDER BY CAST(o2.value AS INTEGER) ASC
 
 #### Birth Count by Abnormal Condition Status
 
+This one uses a user changeable parameter.
+
+
 ```SQL
 SELECT value, COUNT(*) AS count
 FROM dbo.observations
