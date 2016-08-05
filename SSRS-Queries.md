@@ -10,7 +10,7 @@
 *	[Birth Count by SourcePay](#birth-count-by-sourcepay)
 *	[Birth Count by Birth Route](#birth-count-by-birth-route)
 *	[Average Birth Weight Grouped by Tobacco Use](#average-birth-weight-grouped-by-tobacco-use)
-*	[Average Birth Weight Grouped by Tobacco, Alcohol and Drug Use](#average-birth-weight-grouped-by-tobacco,-alcohol-and-drug-use)
+*	[Average Birth Weight Grouped by Tobacco, Alcohol and Drug Use](#average-birth-weight-grouped-by-tobacco-alcohol-and-drug-use)
 *	[Birth Weight to Weeks Gestation](#birth-weight-to-weeks-gestation)
 *	[Birth Weight to Days Gestation](#birth-weight-to-days-gestation)
 
@@ -34,13 +34,13 @@ Uglier, but only 1 JOIN.
 
 ```SQL
 SELECT
-  'Qtr ' + CAST(DATEPART(qq,o1.value) AS VARCHAR(1)) + ' ' + 
+	'Qtr ' + CAST(DATEPART(qq,o1.value) AS VARCHAR(1)) + ' ' +
 		CAST(DATEPART(yy,o1.value) AS VARCHAR(4)) AS quarter,
-  o2.value AS sex, COUNT(*) AS count
+	o2.value AS sex, COUNT(*) AS count
 FROM dbo.observations o1
 JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
-  AND o2.concept = 'Sex'
+	AND o2.concept = 'Sex'
 GROUP BY DATEPART(q,o1.value), DATEPART(yy,o1.value), o2.value
 ```
 
@@ -389,13 +389,13 @@ SELECT o1.chirp_id, CAST(o1.value AS INT) AS weight, CAST(o2.value AS INT) AS we
 FROM dbo.observations o1
 JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 WHERE o1.concept = 'DEM:Weight'
-  AND o1.source_schema = 'vital'
-  AND o1.source_table = 'births'
-  AND o1.units = 'grams'
-  AND o2.source_schema = 'vital'
-  AND o2.source_table = 'births'
-  AND o2.concept = 'gest_wks'
-  AND o2.value <> 99
+	AND o1.source_schema = 'vital'
+	AND o1.source_table = 'births'
+	AND o1.units = 'grams'
+	AND o2.source_schema = 'vital'
+	AND o2.source_table = 'births'
+	AND o2.concept = 'gest_wks'
+	AND o2.value <> 99
 ORDER BY CAST(o2.value AS INTEGER) ASC
 ```
 
@@ -415,12 +415,12 @@ SELECT o1.chirp_id, CAST(o1.value AS INT) AS weight, CAST(o2.value AS INT) AS da
 FROM dbo.observations o1
 JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 WHERE o1.concept = 'DEM:Weight'
-  AND o1.source_schema = 'vital'
-  AND o1.source_table = 'births'
-  AND o1.units = 'grams'
-  AND o2.source_schema = 'vital'
-  AND o2.source_table = 'births'
-  AND o2.concept = 'gest_days'
+	AND o1.source_schema = 'vital'
+	AND o1.source_table = 'births'
+	AND o1.units = 'grams'
+	AND o2.source_schema = 'vital'
+	AND o2.source_table = 'births'
+	AND o2.concept = 'gest_days'
 ORDER BY CAST(o2.value AS INTEGER) ASC
 ```
 
