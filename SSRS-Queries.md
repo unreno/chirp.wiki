@@ -33,7 +33,7 @@ GROUP BY DATEPART(q,o1.value), DATEPART(yy,o1.value), o2.value
 ```
 
 
-#### Event Count by Facility
+#### Gestation Weeks (not done)
 
 ```SQL
 SELECT
@@ -133,7 +133,7 @@ UNION
 ORDER BY count DESC
 ```
 
-#### Birth Count by APGAR 5 Score
+#### Birth Count by APGAR 5 Score (not done)
 
 ```SQL
 SELECT
@@ -360,5 +360,33 @@ ORDER BY CASE
 	ELSE 4
 END
 ```
+
+
+
+
+#### Birth Weight to Weeks Gestation (scatter plot test)
+
+Put chirp_id as the category and Sum(Weight) as the data field.
+Then Right Click Sum(Weight), choose Series Properties and add Weeks as the Category Field.
+
+https://blogs.msdn.microsoft.com/seanboon/2009/06/03/working-with-xy-scatter-charts-in-reporting-services-2008/
+
+
+```SQL
+SELECT o1.chirp_id, CAST(o1.value AS INT) AS weight, CAST(o2.value AS INT) AS weeks
+FROM dbo.observations o1
+JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+WHERE o1.concept = 'DEM:Weight'
+  AND o1.source_schema = 'vital'
+  AND o1.source_table = 'births'
+  AND o1.units = 'grams'
+  AND o2.source_schema = 'vital'
+  AND o2.source_table = 'births'
+  AND o2.concept = 'gest_wks'
+  AND o2.value <> 99
+ORDER BY CAST(o2.value AS INTEGER) ASC
+```
+
+
 
 
