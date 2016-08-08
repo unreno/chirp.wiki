@@ -13,3 +13,6 @@ I have opted for pipe separated given that commas in the data is problematic.
 BULK INSERT doesn't care if a comma in the data is quoted properly and SSIS/BIDS seems to be the same.
 
 
+
+Expecting a v1.3 version.
+

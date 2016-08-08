@@ -6,11 +6,13 @@ Description of notable modifications to tasks in creation of package.
 
 #### Connection Managers
 
-TSV Birth Data
+PSV Birth Data
 *	Properties
 	*	ConnectionString: BLANK (SSIS will repopulate it)
 	*	Expressions
 		*	ConnectionString: @[User::filename]
+*	Columns
+	*	Column Delimiter: Vertical Bar {|}
 
 RESEARCHSQL.chirp
 *	Server name: RESEARCHSQL
@@ -21,15 +23,19 @@ RESEARCHSQL.chirp
 
 Name        | Scope   | Data Type | Value
 ----------- | ------- | --------- | -----
-source_dir  | Package | String    | C:\Users\gwendt\Desktop\Data\NSBR\
-archive_dir | Package | String    | C:\Users\gwendt\Desktop\Data\NSBR\archive\
-filename    | Package | String    | Some initial value
+source_dir  | Package | String    | C:\Users\gwendt\Desktop\Data\NSBR\v1.0\
+archive_dir | Package | String    | Some irrelevant initial value
+filename    | Package | String    | Some irrelevant initial value
 fileandpath | Package | String    | 
 
-fileandpath 
-*	Properties
-	*	EvaluateAsExpresssion: True
-	*	Expression: @[User::source_dir] + @[User::filename]
+*	fileandpath 
+	*	Properties
+		*	EvaluateAsExpresssion: True
+		*	Expression: @[User::source_dir] + @[User::filename]
+*	archive_dir
+	*	Properties
+		*	EvaluateAsExpresssion: True
+		*	Expression: @[User::source_dir] + "\\archive\\"
 
 
 Set filename's value to something otherwise the package will fail validation.
@@ -40,14 +46,15 @@ Set filename's value to something otherwise the package will fail validation.
 Foreach Loop
 *	Edit ...
 	*	Collection
-		*	Folder: C:\Users\gwendt\Desktop\Data\NSBR\
-		*	Files: *.tsv
+		*	Files: *.psv
 		*	Retrieve file name: Name and extension
+		*	Expressions:
+			*	Directory: @[User::source_dir]
 	*	Variable Mappings
 		*	Variable: User::filename
 		*	Index: 0
 *	Execute SQL Task
-	*	SQL Statement: DBCC CHECKIDENT( 'vital.births_buffer', RESEED, 0);
+	*	SQL Statement: EXEC bin.reset_vital_births_buffer_identity
 *	Data Flow Task
 	*	Edit ...
 		*	Flat File Source
@@ -65,6 +72,15 @@ Foreach Loop
 *	File System Task
 	*	Edit ...
 		*	General
+			*	UseDirectoryIfExists: True
+			*	Name: Create Archive
+			*	Operation: Create Directory
+			*	IsSourcePathVariable: True
+			*	SourceVariable: User::archive_dir
+*	File System Task
+	*	Edit ...
+		*	General
+			*	Name: Archive File
 			*	IsDestinationPathVariable: True
 			*	DestinationVariable: User::archive_dir
 			*	Operation: Move file
