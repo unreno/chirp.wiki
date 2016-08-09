@@ -17,6 +17,7 @@
 *	[Birth Count By Anomalie](#birth-count-by-anomalie)
 *	[Birth Count By Abnormal Condition](#birth-count-by-abnormal-condition)
 *	[Birth Count By Condition](#birth-count-by-condition)
+*	[Birth Count by Sex and Month](#birth-count-by-sex-and-month)
 
 
 #### Birth Count by Sex and Quarter
@@ -29,9 +30,10 @@ FROM dbo.observations o1
 JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
 WHERE o1.concept = 'birth_qtr'
-	AND o2.concept = 'birth_yr' AND o2.value = '2015'
+	AND o2.concept = 'birth_yr'
 	AND o3.concept = 'Sex'
 GROUP BY o1.value, o2.value, o3.value
+ORDER BY o2.value ASC, o1.value ASC
 ```
 
 Uglier, but only 1 JOIN.
@@ -43,9 +45,10 @@ SELECT
 	o2.value AS sex, COUNT(*) AS count
 FROM dbo.observations o1
 JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
-WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+WHERE o1.concept = 'DEM:DOB'
 	AND o2.concept = 'Sex'
-GROUP BY DATEPART(q,o1.value), DATEPART(yy,o1.value), o2.value
+GROUP BY DATEPART(qq,o1.value), DATEPART(yy,o1.value), o2.value
+ORDER BY DATEPART(yy,o1.value), DATEPART(qq,o1.value)
 ```
 
 
@@ -525,3 +528,17 @@ ORDER BY COUNT(*) DESC
 
 
 
+#### Birth Count by Sex and Month
+
+```SQL
+SELECT
+	SUBSTRING('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec ', (DATEPART(mm,o1.value) * 4) - 3, 3)
+		+ ' ' + CAST(DATEPART(yy,o1.value) AS VARCHAR(4)) AS month,
+	o2.value AS sex, COUNT(*) AS count
+FROM dbo.observations o1
+JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+WHERE o1.concept = 'DEM:DOB'
+	AND o2.concept = 'Sex'
+GROUP BY DATEPART(mm,o1.value), DATEPART(yy,o1.value), o2.value
+ORDER BY DATEPART(yy,o1.value), DATEPART(mm,o1.value)
+```
