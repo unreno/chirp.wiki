@@ -18,6 +18,8 @@
 *	[Birth Count By Abnormal Condition](#birth-count-by-abnormal-condition)
 *	[Birth Count By Condition](#birth-count-by-condition)
 *	[Birth Count by Sex and Month](#birth-count-by-sex-and-month)
+*	[Birth Weight to Drinks per Week](#birth-weight-to-drinks-per-week)
+*	[Birth Weight to Cigarettes Smoked](#birth-weight-to-cigarettes-smoked)
 
 
 #### Birth Count by Sex and Quarter
