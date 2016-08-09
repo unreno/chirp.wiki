@@ -542,3 +542,78 @@ WHERE o1.concept = 'DEM:DOB'
 GROUP BY DATEPART(mm,o1.value), DATEPART(yy,o1.value), o2.value
 ORDER BY DATEPART(yy,o1.value), DATEPART(mm,o1.value)
 ```
+
+
+
+
+
+
+
+#### Birth Weight to Drinks per Week
+
+Put chirp_id as the category and Sum(Weight) as the values field.
+Then Right Click Sum(Weight), choose Series Properties and add Count as the Category Field.
+
+https://blogs.msdn.microsoft.com/seanboon/2009/06/03/working-with-xy-scatter-charts-in-reporting-services-2008/
+
+
+```SQL
+SELECT o1.chirp_id, CAST(o1.value AS INT) AS weight, CAST(o2.value AS INT) AS count
+FROM dbo.observations o1
+JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+WHERE o1.concept = 'DEM:Weight'
+	AND o1.source_schema = 'vital'
+	AND o1.source_table = 'births'
+	AND o1.units = 'grams'
+	AND o2.source_schema = 'vital'
+	AND o2.source_table = 'births'
+	AND o2.concept = 'drink_wk'	
+ORDER BY CAST(o2.value AS INTEGER) ASC
+```
+
+
+#### Birth Weight to Cigarettes Smoked
+
+Put chirp_id as the category and Sum(Weight) as the values field.
+Then Right Click Sum(Weight), choose Series Properties and add Count as the Category Field.
+
+https://blogs.msdn.microsoft.com/seanboon/2009/06/03/working-with-xy-scatter-charts-in-reporting-services-2008/
+
+
+
+
+Gotta deal with those stupid 99's!
+
+
+```SQL
+SELECT o1.chirp_id, CAST(o1.value AS INT) AS weight, 
+	(CAST(o2.value AS INT) + CAST(o3.value AS INT) + CAST(o4.value AS INT) + CAST(o5.value AS INT))/4. AS count
+FROM dbo.observations o1
+JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
+JOIN dbo.observations o5 ON o1.chirp_id = o5.chirp_id
+WHERE o1.concept = 'DEM:Weight'
+	AND o1.source_schema = 'vital'
+	AND o1.source_table = 'births'
+	AND o1.units = 'grams'
+	AND o2.source_schema = 'vital'
+	AND o2.source_table = 'births'
+	AND o2.concept = 'prepreg_cig'	
+	AND o2.value <> '99'
+	AND o3.source_schema = 'vital'
+	AND o3.source_table = 'births'
+	AND o3.concept = 'first_cig'	
+	AND o3.value <> '99'
+	AND o4.source_schema = 'vital'
+	AND o4.source_table = 'births'
+	AND o4.concept = 'sec_cig'	
+	AND o4.value <> '99'
+	AND o5.source_schema = 'vital'
+	AND o5.source_table = 'births'
+	AND o5.concept = 'last_cig'	
+	AND o5.value <> '99'
+AND   CAST(o2.value AS INT) + CAST(o3.value AS INT) + CAST(o4.value AS INT) + CAST(o5.value AS INT) > 0
+ORDER BY CAST(o2.value AS INT) + CAST(o3.value AS INT) + CAST(o4.value AS INT) + CAST(o5.value AS INT) ASC
+```
+
