@@ -534,8 +534,8 @@ ORDER BY COUNT(*) DESC
 
 ```SQL
 SELECT
-	SUBSTRING('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec ', (DATEPART(mm,o1.value) * 4) - 3, 3)
-		+ ' ' + CAST(DATEPART(yy,o1.value) AS VARCHAR(4)) AS month,
+	SUBSTRING('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec ', (DATEPART(mm,o1.value) * 4) - 3, 4)
+		+ CAST(DATEPART(yy,o1.value) AS VARCHAR(4)) AS month,
 	o2.value AS sex, COUNT(*) AS count
 FROM dbo.observations o1
 JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
