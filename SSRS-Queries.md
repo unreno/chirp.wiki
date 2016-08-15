@@ -20,6 +20,7 @@
 *	[Birth Count by Sex and Month](#birth-count-by-sex-and-month)
 *	[Birth Weight to Drinks per Week](#birth-weight-to-drinks-per-week)
 *	[Birth Weight to Cigarettes Smoked](#birth-weight-to-cigarettes-smoked)
+*	[Birth Count By Event and Facility](#birth-count-by-event-and-facility)
 
 
 #### Birth Count by Sex and Quarter
@@ -624,5 +625,32 @@ WHERE o1.concept = 'DEM:Weight'
 	AND o5.value <> '99'
 AND   CAST(o2.value AS INT) + CAST(o3.value AS INT) + CAST(o4.value AS INT) + CAST(o5.value AS INT) > 0
 ORDER BY CAST(o2.value AS INT) + CAST(o3.value AS INT) + CAST(o4.value AS INT) + CAST(o5.value AS INT) ASC
+```
+
+#### Birth Count By Event and Facility
+
+
+
+```SQL
+SELECT o1.value AS facility, d.label AS event, COUNT(*) AS count
+FROM dbo.observations o1
+JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+JOIN dbo.dictionary d
+	ON  o2.concept = d.field
+	AND d._schema = o2.source_schema
+	AND d._table = o2.source_table
+WHERE o1.concept = 'facility'
+	AND o2.value = 'Yes'
+	AND o2.concept NOT LIKE '%lit'
+	AND o2.concept NOT LIKE '%_none'
+	AND o2.concept <> 'inf_liv'
+	AND ( o2.concept LIKE 'ac_%'
+		OR o2.concept LIKE 'acn_%'
+		OR o2.concept LIKE 'cld_%'
+		OR o2.concept LIKE 'inf_%'
+		OR o2.concept LIKE 'mm_%'
+		OR o2.concept LIKE 'mrf_%'
+) GROUP BY d.label, o1.value
+ORDER BY COUNT(*) DESC
 ```
 
