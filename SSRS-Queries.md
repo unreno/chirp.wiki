@@ -13,7 +13,7 @@
 *	[Average Birth Weight Grouped by Tobacco, Alcohol and Drug Use](#average-birth-weight-grouped-by-tobacco-alcohol-and-drug-use)
 *	[Birth Weight to Weeks Gestation](#birth-weight-to-weeks-gestation)
 *	[Birth Weight to Days Gestation](#birth-weight-to-days-gestation)
-*	[Birth Count by Abnormal Condition Status](#birth-count-by-abnormal-condition-status)
+*	[Birth Count by Condition Status](#birth-count-by-condition-status)
 *	[Birth Count By Anomalie](#birth-count-by-anomalie)
 *	[Birth Count By Abnormal Condition](#birth-count-by-abnormal-condition)
 *	[Birth Count By Condition](#birth-count-by-condition)
@@ -438,7 +438,7 @@ ORDER BY CAST(o2.value AS INTEGER) ASC
 
 
 
-#### Birth Count by Abnormal Condition Status
+#### Birth Count by Condition Status
 
 This one uses a user changeable parameter.
 
@@ -460,8 +460,15 @@ JOIN dbo.dictionary d
 	ON  o.concept = d.field
 	AND d._schema = o.source_schema
 	AND d._table = o.source_table
-WHERE o.concept LIKE 'acn_%'
+WHERE ( o.concept LIKE 'ac_%'
+		OR o.concept LIKE 'acn_%'
+		OR o.concept LIKE 'cld_%'
+		OR o.concept LIKE 'inf_%'
+		OR o.concept LIKE 'mm_%'
+		OR o.concept LIKE 'mrf_%' )
 	AND o.concept NOT LIKE '%lit'
+	AND o.concept NOT LIKE '%_none'
+ORDER BY d.label
 ```
 
 
