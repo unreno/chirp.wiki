@@ -651,6 +651,16 @@ WHERE o1.concept = 'facility'
 		OR o2.concept LIKE 'mm_%'
 		OR o2.concept LIKE 'mrf_%'
 ) GROUP BY d.label, o1.value
-ORDER BY COUNT(*) DESC
+ORDER BY count DESC
 ```
+
+
+
+
+##### Table of Contents Creation
+
+```BASH
+awk '(/^#### /){gsub(/^#### /,"",$0);l=$0;gsub(/\s/,"-",l);print "*\t["$0"](#"tolower(l)")"}' SSRS-Queries.md
+```
+
 
