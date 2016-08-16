@@ -660,7 +660,7 @@ ORDER BY count DESC
 ##### Table of Contents Creation
 
 ```BASH
-awk '(/^#### /){gsub(/^#### /,"",$0);l=$0;gsub(/\s/,"-",l);print "*\t["$0"](#"tolower(l)")"}' SSRS-Queries.md
+awk '(/^#### /){gsub(/^#### /,"",$0);l=$0;gsub(/\s/,"-",l);gsub(/,/,"",l);print "*\t["$0"](#"tolower(l)")"}' SSRS-Queries.md
 ```
 
 
