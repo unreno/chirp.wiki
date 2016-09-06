@@ -21,6 +21,14 @@
 *	[Birth Weight to Drinks per Week](#birth-weight-to-drinks-per-week)
 *	[Birth Weight to Cigarettes Smoked](#birth-weight-to-cigarettes-smoked)
 *	[Birth Count By Event and Facility](#birth-count-by-event-and-facility)
+*	[Preliminary WebIZ Immunization Counts](#preliminary-webiz-immunization-counts)
+
+##### Table of Contents Creation
+
+```BASH
+awk '(/^#### /){gsub(/^#### /,"",$0);l=$0;gsub(/\s/,"-",l);gsub(/,/,"",l);print "*\t["$0"](#"tolower(l)")"}' SSRS-Queries.md
+```
+
 
 
 #### Birth Count by Sex and Quarter
@@ -657,10 +665,28 @@ ORDER BY count DESC
 
 
 
-##### Table of Contents Creation
+#### Preliminary WebIZ Immunization Counts
 
-```BASH
-awk '(/^#### /){gsub(/^#### /,"",$0);l=$0;gsub(/\s/,"-",l);gsub(/,/,"",l);print "*\t["$0"](#"tolower(l)")"}' SSRS-Queries.md
+
+```SQL
+SELECT g, count FROM (
+	SELECT 'Distinct Patients' AS g, COUNT( DISTINCT patient_id ) AS count
+	FROM vital.webizs
+UNION
+	SELECT 'Grouped Hep B' AS g, COUNT( DISTINCT patient_id ) AS count
+	FROM vital.webizs
+	WHERE vaccination_desc LIKE '%hepatitis B%'
+UNION
+	SELECT 'Grouped DTaP' AS g, COUNT( DISTINCT patient_id ) AS count
+	FROM vital.webizs
+	WHERE vaccination_desc LIKE '%diphtheria%'
+		OR vaccination_desc LIKE '%DTaP%'
+UNION
+	SELECT vaccination_desc AS g, COUNT( DISTINCT patient_id ) AS count
+	FROM vital.webizs
+	GROUP BY vaccination_desc
+) all_groups
+ORDER BY count ASC
 ```
 
 
