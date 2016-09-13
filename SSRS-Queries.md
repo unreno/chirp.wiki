@@ -33,6 +33,9 @@ awk '(/^#### /){gsub(/^#### /,"",$0);l=$0;gsub(/\s/,"-",l);gsub(/,/,"",l);print 
 
 #### Birth Count by Sex and Quarter
 
+This first query is no longer valid as is as birth_qtr and birth_yr
+are not included. Would need to extract these from DEM:DOB
+
 ```SQL
 SELECT
 	'Qtr ' + o1.value + ' ' + o2.value AS quarter,
@@ -77,6 +80,11 @@ ORDER BY CAST(value AS INT)
 ```
 
 #### Event Count by Facility
+
+This is no longer valid as birth_yr is not its own field.
+Could do this by changing WHERE conditions to ....
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = '2015'
+
 
 ```SQL
 SELECT facility, event, count FROM (
