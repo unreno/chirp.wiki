@@ -22,6 +22,7 @@
 *	[Birth Weight to Cigarettes Smoked](#birth-weight-to-cigarettes-smoked)
 *	[Birth Count By Event and Facility](#birth-count-by-event-and-facility)
 *	[Preliminary WebIZ Immunization Counts](#preliminary-webiz-immunization-counts)
+*	[Pre-imported WebIZ Immunization Counts](#pre-imported-webiz-immunization-counts)
 
 ##### Table of Contents Creation
 
@@ -672,9 +673,9 @@ ORDER BY count DESC
 
 
 
-
 #### Preliminary WebIZ Immunization Counts
 
+Will soon be inaccurate.
 
 ```SQL
 SELECT g, count FROM (
@@ -696,5 +697,32 @@ UNION
 ) all_groups
 ORDER BY count ASC
 ```
+
+#### Pre-imported WebIZ Immunization Counts
+
+```SQL
+SELECT g, count FROM (
+	SELECT 'Distinct Patients' AS g, COUNT( DISTINCT patient_id ) AS count
+	FROM webiz.immunizations
+UNION
+	SELECT 'Grouped Hep B' AS g, COUNT( DISTINCT patient_id ) AS count
+	FROM webiz.immunizations
+	WHERE vaccination_desc LIKE '%hepatitis B%'
+UNION
+	SELECT 'Grouped DTaP' AS g, COUNT( DISTINCT patient_id ) AS count
+	FROM webiz.immunizations
+	WHERE vaccination_desc LIKE '%diphtheria%'
+		OR vaccination_desc LIKE '%DTaP%'
+UNION
+	SELECT vaccination_desc AS g, COUNT( DISTINCT patient_id ) AS count
+	FROM webiz.immunizations
+	GROUP BY vaccination_desc
+) all_groups
+ORDER BY count ASC
+```
+
+
+
+
 
 
