@@ -1,5 +1,8 @@
 ### SQL Server Reports Queries
 
+SQL Server Reports don't seem to work on Chrome. Using this [bookmarklet](javascript:document.styleSheets[0].addRule("div","overflow: visible !important;",1);) will fix this issue, but needs to be run each time which is a pain. Thanks MS.
+
+
 *	[Birth Count by Sex and Quarter](#birth-count-by-sex-and-quarter)
 *	[Gestation Weeks](#gestation-weeks)
 *	[Event Count by Facility](#event-count-by-facility)
