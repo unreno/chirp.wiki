@@ -26,6 +26,7 @@ SQL Server Reports don't seem to work on Chrome. Using this [bookmarklet](javasc
 *	[Birth Count By Event and Facility](#birth-count-by-event-and-facility)
 *	[Preliminary WebIZ Immunization Counts](#preliminary-webiz-immunization-counts)
 *	[Pre-imported WebIZ Immunization Counts](#pre-imported-webiz-immunization-counts)
+*	[Imported WebIZ Immunization Counts](#imported-webiz-immunization-counts)
 
 ##### Table of Contents Creation
 
@@ -682,7 +683,7 @@ Will soon be inaccurate.
 
 ```SQL
 SELECT g, count FROM (
-	SELECT 'Distinct Patients' AS g, COUNT( DISTINCT patient_id ) AS count
+	SELECT 'Distinct Patient IDs' AS g, COUNT( DISTINCT patient_id ) AS count
 	FROM vital.webizs
 UNION
 	SELECT 'Grouped Hep B' AS g, COUNT( DISTINCT patient_id ) AS count
@@ -725,6 +726,24 @@ ORDER BY count ASC
 ```
 
 
+#### Imported WebIZ Immunization Counts
+
+
+```SQL
+SELECT g, count FROM (
+	SELECT 'Distinct CHIRP IDs' AS g, COUNT( DISTINCT chirp_id ) AS count
+	FROM dbo.observations
+	WHERE concept = 'DEM:DOB' AND value BETWEEN '2015-01-01' AND '2015-12-31'
+UNION
+	SELECT o2.value AS g, COUNT( DISTINCT o2.chirp_id ) AS count
+	FROM dbo.observations o1
+	JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	WHERE o1.concept = 'DEM:DOB' AND o1.value BETWEEN '2015-01-01' AND '2015-12-31'
+		AND o2.concept = 'immunization'
+	GROUP BY o2.value
+) all_groups
+ORDER BY count ASC
+```
 
 
 
