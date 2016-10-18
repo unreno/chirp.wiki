@@ -731,9 +731,15 @@ ORDER BY count ASC
 
 ```SQL
 SELECT g, count FROM (
-	SELECT 'Distinct CHIRP IDs' AS g, COUNT( DISTINCT chirp_id ) AS count
+	SELECT 'Total Distinct CHIRP IDs' AS g, COUNT( DISTINCT chirp_id ) AS count
 	FROM dbo.observations
 	WHERE concept = 'DEM:DOB' AND value BETWEEN '2015-01-01' AND '2015-12-31'
+UNION
+	SELECT 'CHIRP IDs with WebIZ Match' AS g, COUNT( DISTINCT o1.chirp_id ) AS count
+	FROM dbo.observations o1
+	JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	WHERE o1.concept = 'DEM:DOB' AND o1.value BETWEEN '2015-01-01' AND '2015-12-31'
+		AND o2.concept = 'immunization'
 UNION
 	SELECT o2.value AS g, COUNT( DISTINCT o2.chirp_id ) AS count
 	FROM dbo.observations o1
