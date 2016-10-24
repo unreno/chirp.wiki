@@ -1,6 +1,6 @@
 ### SQL Server Reports Queries
 
-SQL Server Reports don't seem to work on Chrome. Using this [bookmarklet](javascript:document.styleSheets[0].addRule("div","overflow: visible !important;",1);) will fix this issue, but needs to be run each time which is a pain. Thanks MS.
+SQL Server Reports don't seem to work on Chrome. Using this [bookmarklet](javascript:document.styleSheets[0].addRule("div","overflow: visible !important;",1);) will fix this issue, but needs to be run each time which is a pain. Thanks MS. Trying to convince the System Administration to add this code to the server stylesheet.
 
 
 *	[Birth Count by Sex and Quarter](#birth-count-by-sex-and-quarter)
@@ -728,7 +728,6 @@ ORDER BY count ASC
 
 #### Imported WebIZ Immunization Counts
 
-
 ```SQL
 SELECT g, count FROM (
 	SELECT 'Total Distinct CHIRP IDs' AS g, COUNT( DISTINCT chirp_id ) AS count
@@ -750,7 +749,5 @@ UNION
 ) all_groups
 ORDER BY count ASC
 ```
-
-
 
 
