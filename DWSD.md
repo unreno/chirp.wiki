@@ -1,6 +1,12 @@
 # Provisional CHIRP Data Warehouse Structure and Dictionary
 
 
+**Be advised that some of the tables / spreadsheets on this page are too wide for Github.**
+
+**You can scroll sideways even though there is no scroll bar.**
+
+
+
 
 **Constructive criticism is expected.**
 
@@ -11,6 +17,7 @@
 * [Extraction](#extraction)
 * [Content](#content)
 * [WebIZ](#webiz)
+* [Immunization Interogation](*immunization-interogation)
 * [References](#references)
 
 
@@ -19,7 +26,7 @@
 ##	Structure
 
 
-Due to the complex nature of merging disparate data sets from multiple sources, the structure of the CHIRP Data Warehouse was based on an existing product: the i2b2 Data Repository. This product was designed for just this. 
+Due to the complex nature of merging disparate data sets from multiple sources, the structure of the CHIRP Data Warehouse was based on an existing product: the i2b2 Data Repository. This product was designed for just this.
 
 
 In their words ...
@@ -48,20 +55,20 @@ FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'observations'
 
 COLUMN_NAME | DATA_TYPE | CHARACTER_MAXIMUM_LENGTH
 ----------- | --------- | ------------------------
-id | INT | 
-chirp_id | INT | 
-provider_id | INT | 
+id | INT |
+chirp_id | INT |
+provider_id | INT |
 concept | VARCHAR | 255
-started_at | DATETIME | 
-ended_at | DATETIME | 
+started_at | DATETIME |
+ended_at | DATETIME |
 value | VARCHAR | 255
 units | VARCHAR | 20
 raw | VARCHAR | 255
-downloaded_at | DATETIME | 
+downloaded_at | DATETIME |
 source_schema | VARCHAR | 50
 source_table | VARCHAR | 50
-source_id | INT | 
-imported_at | DATETIME | 
+source_id | INT |
+imported_at | DATETIME |
 
 
 
@@ -87,7 +94,6 @@ imported_at | DATETIME |
 
 Our data is imported into tables of the same structure as its source, whether it be birth, death, newborn screening, webiz, etc. SQL procedures are in development to match individuals for different data sets. Once a match is made to a birth record, the current core of the CHIRP data set, certain data points are imported into the observations table at one point per record.
 
-
 In general, extracting data will require a JOIN for each additional desired data point.
 
 
@@ -111,7 +117,7 @@ WHERE o.concept = 'DEM:DOB' AND o.value BETWEEN '2015-01-01' AND '2015-12-31'
 Additionally, extracting birth counts by quarter can be done in a single query with a JOIN.
 
 ```SQL
-SELECT 'Qtr ' + CAST(DATEPART(qq,o1.value) AS VARCHAR) + ' ' + 
+SELECT 'Qtr ' + CAST(DATEPART(qq,o1.value) AS VARCHAR) + ' ' +
 		CAST(DATEPART(yy,o1.value) AS VARCHAR) AS quarter,
 	CASE WHEN (GROUPING(DATEPART(yy,o1.value)) = 0 AND GROUPING(o2.value) = 1) THEN 'All Births'
 		WHEN o2.value = 'Yes' THEN 'Live Births'
@@ -123,10 +129,10 @@ FROM dbo.observations o1
 JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 WHERE o1.concept = 'DEM:DOB'
 	AND DATEPART(yy,o1.value) = 2015
-	AND o2.concept = 'inf_liv' 
+	AND o2.concept = 'inf_liv'
 GROUP BY DATEPART(qq,o1.value), DATEPART(yy,o1.value), o2.value WITH ROLLUP
-HAVING DATEPART(qq,o1.value) IS NOT NULL AND DATEPART(yy,o1.value) IS NOT NULL  
-ORDER BY DATEPART(qq,o1.value), DATEPART(yy,o1.value), o2.value 
+HAVING DATEPART(qq,o1.value) IS NOT NULL AND DATEPART(yy,o1.value) IS NOT NULL
+ORDER BY DATEPART(qq,o1.value), DATEPART(yy,o1.value), o2.value
 ```
 
 And this will generate the following table.
@@ -1364,7 +1370,7 @@ LEFT JOIN dbo.dictionary d
 	ON  c._schema = 'webiz'
 	AND c._table = 'immunizations'
 	AND d.codeset = c.codeset
-	AND CAST(c.code AS VARCHAR(255)) = vaccination_desc
+	AND c.code = vaccination_desc
 GROUP BY c.code, c.value
 ORDER BY c.code
 ```
@@ -1498,6 +1504,399 @@ typhoid Vi capsular polysaccharide vaccine | Typhoid | 17
 varicella virus vaccine | Varicella | 26549
 yellow fever vaccine | Yellow Fever | 14
 Zoster Vaccine Live (Shingles) | Shingles | 17
+
+
+
+
+
+
+
+##	Immunization Interogation
+
+
+All children in warehouse born in 2015
+
+```SQL
+SELECT COUNT( DISTINCT o1.chirp_id )
+FROM dbo.observations o1
+LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+
+--	5432
+```
+
+
+All children in warehouse born in Washoe County in 2015.
+
+```SQL
+SELECT COUNT( DISTINCT o1.chirp_id )
+FROM dbo.observations o1
+LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+	AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+
+--	5361
+```
+
+All children in warehouse born in Washoe County in 2015 that have been matched to WebIZ database.
+
+```SQL
+SELECT COUNT( DISTINCT o1.chirp_id )
+FROM dbo.observations o1
+LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+	AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+	AND o3.concept = 'vaccination_desc'
+
+--	4707
+```
+
+
+All children in warehouse born in Washoe County in 2015 that have been matched to WebIZ database and had at least 1 DTaP vaccination.
+
+```SQL
+SELECT COUNT( DISTINCT o1.chirp_id )
+FROM dbo.observations o1
+LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+	AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+	AND o3.concept = 'vaccination_desc' AND o3.value = 'DTaP'
+
+--	4398
+```
+
+All children in warehouse born in Washoe County in 2015 that have been matched to WebIZ database and had at least 2 DTaP vaccinations.
+
+```SQL
+SELECT COUNT(1) FROM (
+	SELECT o1.chirp_id
+	FROM dbo.observations o1
+	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+		AND o3.concept = 'vaccination_desc' AND o3.value = 'DTaP'
+	GROUP BY o1.chirp_id
+	HAVING COUNT(1) >= 2
+) aliasname
+
+--	4242
+```
+
+
+All children in warehouse born in Washoe County between January 1, 2015 and June 30, 2015 that have been matched to WebIZ database and had at least 2 DTaP vaccinations within 7 months of their date of birth.
+
+```SQL
+SELECT COUNT(1) FROM (
+	SELECT o1.chirp_id
+	FROM dbo.observations o1
+	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+		AND o3.concept = 'vaccination_desc' AND o3.value = 'DTaP'
+			AND o3.started_at < DATEADD(month, 7, o1.value)
+	GROUP BY o1.chirp_id
+	HAVING COUNT(1) >= 3
+) aliasname
+
+--	4060
+```
+
+
+All children in warehouse born in Washoe County in 2015 that have been matched to WebIZ database and had at least 3 DTaP vaccinations.
+
+```SQL
+SELECT COUNT(1) FROM (
+	SELECT o1.chirp_id
+	FROM dbo.observations o1
+	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+		AND o3.concept = 'vaccination_desc' AND o3.value = 'DTaP'
+	GROUP BY o1.chirp_id
+	HAVING COUNT(1) >= 3
+) aliasname
+
+--	4005
+```
+
+All children in warehouse born in Washoe County in 2015 that have been matched to WebIZ database and had at least 3 DTaP vaccinations within 7 months of their date of birth.
+
+```SQL
+SELECT COUNT(1) FROM (
+	SELECT o1.chirp_id
+	FROM dbo.observations o1
+	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+		AND o3.concept = 'vaccination_desc' AND o3.value = 'DTaP'
+			AND o3.started_at < DATEADD(month, 7, o1.value)
+	GROUP BY o1.chirp_id
+	HAVING COUNT(1) >= 3
+) aliasname
+
+--	2992
+```
+
+---
+
+All children in warehouse born in Washoe County in 2015 that have been matched to WebIZ database and had at least 2 Hep B vaccinations within 7 months of their date of birth.
+
+```SQL
+SELECT COUNT(1) FROM (
+	SELECT o1.chirp_id
+	FROM dbo.observations o1
+	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+		AND o3.concept = 'vaccination_desc' AND o3.value = 'Hep B'
+			AND o3.started_at < DATEADD(month, 7, o1.value)
+	GROUP BY o1.chirp_id
+	HAVING COUNT(1) >= 2
+) aliasname
+
+--	4278
+```
+
+All children in warehouse born in Washoe County in 2015 that have been matched to WebIZ database and had at least 3 Hep B vaccinations within 7 months of their date of birth.
+
+```SQL
+SELECT COUNT(1) FROM (
+	SELECT o1.chirp_id
+	FROM dbo.observations o1
+	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+		AND o3.concept = 'vaccination_desc' AND o3.value = 'Hep B'
+			AND o3.started_at < DATEADD(month, 7, o1.value)
+	GROUP BY o1.chirp_id
+	HAVING COUNT(1) >= 3
+) aliasname
+
+--	3488
+```
+
+
+
+
+
+---
+
+All children in warehouse born in Washoe County in 2015 that have been matched to WebIZ database and had at least 2 PCV-13 vaccinations within 7 months of their date of birth.
+
+```SQL
+SELECT COUNT(1) FROM (
+	SELECT o1.chirp_id
+	FROM dbo.observations o1
+	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+		AND o3.concept = 'vaccination_desc' AND o3.value = 'PCV 13'
+			AND o3.started_at < DATEADD(month, 7, o1.value)
+	GROUP BY o1.chirp_id
+	HAVING COUNT(1) >= 2
+) aliasname
+
+--	4030
+```
+
+All children in warehouse born in Washoe County in 2015 that have been matched to WebIZ database and had at least 3 PCV-13 vaccinations within 7 months of their date of birth.
+
+```SQL
+SELECT COUNT(1) FROM (
+	SELECT o1.chirp_id
+	FROM dbo.observations o1
+	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+		AND o3.concept = 'vaccination_desc' AND o3.value = 'PCV 13'
+			AND o3.started_at < DATEADD(month, 7, o1.value)
+	GROUP BY o1.chirp_id
+	HAVING COUNT(1) >= 3
+) aliasname
+
+--	2933
+```
+
+
+
+
+
+
+
+
+
+
+
+---
+
+All children in warehouse born in Washoe County in 2015 that have been matched to WebIZ database and had at least 2 IPV vaccinations within 7 months of their date of birth.
+
+```SQL
+SELECT COUNT(1) FROM (
+	SELECT o1.chirp_id
+	FROM dbo.observations o1
+	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+		AND o3.concept = 'vaccination_desc' AND o3.value = 'IPV'
+			AND o3.started_at < DATEADD(month, 7, o1.value)
+	GROUP BY o1.chirp_id
+	HAVING COUNT(1) >= 2
+) aliasname
+
+--	4043
+```
+
+All children in warehouse born in Washoe County in 2015 that have been matched to WebIZ database and had at least 3 IPV vaccinations within 7 months of their date of birth.
+
+```SQL
+SELECT COUNT(1) FROM (
+	SELECT o1.chirp_id
+	FROM dbo.observations o1
+	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+		AND o3.concept = 'vaccination_desc' AND o3.value = 'IPV'
+			AND o3.started_at < DATEADD(month, 7, o1.value)
+	GROUP BY o1.chirp_id
+	HAVING COUNT(1) >= 3
+) aliasname
+
+--	2947
+```
+
+
+
+
+
+
+
+
+
+
+
+---
+
+All children in warehouse born in Washoe County in 2015 that have been matched to WebIZ database and had at least 2 HIB vaccinations within 7 months of their date of birth.
+
+```SQL
+SELECT COUNT(1) FROM (
+	SELECT o1.chirp_id
+	FROM dbo.observations o1
+	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+		AND o3.concept = 'vaccination_desc' AND o3.value = 'HIB'
+			AND o3.started_at < DATEADD(month, 7, o1.value)
+	GROUP BY o1.chirp_id
+	HAVING COUNT(1) >= 2
+) aliasname
+
+--	4041
+```
+
+All children in warehouse born in Washoe County in 2015 that have been matched to WebIZ database and had at least 3 HIB vaccinations within 7 months of their date of birth.
+
+```SQL
+SELECT COUNT(1) FROM (
+	SELECT o1.chirp_id
+	FROM dbo.observations o1
+	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+		AND o3.concept = 'vaccination_desc' AND o3.value = 'HIB'
+			AND o3.started_at < DATEADD(month, 7, o1.value)
+	GROUP BY o1.chirp_id
+	HAVING COUNT(1) >= 3
+) aliasname
+
+--	1983
+```
+
+
+
+
+
+
+
+
+
+
+
+
+---
+
+All children in warehouse born in Washoe County in 2015 that have been matched to WebIZ database and had at least 2 Rotavirus vaccinations within 7 months of their date of birth.
+
+```SQL
+SELECT COUNT(1) FROM (
+	SELECT o1.chirp_id
+	FROM dbo.observations o1
+	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+		AND o3.concept = 'vaccination_desc' AND o3.value = 'Rotavirus'
+			AND o3.started_at < DATEADD(month, 7, o1.value)
+	GROUP BY o1.chirp_id
+	HAVING COUNT(1) >= 2
+) aliasname
+
+--	3874
+```
+
+All children in warehouse born in Washoe County in 2015 that have been matched to WebIZ database and had at least 3 Rotavirus vaccinations within 7 months of their date of birth.
+
+```SQL
+SELECT COUNT(1) FROM (
+	SELECT o1.chirp_id
+	FROM dbo.observations o1
+	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+		AND o3.concept = 'vaccination_desc' AND o3.value = 'Rotavirus'
+			AND o3.started_at < DATEADD(month, 7, o1.value)
+	GROUP BY o1.chirp_id
+	HAVING COUNT(1) >= 3
+) aliasname
+
+--	1599
+```
+
+The Rotavirus vaccinations were unified and not split on Monovalent or Pentavalent for this rendition.
+
+Future versions will be, however, this will exclude the unspecified formulation.
+
+Regarding the question counting number of doses, can they be mixed? What is the desired dose count if 1 RV1 and 1 RV5 is given?
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
