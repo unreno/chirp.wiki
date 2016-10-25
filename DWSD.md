@@ -117,9 +117,9 @@ WHERE o.concept = 'DEM:DOB' AND o.value BETWEEN '2015-01-01' AND '2015-12-31'
 Additionally, extracting birth counts by quarter can be done in a single query with a JOIN.
 
 ```SQL
-SELECT 'Qtr ' + CAST(DATEPART(qq,o1.value) AS VARCHAR) + ' ' +
-		CAST(DATEPART(yy,o1.value) AS VARCHAR) AS quarter,
-	CASE WHEN (GROUPING(DATEPART(yy,o1.value)) = 0 AND GROUPING(o2.value) = 1) THEN 'All Births'
+SELECT 'Qtr ' + CAST(DATEPART(quarter,o1.value) AS VARCHAR) + ' ' +
+		CAST(DATEPART(year,o1.value) AS VARCHAR) AS quarter,
+	CASE WHEN (GROUPING(DATEPART(year,o1.value)) = 0 AND GROUPING(o2.value) = 1) THEN 'All Births'
 		WHEN o2.value = 'Yes' THEN 'Live Births'
 		WHEN o2.value = 'No' THEN 'Stillbirths'
 		ELSE o2.value
@@ -128,11 +128,11 @@ SELECT 'Qtr ' + CAST(DATEPART(qq,o1.value) AS VARCHAR) + ' ' +
 FROM dbo.observations o1
 JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 WHERE o1.concept = 'DEM:DOB'
-	AND DATEPART(yy,o1.value) = 2015
+	AND DATEPART(year,o1.value) = 2015
 	AND o2.concept = 'inf_liv'
-GROUP BY DATEPART(qq,o1.value), DATEPART(yy,o1.value), o2.value WITH ROLLUP
-HAVING DATEPART(qq,o1.value) IS NOT NULL AND DATEPART(yy,o1.value) IS NOT NULL
-ORDER BY DATEPART(qq,o1.value), DATEPART(yy,o1.value), o2.value
+GROUP BY DATEPART(quarter,o1.value), DATEPART(year,o1.value), o2.value WITH ROLLUP
+HAVING DATEPART(quarter,o1.value) IS NOT NULL AND DATEPART(year,o1.value) IS NOT NULL
+ORDER BY DATEPART(quarter,o1.value), DATEPART(year,o1.value), o2.value
 ```
 
 And this will generate the following table.
@@ -1520,7 +1520,7 @@ All children in warehouse born in 2015
 SELECT COUNT( DISTINCT o1.chirp_id )
 FROM dbo.observations o1
 LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
-WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 
 --	5432
 ```
@@ -1532,7 +1532,7 @@ All children in warehouse born in Washoe County in 2015.
 SELECT COUNT( DISTINCT o1.chirp_id )
 FROM dbo.observations o1
 LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
-WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 	AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
 
 --	5361
@@ -1545,7 +1545,7 @@ SELECT COUNT( DISTINCT o1.chirp_id )
 FROM dbo.observations o1
 LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 	AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
 	AND o3.concept = 'vaccination_desc'
 
@@ -1560,7 +1560,7 @@ SELECT COUNT( DISTINCT o1.chirp_id )
 FROM dbo.observations o1
 LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 	AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
 	AND o3.concept = 'vaccination_desc' AND o3.value = 'DTaP'
 
@@ -1575,7 +1575,7 @@ SELECT COUNT(1) FROM (
 	FROM dbo.observations o1
 	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
 		AND o3.concept = 'vaccination_desc' AND o3.value = 'DTaP'
 	GROUP BY o1.chirp_id
@@ -1594,7 +1594,7 @@ SELECT COUNT(1) FROM (
 	FROM dbo.observations o1
 	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
 		AND o3.concept = 'vaccination_desc' AND o3.value = 'DTaP'
 			AND o3.started_at < DATEADD(month, 7, o1.value)
@@ -1614,7 +1614,7 @@ SELECT COUNT(1) FROM (
 	FROM dbo.observations o1
 	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
 		AND o3.concept = 'vaccination_desc' AND o3.value = 'DTaP'
 	GROUP BY o1.chirp_id
@@ -1632,7 +1632,7 @@ SELECT COUNT(1) FROM (
 	FROM dbo.observations o1
 	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
 		AND o3.concept = 'vaccination_desc' AND o3.value = 'DTaP'
 			AND o3.started_at < DATEADD(month, 7, o1.value)
@@ -1653,7 +1653,7 @@ SELECT COUNT(1) FROM (
 	FROM dbo.observations o1
 	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
 		AND o3.concept = 'vaccination_desc' AND o3.value = 'Hep B'
 			AND o3.started_at < DATEADD(month, 7, o1.value)
@@ -1672,7 +1672,7 @@ SELECT COUNT(1) FROM (
 	FROM dbo.observations o1
 	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
 		AND o3.concept = 'vaccination_desc' AND o3.value = 'Hep B'
 			AND o3.started_at < DATEADD(month, 7, o1.value)
@@ -1697,7 +1697,7 @@ SELECT COUNT(1) FROM (
 	FROM dbo.observations o1
 	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
 		AND o3.concept = 'vaccination_desc' AND o3.value = 'PCV 13'
 			AND o3.started_at < DATEADD(month, 7, o1.value)
@@ -1716,7 +1716,7 @@ SELECT COUNT(1) FROM (
 	FROM dbo.observations o1
 	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
 		AND o3.concept = 'vaccination_desc' AND o3.value = 'PCV 13'
 			AND o3.started_at < DATEADD(month, 7, o1.value)
@@ -1747,7 +1747,7 @@ SELECT COUNT(1) FROM (
 	FROM dbo.observations o1
 	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
 		AND o3.concept = 'vaccination_desc' AND o3.value = 'IPV'
 			AND o3.started_at < DATEADD(month, 7, o1.value)
@@ -1766,7 +1766,7 @@ SELECT COUNT(1) FROM (
 	FROM dbo.observations o1
 	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
 		AND o3.concept = 'vaccination_desc' AND o3.value = 'IPV'
 			AND o3.started_at < DATEADD(month, 7, o1.value)
@@ -1797,7 +1797,7 @@ SELECT COUNT(1) FROM (
 	FROM dbo.observations o1
 	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
 		AND o3.concept = 'vaccination_desc' AND o3.value = 'HIB'
 			AND o3.started_at < DATEADD(month, 7, o1.value)
@@ -1816,7 +1816,7 @@ SELECT COUNT(1) FROM (
 	FROM dbo.observations o1
 	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
 		AND o3.concept = 'vaccination_desc' AND o3.value = 'HIB'
 			AND o3.started_at < DATEADD(month, 7, o1.value)
@@ -1848,7 +1848,7 @@ SELECT COUNT(1) FROM (
 	FROM dbo.observations o1
 	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
 		AND o3.concept = 'vaccination_desc' AND o3.value = 'Rotavirus'
 			AND o3.started_at < DATEADD(month, 7, o1.value)
@@ -1867,7 +1867,7 @@ SELECT COUNT(1) FROM (
 	FROM dbo.observations o1
 	LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 	LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-	WHERE o1.concept = 'DEM:DOB' AND DATEPART(yy,o1.value) = 2015
+	WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 		AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
 		AND o3.concept = 'vaccination_desc' AND o3.value = 'Rotavirus'
 			AND o3.started_at < DATEADD(month, 7, o1.value)
