@@ -22,79 +22,29 @@
 Due to the complex nature of merging disparate data sets from multiple sources, the structure of the CHIRP Data Warehouse was based on an existing product: the i2b2 Data Repository. This product was designed for just this. 
 
 
+In their words ...
 
-```
+---
+
 The i2b2 data mart is a data warehouse modeled on the star schema structure first proposed by Ralph Kimball. The database schema looks like a star, with one central fact table surrounded by one or more dimension tables. The most important concept regarding the construction of a star schema is identifying what constitutes a fact.
 
-
-In healthcare, a logical fact is an observation on a patient. It is important to note that an observation may not represent the onset or date of the condition or event being described, but instead is simply a recording or a notation of something. For example, the observation of ‘diabetes’ recorded in the database as a ‘fact’ at a particular time does not mean that the condition of diabetes began exactly at that time, only that a diagnosis was recorded at that time (there may be many diagnoses of diabetes for this patient over time).
-
+In healthcare, a logical fact is an observation on a patient. It is important to note that an observation may not represent the onset or date of the condition or event being described, but instead is simply a recording or a notation of something. For example, the observation of 'diabetes' recorded in the database as a 'fact' at a particular time does not mean that the condition of diabetes began exactly at that time, only that a diagnosis was recorded at that time (there may be many diagnoses of diabetes for this patient over time).
 
 The fact table contains the basic attributes about the observation, such as the patient and provider numbers, a concept code for the concept observed, a start and end date, and other parameters described in this document. In the i2b2, the fact table is called OBSERVATION_FACT.
 
-
-Dimension tables contain further descriptive and analytical information about attributes in the fact table. A dimension table may contain information about how certain data is organized, such as a hierarchy that can be used to categorize or summarize the data. In the i2b2 data mart, there are four dimension tables that provide additional information about fields in the fact table.
-
-
-PATIENT_DIMENSION
-CONCEPT_DIMENSION
-VISIT_DIMENSION
-PROVIDER_DIMENSION
-MODIFIER_DIMENSION
-```
+---
 
 
+We, however, are only using a small and modified piece of its structural design: the fact table which I called simple "observations". It is certainly possible and even probable that future versions of our warehouse will include additional tables, often called dimensions, containing patient, provider, visit or other logical data subsets that can be consistently grouped together to minimize the number of joins needed when querying.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-We, however, are only using a small and modified piece of its structural design: the observations table. It is certainly possible and even probable that future versions of our warehouse will include additional tables, often called dimensions, containing patient, provider, visit or other logical data subsets that can be consistently grouped together to minimize the number of joins needed when querying.
-
-
-
-
-
-
-
-
-
-
+The structure of our "observations" table can be obtained from the database itself with the following SQL command ...
 
 ```SQL
 SELECT COLUMN_NAME, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH
 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'observations'
 ```
 
-
-
-
-
-
+... which yields ...
 
 COLUMN_NAME | DATA_TYPE | CHARACTER_MAXIMUM_LENGTH
 ----------- | --------- | ------------------------
@@ -115,18 +65,12 @@ imported_at | DATETIME |
 
 
 
-
-
-
-
-
-
 *	id ( INT ) - Database assigned, auto incremented record identifier.
 *	chirp_id ( INT ) - The child’s unique project identifier.
 *	provider_id ( INT ) - The provided provider id for a given fact.
 *	concept ( VARCHAR 255 ) - Description of the fact, usually the field name from the data source.
 *	started_at ( DATETIME ) - Starting date and time of fact.
-*	ended_at (DATETIME ) - Ending date and time of fact.
+*	ended_at ( DATETIME ) - Ending date and time of fact.
 *	value ( VARCHAR 255 ) - Value of the fact. Usually the measured value, eg. height, weight.
 *	units ( VARCHAR 20 ) - Units of the measure fact.
 *	raw ( VARCHAR 255 ) - The raw field value from the source.
@@ -1429,6 +1373,11 @@ ORDER BY c.code
 
 
 The normalized value(s) for each WebIZ immunization are used as the observation fact value for the observation concept of "vaccination_desc". Those codes provided via WebIZ are often misspelled or cut short. Those vaccinations that represent multiple "core" immunizations are split into multiple observation facts and the units for the given fact are set to "combination" as opposed to "individual" for a single vaccination.
+
+
+Some of these values may need to be modified.
+
+
 
 code | value | count
 ---- | ----- | -----
