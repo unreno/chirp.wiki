@@ -17,7 +17,13 @@
 * [Extraction](#extraction)
 * [Content](#content)
 * [WebIZ](#webiz)
-* [Immunization Interogation](*immunization-interogation)
+* [Immunization Interogation](#immunization-interogation)
+	*	[DTaP](#dtap)
+	*	[Hep B](#hep-b)
+	*	[IPV](#ipv)
+	*	[PCV-13](#pcv-13)
+	*	[HIB](#hib)
+	*	[Rotavirus](#rotavirus)
 	*	[7 month counts](#7-month-counts)
 * [References](#references)
 
@@ -1586,6 +1592,8 @@ SELECT COUNT(1) FROM (
 --	4242
 ```
 
+###	DTaP
+
 
 All children in warehouse born in Washoe County between January 1, 2015 and June 30, 2015 that have been matched to WebIZ database and had at least 2 DTaP vaccinations within 7 months of their date of birth.
 
@@ -1646,6 +1654,8 @@ SELECT COUNT(1) FROM (
 
 ---
 
+###	Hep B
+
 All children in warehouse born in Washoe County in 2015 that have been matched to WebIZ database and had at least 2 Hep B vaccinations within 7 months of their date of birth.
 
 ```SQL
@@ -1689,6 +1699,8 @@ SELECT COUNT(1) FROM (
 
 
 ---
+
+###	PCV-13
 
 All children in warehouse born in Washoe County in 2015 that have been matched to WebIZ database and had at least 2 PCV-13 vaccinations within 7 months of their date of birth.
 
@@ -1740,6 +1752,8 @@ SELECT COUNT(1) FROM (
 
 ---
 
+###	IPV
+
 All children in warehouse born in Washoe County in 2015 that have been matched to WebIZ database and had at least 2 IPV vaccinations within 7 months of their date of birth.
 
 ```SQL
@@ -1789,6 +1803,8 @@ SELECT COUNT(1) FROM (
 
 
 ---
+
+###	HIB
 
 All children in warehouse born in Washoe County in 2015 that have been matched to WebIZ database and had at least 2 HIB vaccinations within 7 months of their date of birth.
 
@@ -1840,6 +1856,8 @@ SELECT COUNT(1) FROM (
 
 
 ---
+
+###	Rotavirus
 
 All children in warehouse born in Washoe County in 2015 that have been matched to WebIZ database and had at least 2 Rotavirus vaccinations within 7 months of their date of birth.
 
