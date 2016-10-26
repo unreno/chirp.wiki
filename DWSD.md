@@ -16,7 +16,9 @@
 * [Structure](#structure)
 * [Extraction](#extraction)
 * [Content](#content)
+	*	[Concept Value Counts](#2015-concept-value-counts)
 * [WebIZ](#webiz)
+	*	[Transformation Table](#webiz-transformation-table)
 * [Immunization Interogation](#immunization-interogation)
 	*	[DTaP](#dtap)
 	*	[Hep B](#hep-b)
@@ -78,7 +80,13 @@ source_id | INT |
 imported_at | DATETIME |
 
 
+DATA_TYPEs
+*	INT - integer value from approximately -2 billion to +2 billion
+*	VARCHAR - variable length character string, with a set maximum length
+*	DATETIME - a date and time relative to UTC
 
+
+COLUMN_NAMEs
 *	id ( INT ) - Database assigned, auto incremented record identifier.
 *	chirp_id ( INT ) - The child’s unique project identifier.
 *	provider_id ( INT ) - The provided provider id for a given fact.
@@ -223,6 +231,7 @@ As of this writing, October 24, 2016, the warehouse contains birth data for all 
 I have just noticed that about 70 have a "birth county" not in Washoe County. It was my assumption that this data set was only for those born in Washoe County. This will require further investigation to clarify.
 
 
+###	2015 Concept Value Counts
 
 source_schema | source_table | concept | label | value | count
 ------------- | ------------ | ------- | ----- | ----- | -----
@@ -1390,7 +1399,7 @@ The normalized value(s) for each WebIZ immunization are used as the observation 
 
 Some of these values may need to be modified.
 
-
+###	WebIZ Transformation Table
 
 code | value | count
 ---- | ----- | -----
