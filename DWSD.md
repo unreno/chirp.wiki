@@ -18,6 +18,7 @@
 * [Content](#content)
 * [WebIZ](#webiz)
 * [Immunization Interogation](*immunization-interogation)
+	*	[7 month counts](#7-month-counts)
 * [References](#references)
 
 
@@ -1599,7 +1600,7 @@ SELECT COUNT(1) FROM (
 		AND o3.concept = 'vaccination_desc' AND o3.value = 'DTaP'
 			AND o3.started_at < DATEADD(month, 7, o1.value)
 	GROUP BY o1.chirp_id
-	HAVING COUNT(1) >= 3
+	HAVING COUNT(1) >= 2
 ) aliasname
 
 --	4060
@@ -1886,9 +1887,18 @@ Regarding the question counting number of doses, can they be mixed? What is the 
 
 
 
+###	7 month counts
 
+For 2015 ...
 
-
+  vac  | # in DW | # in WC | # in WebIZ | # w / 2 by 7 mos | # w / 3 by 7 mos
+-------|---------|---------|------------|------------------|-----------------
+DTaP   |   5432  |   5361  |     4707   |      4060        |     2992
+Hep B  |   5432  |   5361  |     4707   |      4278        |     3488
+PCV 13 |   5432  |   5361  |     4707   |      4030        |     2933
+IPV    |   5432  |   5361  |     4707   |      4043        |     2947
+HIB    |   5432  |   5361  |     4707   |      4041        |     1983
+RV     |   5432  |   5361  |     4707   |      3874        |     1599
 
 
 
