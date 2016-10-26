@@ -213,7 +213,7 @@ LEFT JOIN dbo.dictionary d
 WHERE
 	o1.concept = 'DEM:DOB' AND o1.value BETWEEN '2015-01-01' AND '2015-12-31'
 	AND d.codeset IS NOT NULL
-GROUP BY o2.source_schema, o2.source_table, o2. concept, d.label, o2.value
+GROUP BY o2.source_schema, o2.source_table, o2.concept, d.label, o2.value
 ORDER BY o2.source_schema, o2.source_table, o2.concept, o2.value
 ```
 
