@@ -27,6 +27,7 @@
 	*	[HIB](#hib)
 	*	[Rotavirus](#rotavirus)
 	*	[7 month counts](#7-month-counts)
+	*	[7 month counts in single query](#7-month-counts-in-single-query)
 * [References](#references)
 
 
@@ -1919,7 +1920,7 @@ Regarding the question counting number of doses, can they be mixed? What is the 
 For 2015 ...
 
   vac  | # in DW | # in WC | # in WebIZ | # w / 2 by 7 mos | # w / 3 by 7 mos
--------|---------|---------|------------|------------------|-----------------
+------ | ------- | ------- | ---------- | ---------------- | ----------------
 DTaP   |   5432  |   5361  |     4707   |      4060        |     2992
 Hep B  |   5432  |   5361  |     4707   |      4278        |     3488
 PCV 13 |   5432  |   5361  |     4707   |      4030        |     2933
@@ -1929,7 +1930,85 @@ RV     |   5432  |   5361  |     4707   |      3874        |     1599
 
 
 
+###	7 month counts in single query
 
+We could always get all of this info in a single query like so ...
+
+```SQL
+SELECT  value AS vaccination,
+	[1] AS [1 dose],[2] AS [2 doses],[3] AS [3 doses],
+	[4] AS [4 doses],[5] AS [5 doses],[6] AS [6 doses],
+	[7] AS [7 doses],[8] AS [8 doses] FROM (
+	SELECT value, count, COUNT(1) AS count_count FROM (
+		SELECT o1.chirp_id, o3.value, COUNT(1) AS count
+		FROM dbo.observations o1
+		LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+		LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+		WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
+			AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+			AND o3.concept = 'vaccination_desc'
+				AND o3.value IN ('DTaP','Hep B','IPV','PCV 13','HIB','Rotavirus','Flu')
+			AND o3.started_at < DATEADD(month, 7, o1.value)
+		GROUP BY o1.chirp_id, o3.value
+	) aliasname
+	GROUP BY value, count
+) unpivoted
+PIVOT ( SUM(count_count) FOR
+	count IN ( [1],[2],[3],[4],[5],[6],[7],[8]) ) as pvt
+```
+
+... which produces ...
+
+vaccination | 1 dose | 2 doses | 3 doses | 4 doses | 5 doses | 6 doses | 7 doses | 8 doses
+----------- | ------ | ------- | ------- | ------- | ------- | ------- | ------- | -------
+DTaP | 289 | 1068 | 2977 | 9 | 4 | 2 |  | 
+Flu | 1043 | 11 | 1 |  |  |  |  | 
+Hep B | 394 | 790 | 2011 | 1408 | 63 | 2 | 3 | 1
+HIB | 298 | 2058 | 1969 | 9 | 4 | 1 |  | 
+IPV | 288 | 1096 | 2930 | 10 | 4 | 3 |  | 
+PCV 13 | 303 | 1097 | 2918 | 10 | 3 | 2 |  | 
+Rotavirus | 245 | 2275 | 1588 | 7 | 3 | 1 |  | 
+
+Some of this data is suggesting too many doses, or perhaps too many recorded doses. I have found some data that suggests that the same information has been entered multiple times which would artificially inflate these numbers. I need to determine a way to only count those with distinctly unique dates.
+
+This should do the trick ...
+
+```SQL
+SELECT  value AS vaccination,
+	[1] AS [1 dose],[2] AS [2 doses],[3] AS [3 doses],
+	[4] AS [4 doses],[5] AS [5 doses],[6] AS [6 doses] FROM (
+	SELECT value, count, COUNT(1) AS count_count FROM (
+		SELECT chirp_id, value, COUNT(1) AS count FROM (
+			SELECT o1.chirp_id, o3.value, o3.started_at
+			FROM dbo.observations o1
+			LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+			LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+			WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
+				AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+				AND o3.concept = 'vaccination_desc'
+					AND o3.value IN ('DTaP','Hep B','IPV','PCV 13','HIB','Rotavirus','Flu')
+				AND o3.started_at < DATEADD(month, 7, o1.value)
+			GROUP BY o1.chirp_id, o3.value, o3.started_at
+		)	aliasname1
+		GROUP BY chirp_id, value
+	) aliasname2
+	GROUP BY value, count
+) unpivoted
+PIVOT ( SUM(count_count) FOR
+	count IN ( [1],[2],[3],[4],[5],[6] ) ) as pvt
+```
+
+... and seems to pull the numbers back to the left like so ...
+
+vaccination | 1 dose | 2 doses | 3 doses | 4 doses | 5 doses | 6 doses
+----------- | ------ | ------- | ------- | ------- | ------- | -------
+DTaP | 290 | 1073 | 2983 | 2 | 1 | 
+Flu | 1045 | 10 |  |  |  | 
+Hep B | 394 | 805 | 2058 | 1407 | 7 | 1
+HIB | 299 | 2065 | 1973 | 1 | 1 | 
+IPV | 289 | 1100 | 2938 | 3 | 1 | 
+PCV 13 | 304 | 1101 | 2925 | 2 | 1 | 
+Rotavirus | 246 | 2279 | 1591 | 2 | 1 | 
 
 
 
