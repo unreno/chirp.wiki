@@ -19,7 +19,7 @@
 	*	[Concept Value Counts](#2015-concept-value-counts)
 * [WebIZ](#webiz)
 	*	[Transformation Table](#webiz-transformation-table)
-* [Immunization Interogation](#immunization-interogation)
+* [Immunization Interrogation](#immunization-interrogation)
 	*	[DTaP](#dtap)
 	*	[Hep B](#hep-b)
 	*	[IPV](#ipv)
@@ -28,6 +28,7 @@
 	*	[Rotavirus](#rotavirus)
 	*	[7 month counts](#7-month-counts)
 	*	[7 month counts in single query](#7-month-counts-in-single-query)
+* [Final Report](#final-report)
 * [References](#references)
 
 
@@ -1528,7 +1529,7 @@ Zoster Vaccine Live (Shingles) | Shingles | 17
 
 
 
-##	Immunization Interogation
+##	Immunization Interrogation
 
 
 All children in warehouse born in 2015
@@ -2009,6 +2010,143 @@ HIB | 299 | 2065 | 1973 | 1 | 1 |
 IPV | 289 | 1100 | 2938 | 3 | 1 | 
 PCV 13 | 304 | 1101 | 2925 | 2 | 1 | 
 Rotavirus | 246 | 2279 | 1591 | 2 | 1 | 
+
+
+
+
+
+
+
+##	Final Report
+
+
+I'm going to add another filter to include Mother's Residence County at birth to Washoe County.
+Checking to see what field that is.
+
+
+Add selection showing how recent we have immunization data
+Group by MONTH(vaccination_date)
+
+
+```SQL
+
+SELECT MONTH(o.value), COUNT(1) AS count
+FROM dbo.observations o
+WHERE o.source_schema = 'WebIZ' AND o.concept = 'vaccination_date'
+GROUP BY MONTH(o.value)
+
+
+```
+
+
+
+
+
+
+
+
+
+
+All children in warehouse born in 2015
+
+```SQL
+SELECT COUNT( DISTINCT o1.chirp_id )
+FROM dbo.observations o1
+LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
+
+--	5432
+```
+
+
+All children in warehouse born in Washoe County in 2015.
+
+```SQL
+SELECT COUNT( DISTINCT o1.chirp_id )
+FROM dbo.observations o1
+LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
+	AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+
+--	5361
+```
+
+
+All children in warehouse born in Washoe County with residence in Washoe County in 2015 that have been matched to WebIZ database.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+All children in warehouse born in Washoe County with residence in Washoe County in 2015 that have been matched to WebIZ database.
+
+```SQL
+SELECT COUNT( DISTINCT o1.chirp_id )
+FROM dbo.observations o1
+LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
+	AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+	AND o3.concept = 'vaccination_desc'
+
+--	
+```
+
+
+```SQL
+SELECT  value AS vaccination,
+	[1] AS [1 dose],[2] AS [2 doses],[3] AS [3 doses],
+	[4] AS [4 doses],[5] AS [5 doses],[6] AS [6 doses] FROM (
+	SELECT value, count, COUNT(1) AS count_count FROM (
+		SELECT chirp_id, value, COUNT(1) AS count FROM (
+			SELECT o1.chirp_id, o3.value, o3.started_at
+			FROM dbo.observations o1
+			LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+			LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+			WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
+				AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+				AND o3.concept = 'vaccination_desc'
+
+				AND o3.started_at < DATEADD(month, 7, o1.value)
+			GROUP BY o1.chirp_id, o3.value, o3.started_at
+		)	aliasname1
+		GROUP BY chirp_id, value
+	) aliasname2
+	GROUP BY value, count
+) unpivoted
+PIVOT ( SUM(count_count) FOR
+	count IN ( [1],[2],[3],[4],[5],[6] ) ) as pvt
+```
+
+skip this?
+```SQL
+					AND o3.value IN ('DTaP','Hep B','IPV','PCV 13','HIB','Rotavirus','Flu')
+```
+
+
+
+
+
+
+
+
 
 
 
