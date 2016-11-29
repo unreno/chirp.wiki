@@ -1384,7 +1384,7 @@ LEFT JOIN dbo.dictionary d
 	ON  d._schema = 'webiz'
 	AND d._table = 'immunizations'
 	AND d.field = 'vaccination_desc'
- LEFT JOIN dbo.codes c
+LEFT JOIN dbo.codes c
 	ON  c._schema = 'webiz'
 	AND c._table = 'immunizations'
 	AND d.codeset = c.codeset
@@ -2019,31 +2019,43 @@ Rotavirus | 246 | 2279 | 1591 | 2 | 1 |
 
 ##	Final Report
 
-
-I'm going to add another filter to include Mother's Residence County at birth to Washoe County.
-Checking to see what field that is.
-
-
-Add selection showing how recent we have immunization data
-Group by MONTH(vaccination_date)
-
+Selection showing how recent we have immunization data for linked children born in Washoe County in 2015.
 
 ```SQL
-
-SELECT MONTH(o.value), COUNT(1) AS count
-FROM dbo.observations o
-WHERE o.source_schema = 'WebIZ' AND o.concept = 'vaccination_date'
-GROUP BY MONTH(o.value)
-
-
+SELECT YEAR(o3.started_at), MONTH(o3.started_at), COUNT(1) AS count
+FROM dbo.observations o1
+LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
+	AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+	AND o3.source_schema = 'WebIZ' AND o3.concept = 'vaccination_desc'
+GROUP BY YEAR(o3.started_at), MONTH(o3.started_at)
+ORDER BY YEAR(o3.started_at), MONTH(o3.started_at)
 ```
 
-
-
-
-
-
-
+birth year | birth month | vaccination record count
+-----------|-------------|--------------------------
+2015 | 1 | 394
+2015 | 2 | 329
+2015 | 3 | 2143
+2015 | 4 | 2264
+2015 | 5 | 3576
+2015 | 6 | 4049
+2015 | 7 | 5278
+2015 | 8 | 5753
+2015 | 9 | 5974
+2015 | 10 | 6263
+2015 | 11 | 6444
+2015 | 12 | 7184
+2016 | 1 | 6983
+2016 | 2 | 7275
+2016 | 3 | 6313
+2016 | 4 | 5387
+2016 | 5 | 4010
+2016 | 6 | 3849
+2016 | 7 | 2417
+2016 | 8 | 2493
+2016 | 9 | 2682
 
 
 
@@ -2072,30 +2084,7 @@ WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 ```
 
 
-All children in warehouse born in Washoe County with residence in Washoe County in 2015 that have been matched to WebIZ database.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-All children in warehouse born in Washoe County with residence in Washoe County in 2015 that have been matched to WebIZ database.
+All children in warehouse born in Washoe County in 2015 with residence in Washoe County.
 
 ```SQL
 SELECT COUNT( DISTINCT o1.chirp_id )
@@ -2104,28 +2093,46 @@ LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
 WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 	AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
-	AND o3.concept = 'vaccination_desc'
+	AND o3.concept = 'mom_rco' AND o3.value = 'Washoe'
 
---	
+--	5361 (Yes, SAME VALUE)
+```
+
+
+All children in warehouse born in Washoe County in 2015 with residence in Washoe County that have been matched to WebIZ database.
+
+```SQL
+SELECT COUNT( DISTINCT o1.chirp_id )
+FROM dbo.observations o1
+LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
+WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
+	AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+	AND o3.concept = 'mom_rco' AND o3.value = 'Washoe'
+	AND o4.concept = 'vaccination_desc'
+
+--	4709
 ```
 
 
 ```SQL
-SELECT  value AS vaccination,
+SELECT value AS vaccination,
 	[1] AS [1 dose],[2] AS [2 doses],[3] AS [3 doses],
 	[4] AS [4 doses],[5] AS [5 doses],[6] AS [6 doses] FROM (
 	SELECT value, count, COUNT(1) AS count_count FROM (
 		SELECT chirp_id, value, COUNT(1) AS count FROM (
-			SELECT o1.chirp_id, o3.value, o3.started_at
+			SELECT o1.chirp_id, o4.value, o4.started_at
 			FROM dbo.observations o1
 			LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 			LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+			LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
 			WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 				AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
-				AND o3.concept = 'vaccination_desc'
-
-				AND o3.started_at < DATEADD(month, 7, o1.value)
-			GROUP BY o1.chirp_id, o3.value, o3.started_at
+				AND o3.concept = 'mom_rco' AND o3.value = 'Washoe'
+				AND o4.concept = 'vaccination_desc'
+				AND o4.started_at < DATEADD(month, 7, o1.value)
+			GROUP BY o1.chirp_id, o4.value, o4.started_at
 		)	aliasname1
 		GROUP BY chirp_id, value
 	) aliasname2
@@ -2135,11 +2142,26 @@ PIVOT ( SUM(count_count) FOR
 	count IN ( [1],[2],[3],[4],[5],[6] ) ) as pvt
 ```
 
-skip this?
-```SQL
-					AND o3.value IN ('DTaP','Hep B','IPV','PCV 13','HIB','Rotavirus','Flu')
-```
 
+vaccination | 1 dose | 2 doses | 3 doses | 4 doses | 5 doses | 6 doses
+----------- | ------ | ------- | ------- | ------- | ------- | -------
+DTaP | 290 | 1074 | 2984 | 2 | 1 | 
+Flu | 1046 | 10 |  |  |  | 
+Hep A | 2 |  |  |  |  | 
+Hep B | 394 | 805 | 2060 | 1407 | 7 | 1
+Hep B IgG | 13 |  |  |  |  | 
+HIB | 358 | 791 | 1802 | 1 |  | 
+HIB (2 dose) | 217 | 1341 | 39 |  |  | 
+IPV | 289 | 1102 | 2938 | 3 | 1 | 
+Meningococcal | 1 |  |  |  |  | 
+MMR | 1 |  |  |  |  | 
+PCV 13 | 304 | 1102 | 2926 | 2 | 1 | 
+PCV UF | 2 |  |  |  |  | 
+Pneumococcal | 5 | 1 |  |  |  | 
+Rotavirus (2 dose) | 265 | 1710 | 15 |  |  | 
+Rotavirus (3 dose) | 217 | 616 | 1468 | 1 | 1 | 
+RSV IgG | 6 | 11 | 10 | 7 | 8 | 
+Varicella | 1 |  |  |  |  | 
 
 
 
