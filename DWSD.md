@@ -2168,7 +2168,7 @@ Varicella | 1 |  |  |  |  |
 
 Counts ...
 ```BASH
-SELECT chirp_id, dob, 
+SELECT chirp_id, dob,
 		dtap_count, hepb_count, hib2_count, hib3_count, pcv_count, ipv_count, r2_count, r3_count FROM (
 	SELECT ISNULL(ISNULL(ISNULL(ISNULL(ISNULL(ISNULL(ISNULL(v1.chirp_id,v2.chirp_id),
 				v3.chirp_id),v4.chirp_id),v5.chirp_id),v6.chirp_id),v7.chirp_id),v8.chirp_id) AS chirp_id,
@@ -2190,15 +2190,15 @@ SELECT chirp_id, dob,
 		GROUP BY chirp_id, dob
 	) v1
 	FULL OUTER JOIN (
-		SELECT chirp_id, dob, COUNT(1) AS hepb_count FROM ( 
+		SELECT chirp_id, dob, COUNT(1) AS hepb_count FROM (
 			SELECT o1.chirp_id, o1.value AS dob, o4.started_at
 			FROM dbo.observations o1
 			LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 			LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-			LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id 
+			LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
 			WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 				AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
-				AND o3.concept = 'mom_rco' AND o3.value = 'Washoe' 
+				AND o3.concept = 'mom_rco' AND o3.value = 'Washoe'
 				AND o4.concept = 'vaccination_desc' AND o4.value = 'Hep B'
 				AND o4.started_at < DATEADD(month, 7, o1.value)
 			GROUP BY o1.chirp_id, o1.value, o4.started_at
@@ -2206,15 +2206,15 @@ SELECT chirp_id, dob,
 		GROUP BY chirp_id, dob
 	) v2 ON v1.chirp_id = v2.chirp_id
 	FULL OUTER JOIN (
-		SELECT chirp_id, COUNT(1) AS hib3_count FROM ( 
+		SELECT chirp_id, COUNT(1) AS hib3_count FROM (
 			SELECT o1.chirp_id, o4.started_at
 			FROM dbo.observations o1
 			LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 			LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-			LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id 
+			LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
 			WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 				AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
-				AND o3.concept = 'mom_rco' AND o3.value = 'Washoe' 
+				AND o3.concept = 'mom_rco' AND o3.value = 'Washoe'
 				AND o4.concept = 'vaccination_desc' AND o4.value = 'HIB'
 				AND o4.started_at < DATEADD(month, 7, o1.value)
 			GROUP BY o1.chirp_id, o4.started_at
@@ -2222,15 +2222,15 @@ SELECT chirp_id, dob,
 		GROUP BY chirp_id
 	) v3 ON v1.chirp_id = v3.chirp_id
 	FULL OUTER JOIN (
-		SELECT chirp_id, COUNT(1) AS hib2_count FROM ( 
+		SELECT chirp_id, COUNT(1) AS hib2_count FROM (
 			SELECT o1.chirp_id, o4.started_at
 			FROM dbo.observations o1
 			LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 			LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-			LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id 
+			LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
 			WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 				AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
-				AND o3.concept = 'mom_rco' AND o3.value = 'Washoe' 
+				AND o3.concept = 'mom_rco' AND o3.value = 'Washoe'
 				AND o4.concept = 'vaccination_desc' AND o4.value = 'HIB (2 dose)'
 				AND o4.started_at < DATEADD(month, 7, o1.value)
 			GROUP BY o1.chirp_id, o4.started_at
@@ -2238,15 +2238,15 @@ SELECT chirp_id, dob,
 		GROUP BY chirp_id
 	) v4 ON v1.chirp_id = v4.chirp_id
 	FULL OUTER JOIN (
-		SELECT chirp_id, COUNT(1) AS pcv_count FROM ( 
+		SELECT chirp_id, COUNT(1) AS pcv_count FROM (
 			SELECT o1.chirp_id, o4.started_at
 			FROM dbo.observations o1
 			LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 			LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-			LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id 
+			LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
 			WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 				AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
-				AND o3.concept = 'mom_rco' AND o3.value = 'Washoe' 
+				AND o3.concept = 'mom_rco' AND o3.value = 'Washoe'
 				AND o4.concept = 'vaccination_desc' AND o4.value = 'PCV 13'
 				AND o4.started_at < DATEADD(month, 7, o1.value)
 			GROUP BY o1.chirp_id, o4.started_at
@@ -2254,15 +2254,15 @@ SELECT chirp_id, dob,
 		GROUP BY chirp_id
 	) v5 ON v1.chirp_id = v5.chirp_id
 	FULL OUTER JOIN (
-		SELECT chirp_id, COUNT(1) AS ipv_count FROM ( 
+		SELECT chirp_id, COUNT(1) AS ipv_count FROM (
 			SELECT o1.chirp_id, o4.started_at
 			FROM dbo.observations o1
 			LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 			LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-			LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id 
+			LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
 			WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 				AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
-				AND o3.concept = 'mom_rco' AND o3.value = 'Washoe' 
+				AND o3.concept = 'mom_rco' AND o3.value = 'Washoe'
 				AND o4.concept = 'vaccination_desc' AND o4.value = 'IPV'
 				AND o4.started_at < DATEADD(month, 7, o1.value)
 			GROUP BY o1.chirp_id, o4.started_at
@@ -2270,15 +2270,15 @@ SELECT chirp_id, dob,
 		GROUP BY chirp_id
 	) v6 ON v1.chirp_id = v6.chirp_id
 	FULL OUTER JOIN (
-		SELECT chirp_id, COUNT(1) AS r2_count FROM ( 
+		SELECT chirp_id, COUNT(1) AS r2_count FROM (
 			SELECT o1.chirp_id, o4.started_at
 			FROM dbo.observations o1
 			LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 			LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-			LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id 
+			LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
 			WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 				AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
-				AND o3.concept = 'mom_rco' AND o3.value = 'Washoe' 
+				AND o3.concept = 'mom_rco' AND o3.value = 'Washoe'
 				AND o4.concept = 'vaccination_desc' AND o4.value = 'Rotavirus (2 dose)'
 				AND o4.started_at < DATEADD(month, 7, o1.value)
 			GROUP BY o1.chirp_id, o4.started_at
@@ -2286,15 +2286,15 @@ SELECT chirp_id, dob,
 		GROUP BY chirp_id
 	) v7 ON v1.chirp_id = v7.chirp_id
 	FULL OUTER JOIN (
-		SELECT chirp_id, dob, COUNT(1) AS r3_count FROM ( 
+		SELECT chirp_id, dob, COUNT(1) AS r3_count FROM (
 			SELECT o1.chirp_id, o1.value AS dob, o4.started_at
 			FROM dbo.observations o1
 			LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
 			LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-			LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id 
+			LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
 			WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 				AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
-				AND o3.concept = 'mom_rco' AND o3.value = 'Washoe' 
+				AND o3.concept = 'mom_rco' AND o3.value = 'Washoe'
 				AND o4.concept = 'vaccination_desc' AND o4.value = 'Rotavirus (3 dose)'
 				AND o4.started_at < DATEADD(month, 7, o1.value)
 			GROUP BY o1.chirp_id, o1.value, o4.started_at
@@ -2324,149 +2324,164 @@ Only 4698 rows. Expected 4709.
 
 find all vaccinations from those with chirp_ids not in the list.
 
-	AND o1.started_at < DATEADD(month, 7, o2.value)
-
 ```SQL
-SELECT o1.chirp_id, o2.value AS dob, o1.started_at, o1.value
+SELECT chirp_id
+INTO #chirp_ids
+FROM (
+	SELECT ISNULL(ISNULL(ISNULL(ISNULL(ISNULL(ISNULL(ISNULL(v1.chirp_id,v2.chirp_id),
+				v3.chirp_id),v4.chirp_id),v5.chirp_id),v6.chirp_id),v7.chirp_id),v8.chirp_id) AS chirp_id,
+			ISNULL(ISNULL(v1.dob,v2.dob),v8.dob) AS dob,
+			dtap_count, hepb_count, hib2_count, hib3_count, pcv_count, ipv_count, r2_count, r3_count FROM (
+		SELECT chirp_id, dob, COUNT(1) AS dtap_count FROM (
+			SELECT o1.chirp_id, o1.value AS dob, o4.started_at
+			FROM dbo.observations o1
+			LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+			LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+			LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
+			WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
+				AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+				AND o3.concept = 'mom_rco' AND o3.value = 'Washoe'
+				AND o4.concept = 'vaccination_desc' AND o4.value = 'DTaP'
+				AND o4.started_at < DATEADD(month, 7, o1.value)
+			GROUP BY o1.chirp_id, o1.value, o4.started_at
+		)	a1
+		GROUP BY chirp_id, dob
+	) v1
+	FULL OUTER JOIN (
+		SELECT chirp_id, dob, COUNT(1) AS hepb_count FROM (
+			SELECT o1.chirp_id, o1.value AS dob, o4.started_at
+			FROM dbo.observations o1
+			LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+			LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+			LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
+			WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
+				AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+				AND o3.concept = 'mom_rco' AND o3.value = 'Washoe'
+				AND o4.concept = 'vaccination_desc' AND o4.value = 'Hep B'
+				AND o4.started_at < DATEADD(month, 7, o1.value)
+			GROUP BY o1.chirp_id, o1.value, o4.started_at
+		) a1
+		GROUP BY chirp_id, dob
+	) v2 ON v1.chirp_id = v2.chirp_id
+	FULL OUTER JOIN (
+		SELECT chirp_id, COUNT(1) AS hib3_count FROM (
+			SELECT o1.chirp_id, o4.started_at
+			FROM dbo.observations o1
+			LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+			LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+			LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
+			WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
+				AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+				AND o3.concept = 'mom_rco' AND o3.value = 'Washoe'
+				AND o4.concept = 'vaccination_desc' AND o4.value = 'HIB'
+				AND o4.started_at < DATEADD(month, 7, o1.value)
+			GROUP BY o1.chirp_id, o4.started_at
+		) a1
+		GROUP BY chirp_id
+	) v3 ON v1.chirp_id = v3.chirp_id
+	FULL OUTER JOIN (
+		SELECT chirp_id, COUNT(1) AS hib2_count FROM (
+			SELECT o1.chirp_id, o4.started_at
+			FROM dbo.observations o1
+			LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+			LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+			LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
+			WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
+				AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+				AND o3.concept = 'mom_rco' AND o3.value = 'Washoe'
+				AND o4.concept = 'vaccination_desc' AND o4.value = 'HIB (2 dose)'
+				AND o4.started_at < DATEADD(month, 7, o1.value)
+			GROUP BY o1.chirp_id, o4.started_at
+		) a1
+		GROUP BY chirp_id
+	) v4 ON v1.chirp_id = v4.chirp_id
+	FULL OUTER JOIN (
+		SELECT chirp_id, COUNT(1) AS pcv_count FROM (
+			SELECT o1.chirp_id, o4.started_at
+			FROM dbo.observations o1
+			LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+			LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+			LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
+			WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
+				AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+				AND o3.concept = 'mom_rco' AND o3.value = 'Washoe'
+				AND o4.concept = 'vaccination_desc' AND o4.value = 'PCV 13'
+				AND o4.started_at < DATEADD(month, 7, o1.value)
+			GROUP BY o1.chirp_id, o4.started_at
+		) a1
+		GROUP BY chirp_id
+	) v5 ON v1.chirp_id = v5.chirp_id
+	FULL OUTER JOIN (
+		SELECT chirp_id, COUNT(1) AS ipv_count FROM (
+			SELECT o1.chirp_id, o4.started_at
+			FROM dbo.observations o1
+			LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+			LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+			LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
+			WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
+				AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+				AND o3.concept = 'mom_rco' AND o3.value = 'Washoe'
+				AND o4.concept = 'vaccination_desc' AND o4.value = 'IPV'
+				AND o4.started_at < DATEADD(month, 7, o1.value)
+			GROUP BY o1.chirp_id, o4.started_at
+		) a1
+		GROUP BY chirp_id
+	) v6 ON v1.chirp_id = v6.chirp_id
+	FULL OUTER JOIN (
+		SELECT chirp_id, COUNT(1) AS r2_count FROM (
+			SELECT o1.chirp_id, o4.started_at
+			FROM dbo.observations o1
+			LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+			LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+			LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
+			WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
+				AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+				AND o3.concept = 'mom_rco' AND o3.value = 'Washoe'
+				AND o4.concept = 'vaccination_desc' AND o4.value = 'Rotavirus (2 dose)'
+				AND o4.started_at < DATEADD(month, 7, o1.value)
+			GROUP BY o1.chirp_id, o4.started_at
+		) a1
+		GROUP BY chirp_id
+	) v7 ON v1.chirp_id = v7.chirp_id
+	FULL OUTER JOIN (
+		SELECT chirp_id, dob, COUNT(1) AS r3_count FROM (
+			SELECT o1.chirp_id, o1.value AS dob, o4.started_at
+			FROM dbo.observations o1
+			LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+			LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+			LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
+			WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
+				AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+				AND o3.concept = 'mom_rco' AND o3.value = 'Washoe'
+				AND o4.concept = 'vaccination_desc' AND o4.value = 'Rotavirus (3 dose)'
+				AND o4.started_at < DATEADD(month, 7, o1.value)
+			GROUP BY o1.chirp_id, o1.value, o4.started_at
+		) a1
+		GROUP BY chirp_id, dob
+	) v8 ON v1.chirp_id = v8.chirp_id
+) alljoined
+
+SELECT o1.chirp_id, o1.value, o4.started_at, o4.value
 FROM dbo.observations o1
 LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
-WHERE o2.concept = 'DEM:DOB'
-	AND o1.concept = 'vaccination_desc'
-	AND o1.chirp_id NOT IN (
-	SELECT chirp_id FROM (
-		SELECT ISNULL(ISNULL(ISNULL(ISNULL(ISNULL(ISNULL(ISNULL(v1.chirp_id,v2.chirp_id),
-					v3.chirp_id),v4.chirp_id),v5.chirp_id),v6.chirp_id),v7.chirp_id),v8.chirp_id) AS chirp_id,
-				ISNULL(ISNULL(v1.dob,v2.dob),v8.dob) AS dob,
-				dtap_count, hepb_count, hib2_count, hib3_count, pcv_count, ipv_count, r2_count, r3_count FROM (
-			SELECT chirp_id, dob, COUNT(1) AS dtap_count FROM (
-				SELECT o1.chirp_id, o1.value AS dob, o4.started_at
-				FROM dbo.observations o1
-				LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
-				LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-				LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
-				WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
-					AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
-					AND o3.concept = 'mom_rco' AND o3.value = 'Washoe'
-					AND o4.concept = 'vaccination_desc' AND o4.value = 'DTaP'
-					AND o4.started_at < DATEADD(month, 7, o1.value)
-				GROUP BY o1.chirp_id, o1.value, o4.started_at
-			)	a1
-			GROUP BY chirp_id, dob
-		) v1
-		FULL OUTER JOIN (
-			SELECT chirp_id, dob, COUNT(1) AS hepb_count FROM ( 
-				SELECT o1.chirp_id, o1.value AS dob, o4.started_at
-				FROM dbo.observations o1
-				LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
-				LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-				LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id 
-				WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
-					AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
-					AND o3.concept = 'mom_rco' AND o3.value = 'Washoe' 
-					AND o4.concept = 'vaccination_desc' AND o4.value = 'Hep B'
-					AND o4.started_at < DATEADD(month, 7, o1.value)
-				GROUP BY o1.chirp_id, o1.value, o4.started_at
-			) a1
-			GROUP BY chirp_id, dob
-		) v2 ON v1.chirp_id = v2.chirp_id
-		FULL OUTER JOIN (
-			SELECT chirp_id, COUNT(1) AS hib3_count FROM ( 
-				SELECT o1.chirp_id, o4.started_at
-				FROM dbo.observations o1
-				LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
-				LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-				LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id 
-				WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
-					AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
-					AND o3.concept = 'mom_rco' AND o3.value = 'Washoe' 
-					AND o4.concept = 'vaccination_desc' AND o4.value = 'HIB'
-					AND o4.started_at < DATEADD(month, 7, o1.value)
-				GROUP BY o1.chirp_id, o4.started_at
-			) a1
-			GROUP BY chirp_id
-		) v3 ON v1.chirp_id = v3.chirp_id
-		FULL OUTER JOIN (
-			SELECT chirp_id, COUNT(1) AS hib2_count FROM ( 
-				SELECT o1.chirp_id, o4.started_at
-				FROM dbo.observations o1
-				LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
-				LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-				LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id 
-				WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
-					AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
-					AND o3.concept = 'mom_rco' AND o3.value = 'Washoe' 
-					AND o4.concept = 'vaccination_desc' AND o4.value = 'HIB (2 dose)'
-					AND o4.started_at < DATEADD(month, 7, o1.value)
-				GROUP BY o1.chirp_id, o4.started_at
-			) a1
-			GROUP BY chirp_id
-		) v4 ON v1.chirp_id = v4.chirp_id
-		FULL OUTER JOIN (
-			SELECT chirp_id, COUNT(1) AS pcv_count FROM ( 
-				SELECT o1.chirp_id, o4.started_at
-				FROM dbo.observations o1
-				LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
-				LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-				LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id 
-				WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
-					AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
-					AND o3.concept = 'mom_rco' AND o3.value = 'Washoe' 
-					AND o4.concept = 'vaccination_desc' AND o4.value = 'PCV 13'
-					AND o4.started_at < DATEADD(month, 7, o1.value)
-				GROUP BY o1.chirp_id, o4.started_at
-			) a1
-			GROUP BY chirp_id
-		) v5 ON v1.chirp_id = v5.chirp_id
-		FULL OUTER JOIN (
-			SELECT chirp_id, COUNT(1) AS ipv_count FROM ( 
-				SELECT o1.chirp_id, o4.started_at
-				FROM dbo.observations o1
-				LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
-				LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-				LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id 
-				WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
-					AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
-					AND o3.concept = 'mom_rco' AND o3.value = 'Washoe' 
-					AND o4.concept = 'vaccination_desc' AND o4.value = 'IPV'
-					AND o4.started_at < DATEADD(month, 7, o1.value)
-				GROUP BY o1.chirp_id, o4.started_at
-			) a1
-			GROUP BY chirp_id
-		) v6 ON v1.chirp_id = v6.chirp_id
-		FULL OUTER JOIN (
-			SELECT chirp_id, COUNT(1) AS r2_count FROM ( 
-				SELECT o1.chirp_id, o4.started_at
-				FROM dbo.observations o1
-				LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
-				LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-				LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id 
-				WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
-					AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
-					AND o3.concept = 'mom_rco' AND o3.value = 'Washoe' 
-					AND o4.concept = 'vaccination_desc' AND o4.value = 'Rotavirus (2 dose)'
-					AND o4.started_at < DATEADD(month, 7, o1.value)
-				GROUP BY o1.chirp_id, o4.started_at
-			) a1
-			GROUP BY chirp_id
-		) v7 ON v1.chirp_id = v7.chirp_id
-		FULL OUTER JOIN (
-			SELECT chirp_id, dob, COUNT(1) AS r3_count FROM ( 
-				SELECT o1.chirp_id, o1.value AS dob, o4.started_at
-				FROM dbo.observations o1
-				LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
-				LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
-				LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id 
-				WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
-					AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
-					AND o3.concept = 'mom_rco' AND o3.value = 'Washoe' 
-					AND o4.concept = 'vaccination_desc' AND o4.value = 'Rotavirus (3 dose)'
-					AND o4.started_at < DATEADD(month, 7, o1.value)
-				GROUP BY o1.chirp_id, o1.value, o4.started_at
-			) a1
-			GROUP BY chirp_id, dob
-		) v8 ON v1.chirp_id = v8.chirp_id
-	) alljoined
-)
+LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
+WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
+	AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+	AND o3.concept = 'mom_rco' AND o3.value = 'Washoe'
+	AND o4.concept = 'vaccination_desc'
+	AND o1.chirp_id NOT IN ( SELECT chirp_id FROM #chirp_ids )
+
+SELECT DISTINCT o1.chirp_id
+FROM dbo.observations o1
+LEFT JOIN dbo.observations o2 ON o1.chirp_id = o2.chirp_id
+LEFT JOIN dbo.observations o3 ON o1.chirp_id = o3.chirp_id
+LEFT JOIN dbo.observations o4 ON o1.chirp_id = o4.chirp_id
+WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
+	AND o2.concept = 'birth_co' AND o2.value = 'Washoe'
+	AND o3.concept = 'mom_rco' AND o3.value = 'Washoe'
+	AND o4.concept = 'vaccination_desc'
+	AND o1.chirp_id NOT IN ( SELECT chirp_id FROM #chirp_ids )
 ```
 
 
