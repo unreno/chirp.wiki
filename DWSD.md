@@ -2325,6 +2325,7 @@ WHERE o1.concept = 'DEM:DOB' AND DATEPART(year,o1.value) = 2015
 
 
 ```BASH
+DROP TABLE #tempjoins
 SELECT o.chirp_id, o.dob, 
 	dtap_count, hepb_count, hib2_count, hib3_count, pcv_count, ipv_count, r2_count, r3_count
 INTO #tempjoins
