@@ -3,6 +3,23 @@
 SQL Server Reports don't seem to work on Chrome. Using this [bookmarklet](javascript:document.styleSheets[0].addRule("div","overflow: visible !important;",1);) will fix this issue, but needs to be run each time which is a pain. Thanks MS. Trying to convince the System Administration to add this code to the server stylesheet.
 
 
+Sorting! Sometimes SSRS likes to sort by itself and ignore your ORDER BY.
+Double click the full chart.
+This will open a little menu to the right, sometimes BEHIND the property menu.
+Click the Down Arrow to the right of the variable in the Category Group to go to Category Group Properties.
+Click on Sorting on the left, then delete whatever column it has added.
+Sometimes, you'll delete it then when you come back, its there again.
+Pain.
+
+Report Server ... http://wolfcloud1076:80/ReportServer
+That's irrelevant as "Publishing" this way doesn't work well.
+Just visit http://wolfcloud1076/Reports and upload the .rdl file(s).
+Boom!
+
+This even seems to work on Chrome!
+
+
+
 *	[Birth Count by Sex and Quarter](#birth-count-by-sex-and-quarter)
 *	[Gestation Weeks](#gestation-weeks)
 *	[Event Count by Facility](#event-count-by-facility)
